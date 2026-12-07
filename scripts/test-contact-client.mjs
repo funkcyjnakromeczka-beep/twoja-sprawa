@@ -538,7 +538,7 @@ const supportStageCodeBlock=source.match(/"Świadczenie wspierające":\{([\s\S]*
 assert.ok(supportStageCodeBlock,"Support form code allowlist missing");
 for(const [markup,code] of supportStageAnchors){
  assert.ok(markup.includes('href="#formularz"'),"Stage shortcut must lead to the contact form: "+code);
- assert.ok(new RegExp("\\b"+code+':"').test(supportStageCodeBlock),
+ assert.ok(supportStageCodeBlock.includes('"'+code+'":"')||supportStageCodeBlock.includes(code+':"'),
   "Stage shortcut is not supported by contact.js: "+code);
 }
 

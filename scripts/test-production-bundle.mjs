@@ -962,7 +962,8 @@ assert.ok(supportCampaignDecision.includes('id="wybierz-sytuacje-po-decyzji"'),"
 for(const [code,label] of [["pierwsza-decyzja","Pierwsza decyzja WZON — chcę sprawdzić możliwość ponownego rozpatrzenia"],["po-ponownym","Decyzja po ponownym rozpatrzeniu WZON — chcę omówić drogę sądową"]]){
  assert.ok(contactFormJS.includes(code+':"'+label+'"')||contactFormJS.includes('"'+code+'":"'+label+'"'),"Missing strict stage-code mapping: "+code);
  assert.ok(contactFormJS.includes(label),"Missing selectable contact form option: "+code);
- assert.ok(supportCampaignDecision.includes('?etap='+code+'#formularz'),"Support landing stage route missing: "+code);
+ const campaignStageAnchors=[...supportCampaignDecision.matchAll(/<a\b[^>]*>/g)].map(([anchor])=>anchor);
+ assert.ok(campaignStageAnchors.some(anchor=>anchor.includes('data-stage-option="'+code+'"')&&anchor.includes('href="#formularz"'))||supportCampaignDecision.includes('?etap='+code+'#formularz'),"Support landing stage route missing: "+code);
  assert.ok(supportServicePage.includes('?etap='+code+'#formularz'),"Service stage route missing: "+code);
  assert.ok(wzDecisionGuide.includes('?etap='+code+'#formularz'),"WZON decision guide route missing: "+code);
 }

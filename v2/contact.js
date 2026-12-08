@@ -831,6 +831,15 @@ pendingRef="";form.reset();updateAdvisor();updatePeople();refreshDirectContact()
     stage.value=chosen;
     updateContextNotice();
     updateGuidePlan();
+    // Keep only an allowlisted categorical stage in the URL, preserving campaign
+    // attribution and entered form values. The native anchor still scrolls to the form.
+    if(service==="Świadczenie wspierające"&&["pierwsza-decyzja","po-ponownym","zus"].includes(code)&&typeof window.history?.replaceState==="function"){
+     try {
+      const current=new URL(window.location.href);
+      current.searchParams.set("etap",code);
+      window.history.replaceState(window.history.state,"",current.href);
+     } catch { /* Form selection and native anchor remain usable. */ }
+    }
    });
   }
   // Home only: four priority plus two expandable topics select one existing form, without

@@ -717,6 +717,9 @@ try{
   if(chosen!==expected)throw Error("Wrong WZON stage prefilled: "+JSON.stringify({expected,chosen}));
   if(!await supportStagePage.locator(".contact-stage").isVisible())
    throw Error("WZON selected stage must be visible on phone");
+  await supportStagePage.reload({waitUntil:"domcontentloaded"});
+  const restored=await supportStagePage.locator('.contact-form select[id^="cf-stage-"]').inputValue();
+  if(restored!==expected)throw Error("WZON stage did not survive reload: "+JSON.stringify({expected,restored}));
  }
  await supportStagePage.screenshot({path:"screenshots/swiadczenie-decyzja-wzon-telefon.png",fullPage:false,animations:"disabled"});
  console.log("SUPPORT_DECISION_STAGE_UI_OK",JSON.stringify({verified:["pierwsza-decyzja","po-ponownym","zus"],leadSubmissions:0}));

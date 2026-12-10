@@ -22,10 +22,17 @@ const approvedReading=[
  "/v2/wiedza/swiadczenie-wspierajace-2026-wzon-zus.html",
  "/v2/wiedza/ugoda-z-kopalnia-co-sprawdzic.html"
 ];
-const editorialReading=[...approvedReading,"/v2/wiedza/renta-powypadkowa-dokumenty.html"];
-assert.deepEqual(readingUrls,editorialReading,"Homepage should prominently link all four reviewed articles");
+const editorialReading=[...approvedReading,
+ "/v2/wiedza/renta-powypadkowa-dokumenty.html",
+ "/v2/wiedza/kredyt-pln-dokumenty-skd.html",
+ "/v2/wiedza/swiadczenie-wspierajace-dokumenty.html",
+ "/v2/wiedza/sluzebnosc-przesylu-slup-na-dzialce.html",
+ "/v2/wiedza/wypadek-przy-pracy-pierwsze-kroki.html"
+];
+for(const link of editorialReading)await access(link.slice(1));
+assert.deepEqual(readingUrls,editorialReading,"Homepage should link all eight reviewed articles");
 assert.ok(reading.includes("7 zapisów do sprawdzenia"),"Clear value proposition missing for agreement guide");
-assert.ok(css.includes(".premium-v2 .editorial-reading{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))"),"Four review cards need balanced desktop grid");
+assert.ok(css.includes(".premium-v2 .editorial-reading{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))"),"Eight reading cards need balanced desktop grid");
 assert.ok(css.includes("@media(max-width:1020px)")&&css.includes("@media(max-width:700px)"),
  "Homepage reading cards need readable tablet/mobile layouts");
 

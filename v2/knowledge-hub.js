@@ -13,20 +13,26 @@
  const cards=[...hub.querySelectorAll("[data-hub-category]")];
  if(!input||!count||!empty||!cards.length)return;
  let category="all";
- const normalize=value=>String(value||"").toLocaleLowerCase("pl-PL").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ł","l");
+ // Preserve exact word search as the first choice. Polish inflections and
+ // conversational words are considered only when it produces no results.
+ const normalize=value=>String(value||"").toLocaleLowerCase("pl-PL").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ł","l").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+ const questionWords=new Set(["jak","czy","co","kiedy","gdzie","ile","mam","masz","chce","chcesz","moge","mozna","jest","sa","oraz","dla","przy","przed","potrzebuje","prosze","przygotowac","sprawdzic","uzyskac","otrzymac","zrobic","robic","powinienem","powinnam","sie","nie","wiem","moj","moja","moje","jakie","jakich","jakiego","ktore","ktory","ktora"]);
+ const wordRoot=word=>word.length>=6?word.slice(0,5):word.length===5?word.slice(0,4):word;
+ const cardIndex=cards.map(card=>({card,searchable:normalize(card.textContent+" "+(card.dataset.hubKeywords||""))}));
  const update=()=>{
-  const terms=normalize(input.value.trim()).split(/\s+/).filter(Boolean);
-  let shown=0;
-  for(const card of cards){
-   const matchCategory=category==="all"||card.dataset.hubCategory===category;
-   // Curated aliases help with everyday language without changing visible titles or sending queries to a server.
-   const searchable=normalize(card.textContent+" "+(card.dataset.hubKeywords||""));
-   const matchText=terms.every(term=>searchable.includes(term));
-   card.hidden=!(matchCategory&&matchText);
-   if(!card.hidden)shown++;
-  }
+  const terms=normalize(input.value.trim()).split(" ").filter(Boolean);
+  const scope=cardIndex.filter(row=>category==="all"||row.card.dataset.hubCategory===category);
+  const literal=scope.filter(row=>terms.every(term=>row.searchable.includes(term)));
+  const roots=[...new Set(terms.filter(word=>word.length>=3&&!questionWords.has(word)).map(wordRoot))];
+  // Require every meaningful term to match, so an unrelated query never
+  // produces a recommendation solely because one generic word happens to fit.
+  const related=terms.length&&roots.length?scope.filter(row=>roots.every(root=>row.searchable.split(" ").some(word=>word.startsWith(root)))):[];
+  const similar=literal.length===0&&related.length>0;
+  const matches=new Set((similar?related:literal).map(row=>row.card));
+  for(const card of cards)card.hidden=!matches.has(card);
+  const shown=matches.size;
   const form=shown===1?"artykuł":shown>=2&&shown<=4?"artykuły":"artykułów";
-  count.textContent="Widoczne: "+shown+" "+form;
+  count.textContent=(similar?"Podobne materiały: ":"Widoczne: ")+shown+" "+form;
   empty.hidden=shown!==0;
   const phrase=input.value.trim();
   for(const link of fullSearch){

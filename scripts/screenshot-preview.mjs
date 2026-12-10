@@ -493,6 +493,21 @@ try{
  if(!await hubPage.locator("#hub-empty").isVisible())throw Error("Knowledge hub no-results message missing");
  await hubPage.locator("[data-hub-reset]").click();
  if(await hubPage.locator(".hub-card:visible").count()!==10)throw Error("Reset search and filters should restore 10 articles");
+ // Six context-specific shortcuts should open the existing form with the correct service.
+ const hubContactCases=[["szkody","Szkody górnicze"],["swiadczenie","Świadczenie wspierające"],["skd","Kredyt w PLN / SKD"],["renty","Renty powypadkowe"],["franki","Kredyty frankowe CHF"],["przesyl","Służebność przesyłu"]];
+ if(await hubPage.locator("[data-hub-contact]").count()!==6)throw Error("Knowledge hub must expose six contact shortcuts");
+ for(const [code,service] of hubContactCases){
+  await hubPage.goto(origin+"/wiedza/",{waitUntil:"domcontentloaded"});
+  const shortcut=hubPage.locator('[data-hub-contact="'+code+'"]');
+  const href=new URL(await shortcut.getAttribute("href"),origin);
+  if(href.searchParams.get("usluga")!==code||href.hash!=="#formularz")throw Error("Incorrect hub contact link: "+href);
+  await shortcut.click();
+  await hubPage.waitForURL(url=>url.pathname.replace(/\.html$/,"")==="/kontakt"&&url.searchParams.get("usluga")===code);
+  const picked=await hubPage.locator('.contact-form select[id^="cf-service-"]').inputValue();
+  if(picked!==service)throw Error("Hub contact did not select service: "+JSON.stringify({code,service,picked}));
+ }
+ await hubPage.goto(origin+"/wiedza/",{waitUntil:"domcontentloaded"});
+ console.log("HUB_CONTACT_ROUTES_OK",JSON.stringify({routes:6,leadSubmissions:0}));
  await hubPage.screenshot({path:"screenshots/biblioteka-filtr-telefon.png",fullPage:false,animations:"disabled"});
  console.log("KNOWLEDGE_HUB_OK",JSON.stringify({all:allCount,mining:miningCount,search:filtered,empty:true}));
  await hubPage.goto(origin+"/wiedza/drobne-pekniecia-szkody-gornicze.html",{waitUntil:"domcontentloaded"});
@@ -712,11 +727,17 @@ try{
   await supportStagePage.locator("#wybierz-sytuacje-po-decyzji .campaign-stage-pick").nth(position).click();
   const afterClick=new URL(supportStagePage.url());
   const chosen=await supportStagePage.locator('.contact-form select[id^="cf-stage-"]').inputValue();
-  if(afterClick.searchParams.get("etap")!==code||afterClick.hash!=="#formularz")
-   throw Error("WZON post-decision deep link lost selected stage: "+afterClick.href);
+  // Same-page stage cards deliberately use a hash; the form state, not the
+  // URL query, is the source of truth after an ordinary click.
+  if(afterClick.hash!=="#formularz")
+   throw Error("WZON post-decision shortcut did not reach form: "+afterClick.href);
   if(chosen!==expected)throw Error("Wrong WZON stage prefilled: "+JSON.stringify({expected,chosen}));
   if(!await supportStagePage.locator(".contact-stage").isVisible())
    throw Error("WZON selected stage must be visible on phone");
+  // A separate deep link from an article must still initialise the exact stage.
+  await supportStagePage.goto(origin+"/kampanie/swiadczenie-wspierajace.html?etap="+code+"#formularz",{waitUntil:"domcontentloaded"});
+  const deepStage=await supportStagePage.locator('.contact-form select[id^="cf-stage-"]').inputValue();
+  if(deepStage!==expected)throw Error("WZON article deep-link stage lost: "+JSON.stringify({code,expected,deepStage}));
  }
  await supportStagePage.screenshot({path:"screenshots/swiadczenie-decyzja-wzon-telefon.png",fullPage:false,animations:"disabled"});
  console.log("SUPPORT_DECISION_STAGE_UI_OK",JSON.stringify({verified:["pierwsza-decyzja","po-ponownym","zus"],leadSubmissions:0}));

@@ -991,6 +991,11 @@ console.log("SUPPORT_CAREGIVER_OPTIONS_OK: official no-backpay choice, tradeoffs
 // Their source Article dates drive RSS order; keep dates aligned with actual edits.
 const wzPreparatoryGuide=await read("wiedza/swiadczenie-wspierajace-dokumenty.html");
 const wzHub=await read("wiedza/index.html");
+const hubContactCodes=["szkody","swiadczenie","skd","renty","franki","przesyl"];
+const hubContactLinks=[...wzHub.matchAll(/data-hub-contact="([^"]+)" href="([^"]+)"/g)];
+assert.deepEqual(hubContactLinks.map(m=>m[1]),hubContactCodes,"Six unique knowledge hub contact routes");
+for(const [,code,href] of hubContactLinks)assert.equal(href,"/kontakt?usluga="+code+"#formularz","Canonical contact route for "+code);
+console.log("HUB_CONTACT_LINKS_OK: six static service-specific shortcuts.");
 const supportDateSource=await readFile("v2/wiedza/swiadczenie-wspierajace-2026-wzon-zus.html","utf8");
 const preparationDateSource=await readFile("v2/wiedza/swiadczenie-wspierajace-dokumenty.html","utf8");
 for(const [source,label] of [[supportDateSource,"decision"],[preparationDateSource,"preparation"]]){

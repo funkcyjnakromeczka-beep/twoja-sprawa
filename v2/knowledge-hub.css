@@ -102,6 +102,8 @@
 .knowledge-hub .hub-reading-actions a{display:flex;align-items:center;min-height:44px;box-sizing:border-box;border:1px solid #ae8a57;border-radius:9px;padding:10px 13px;color:#163a4c;text-decoration:none;font-weight:750;line-height:1.35}
 .knowledge-hub .hub-reading-actions a:first-child{background:#f4ecdd}
 .knowledge-hub .hub-reading-actions a:hover{background:#eae1cf}
+.knowledge-hub .hub-reading-actions a.hub-direct-contact{background:#18354b;color:#fff;border-color:#18354b;justify-content:center;text-align:center}
+.knowledge-hub .hub-reading-actions a.hub-direct-contact:hover{background:#294b60;color:#fff;border-color:#294b60}
 .knowledge-hub .hub-reading-actions a:focus-visible{outline:3px solid #aa7d35;outline-offset:3px}
 .knowledge-hub .hub-reading-card>p{font-size:.82rem;line-height:1.5;color:#4b6470;margin:13px 0 0}
 @media(max-width:950px){.knowledge-hub .hub-reading-grid{grid-template-columns:1fr}}

@@ -47,6 +47,18 @@ for(const [query,index] of [["kostka brukowa",0],["kwestionariusz WZON",1],["wal
  assert.equal(cards[index].hidden,false,"Alias routed to wrong guide: "+query);
 }
 reset.events.click();
+// Questions and inflected forms are a fallback; exact aliases keep precedence.
+for(const [query,index] of [["Jak przygotować kwestionariusz WZON?",1],["Jak sprawdzić pęknięcie elewacji?",0],["Czy mogę sprawdzić waloryzację renty?",3],["Jak sprawdzić umowę SKD?",2]]){
+ input.value=query;input.events.input();
+ assert.equal(cards.filter(x=>!x.hidden).length,1,"Question should match one guide: "+query);
+ assert.equal(cards[index].hidden,false,"Question routed to wrong topic: "+query);
+ assert.equal(status.textContent,"Podobne materiały: 1 artykuł");
+}
+input.value="WZON kosmiczny";input.events.input();
+assert.ok(cards.every(x=>x.hidden),"Unrelated meaningful term must not be discarded");
+input.value="Jak?";input.events.input();
+assert.ok(cards.every(x=>x.hidden),"Question words alone must not trigger arbitrary matches");
+reset.events.click();
 filters.find(x=>x.dataset.hubFilter==="szkody").events.click();
 assert.equal(status.textContent,"Widoczne: 1 artykuł");
 assert.equal(cards[0].hidden,false);
@@ -119,7 +131,10 @@ assert.ok(readingPaths.includes('aria-labelledby="hub-reading-paths-title"'),"Re
 assert.equal((readingPaths.match(/class="hub-reading-card"/g)||[]).length,6,"Six thematic reading paths required");
 assert.equal((readingPaths.match(/<ol>/g)||[]).length,6,"Each path needs an ordered, practical checklist");
 const readingHrefs=[...readingPaths.matchAll(/href="([^"]+)"/g)].map(([,url])=>url.replaceAll("&amp;","&"));
-assert.equal(readingHrefs.length,13,"Five reading paths offer two links; the WZON path adds a source-backed preparation guide");
+assert.equal(readingHrefs.length,19,"Thirteen reading links and six direct contact shortcuts");
+const directContacts=[...readingPaths.matchAll(/data-hub-contact="([^"]+)" href="([^"]+)"/g)];
+assert.deepEqual(directContacts.map(m=>m[1]),["szkody","swiadczenie","skd","renty","franki","przesyl"]);
+for(const [,code,href] of directContacts)assert.equal(href,"/v2/kontakt.html?usluga="+code+"#formularz");
 assert.ok(readingHrefs.includes("/v2/wiedza/swiadczenie-wspierajace-dokumenty.html#przygotowanie-przed-ocena"),
  "WZON reading path must link directly to the preparation guide");
 for(const dest of [

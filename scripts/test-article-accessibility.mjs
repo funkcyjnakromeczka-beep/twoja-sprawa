@@ -60,11 +60,22 @@ class Node{
  setAttribute(key,value){this.attributes[key]=value;}
  append(...values){this.children.push(...values);}
  prepend(...values){this.children.unshift(...values);}
+ replaceChildren(...values){this.children=values;this.textContent="";}
 }
 const article=new Node("article");
-const document={querySelector:sel=>sel==="main article.article"?article:null,createElement:tag=>new Node(tag)};
+const heading={matches:()=>true,closest:()=>null};
+const formSection={matches:()=>true,closest:()=>formSection};
+const outside={matches:()=>true,closest:()=>null};
+article.contains=node=>node===heading||node===formSection;
+const document={
+ querySelector:sel=>sel==="main article.article"?article:sel==='link[rel="canonical"]'?{href:"https://twoja-sprawa.pages.dev/wiedza/test"}:null,
+ createElement:tag=>new Node(tag),
+ getElementById:id=>({"tresc-przyklad":heading,formularz:formSection,poza:outside})[id]||null
+};
 let prints=0;
-runInNewContext(script,{document,window:{print:()=>prints++},navigator:{clipboard:{writeText:async()=>{}}}});
+const copied=[];
+const location={origin:"https://twoja-sprawa.pages.dev",pathname:"/wiedza/test.html",search:"?utm_source=facebook&q=prywatne",hash:""};
+runInNewContext(script,{document,window:{location,print:()=>prints++},URL,navigator:{clipboard:{writeText:async value=>{copied.push(value);}}}});
 assert.equal(article.children.length,1);
 const group=article.children[0];
 assert.equal(group.attributes.role,"group");
@@ -78,3 +89,10 @@ assert.equal(article.classList.value,false);
 buttons[1].events.click();
 assert.equal(prints,1);
 console.log("OK: 10 artykułów, rozmiar tekstu i druk; narzędzia bez zapisu oraz bez wysyłania danych.");
+
+for(const [hash,wanted] of [["",""],["#tresc-przyklad","#tresc-przyklad"],["#formularz",""],["#poza",""],["#nieznany",""],["#:~:text=prywatne",""]]){
+ location.hash=hash;
+ await buttons[2].events.click();
+ assert.equal(copied.at(-1),"https://twoja-sprawa.pages.dev/wiedza/test"+wanted);
+}
+console.log("ARTICLE_SHARE_OK: canonical URL, six fragment cases, no query parameters.");

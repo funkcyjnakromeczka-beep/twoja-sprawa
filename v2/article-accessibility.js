@@ -26,13 +26,30 @@
  });
  grow.setAttribute("aria-pressed","false");
  make("Drukuj / zapisz PDF",()=>window.print());
- make("Kopiuj link",async()=>{
-  const url=window.location.origin+window.location.pathname;
+ // A shared article URL never includes campaign parameters, search phrases
+ // or arbitrary fragments. Preserve only real content sections of this article.
+ const shareTarget=()=>{
+  const location=window.location;
+  let base=location.origin+location.pathname;
+  const canonical=document.querySelector('link[rel="canonical"]')?.href;
+  if(canonical){
+   try{
+    const parsed=new URL(canonical);
+    if(parsed.origin===location.origin)base=parsed.origin+parsed.pathname;
+   }catch{}
+  }
+  const id=(location.hash||"").slice(1);
+  const target=/^[a-z0-9][a-z0-9_-]{0,100}$/i.test(id)?document.getElementById(id):null;
+  const section=Boolean(target&&article.contains(target)&&target.matches("h2,h3,h4,h5,h6,section[id]")&&!target.closest("#formularz,[data-contact-form]"));
+  return {url:base+(section?"#"+id:""),section};
+ };
+ const copy=make("Kopiuj link",async()=>{
+  const {url,section}=shareTarget();
   status.replaceChildren();
   try{
    if(!navigator.clipboard?.writeText)throw new Error("unavailable");
    await navigator.clipboard.writeText(url);
-   status.textContent="Skopiowano link do poradnika.";
+   status.textContent=section?"Skopiowano link do wybranej sekcji poradnika.":"Skopiowano link do poradnika.";
   }catch{
    const label=document.createElement("label");
    label.textContent="Skopiuj link ręcznie:";
@@ -42,6 +59,7 @@
    input.focus();input.select();
   }
  });
+ copy.setAttribute("aria-label","Kopiuj link do poradnika lub aktualnie wybranej sekcji");
  tools.append(status);
  article.prepend(tools);
 })();

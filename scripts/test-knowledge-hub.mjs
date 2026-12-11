@@ -19,10 +19,11 @@ const cards=[
 ];
 const input=new Node(),status=new Node(),empty=new Node(),reset=new Node();
 const fullSearch=[new Node(),new Node()];
+const expand=new Node(),emptyContact=new Node();
 const filters=["all","szkody","swiadczenie","skd","renty"].map(k=>new Node(k,{hubFilter:k}));
 const quickTopics=["pęknięcia","ugoda","decyzja WZON","renta","dokumenty SKD","słup"].map(q=>new Node(q,{hubQuickQuery:q}));
 const hub={
- querySelector:selector=>({"#hub-search":input,"[data-hub-count]":status,"#hub-empty":empty,"[data-hub-reset]":reset})[selector]||null,
+ querySelector:selector=>({"#hub-search":input,"[data-hub-count]":status,"#hub-empty":empty,"[data-hub-reset]":reset,"[data-hub-expand]":expand,"[data-hub-empty-contact]":emptyContact})[selector]||null,
  querySelectorAll:selector=>selector==="[data-hub-filter]"?filters:selector==="[data-hub-category]"?cards:selector==="[data-hub-full-search]"?fullSearch:selector==="[data-hub-quick-query]"?quickTopics:[]
 };
 runInNewContext(js,{document:{querySelector:sel=>sel==="[data-knowledge-hub]"?hub:null},String,URLSearchParams});
@@ -75,6 +76,27 @@ assert.equal(cards.every(x=>x.hidden),true);
 assert.equal(empty.hidden,false);
 assert.ok(fullSearch.every(x=>x.href.includes("q=NIE+MA")&&x.href.includes("temat=szkody")),"No-match fallback should carry original question and selected topic");
 assert.equal(reset.hidden,false);
+assert.equal(expand.hidden,false);
+assert.equal(emptyContact.hidden,false);
+assert.equal(emptyContact.href,"/v2/kontakt.html?usluga=szkody#formularz");
+assert.ok(emptyContact.textContent.includes("Wojciechem"));
+input.value="WZON";input.events.input();
+assert.equal(empty.hidden,false);
+expand.events.click();
+assert.equal(input.value,"WZON");
+assert.equal(cards[1].hidden,false);
+assert.equal(empty.hidden,true);
+assert.equal(expand.hidden,true);
+assert.equal(emptyContact.hidden,true);
+assert.equal(filters[0].attrs["aria-pressed"],"true");
+filters.find(x=>x.dataset.hubFilter==="swiadczenie").events.click();
+input.value="nieznany xyz";input.events.input();
+assert.equal(emptyContact.hidden,false);
+assert.equal(emptyContact.href,"/v2/kontakt.html?usluga=swiadczenie#formularz");
+assert.ok(emptyContact.textContent.includes("Pauliną"));
+expand.events.click();
+assert.equal(emptyContact.hidden,true,"No adviser guessing with all topics selected");
+assert.equal(input.value,"nieznany xyz");
 reset.events.click();
 assert.equal(input.value,"");
 assert.equal(input.focused,true);

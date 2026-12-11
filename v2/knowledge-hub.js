@@ -7,6 +7,9 @@
  const count=hub.querySelector("[data-hub-count]");
  const empty=hub.querySelector("#hub-empty");
  const clear=hub.querySelector("[data-hub-reset]");
+ const expand=hub.querySelector("[data-hub-expand]");
+ const contact=hub.querySelector("[data-hub-empty-contact]");
+ const advisers={szkody:"Wojciechem",swiadczenie:"Pauliną",renty:"Pauliną",skd:"Wojciechem",przesyl:"Wojciechem"};
  const fullSearch=[...hub.querySelectorAll("[data-hub-full-search]")];
  const buttons=[...hub.querySelectorAll("[data-hub-filter]")];
  const quickTopics=[...hub.querySelectorAll("[data-hub-quick-query]")];
@@ -34,6 +37,13 @@
   const form=shown===1?"artykuł":shown>=2&&shown<=4?"artykuły":"artykułów";
   count.textContent=(similar?"Podobne materiały: ":"Widoczne: ")+shown+" "+form;
   empty.hidden=shown!==0;
+  if(expand)expand.hidden=shown!==0||category==="all";
+  if(contact){
+   const known=Object.prototype.hasOwnProperty.call(advisers,category);
+   contact.hidden=shown!==0||!known;
+   contact.href=known?"/v2/kontakt.html?usluga="+category+"#formularz":"/v2/kontakt.html#formularz";
+   contact.textContent=known?"Zostaw kontakt — rozmowa z "+advisers[category]:"Zostaw kontakt";
+  }
   const phrase=input.value.trim();
   for(const link of fullSearch){
    const params=new URLSearchParams();
@@ -63,6 +73,11 @@
   update();
   input.focus();
  }));
+ if(expand)expand.addEventListener("click",()=>{
+  category="all";
+  for(const button of buttons)button.setAttribute("aria-pressed",String(button.dataset.hubFilter==="all"));
+  update();input.focus();
+ });
  input.addEventListener("input",update);
  if(clear)clear.addEventListener("click",()=>{
   input.value="";category="all";

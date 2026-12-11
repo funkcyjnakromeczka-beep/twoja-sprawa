@@ -201,3 +201,11 @@
 /* Natural-language guide search — explain curated aliases without extra controls. */
 .knowledge-hub .hub-search-hint{margin:-4px 0 14px;color:#435b67;font-size:.84rem;line-height:1.5;max-width:78ch}
 @media(max-width:560px){.knowledge-hub .hub-search-hint{font-size:.81rem;line-height:1.55}}
+
+/* Alternative paths when the chosen library category returns no results. */
+.knowledge-hub .hub-empty-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.knowledge-hub .hub-empty-actions .hub-reset{margin:0;min-height:45px}
+.knowledge-hub .hub-empty-actions [hidden]{display:none!important}
+.knowledge-hub .hub-empty-contact{background:#18354b;color:#fff;border-color:#18354b}
+.knowledge-hub .hub-empty-contact:hover{background:#294b60;color:#fff}
+@media(max-width:560px){.knowledge-hub .hub-empty-actions{flex-direction:column}.knowledge-hub .hub-empty-actions>*{width:100%;box-sizing:border-box;text-align:center}}

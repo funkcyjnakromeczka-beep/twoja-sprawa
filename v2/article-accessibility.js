@@ -41,25 +41,55 @@
   const id=(location.hash||"").slice(1);
   const target=/^[a-z0-9][a-z0-9_-]{0,100}$/i.test(id)?document.getElementById(id):null;
   const section=Boolean(target&&article.contains(target)&&target.matches("h2,h3,h4,h5,h6,section[id]")&&!target.closest("#formularz,[data-contact-form]"));
-  return {url:base+(section?"#"+id:""),section};
+  return {url:base+(section?"#"+id:""),section,heading:section?target:null};
  };
- const copy=make("Kopiuj link",async()=>{
-  const {url,section}=shareTarget();
-  status.replaceChildren();
+ const copyLink=async({url,section},feedback)=>{
+  feedback.replaceChildren();
   try{
    if(!navigator.clipboard?.writeText)throw new Error("unavailable");
    await navigator.clipboard.writeText(url);
-   status.textContent=section?"Skopiowano link do wybranej sekcji poradnika.":"Skopiowano link do poradnika.";
+   feedback.textContent=section?"Skopiowano link do wybranej sekcji poradnika.":"Skopiowano link do poradnika.";
   }catch{
    const label=document.createElement("label");
    label.textContent="Skopiuj link ręcznie:";
    const input=document.createElement("input");
-   input.type="text";input.readOnly=true;input.value=url;input.setAttribute("aria-label","Adres poradnika");
-   label.append(input);status.append(label);
+   input.type="text";input.readOnly=true;input.value=url;input.setAttribute("aria-label",section?"Adres sekcji poradnika":"Adres poradnika");
+   label.append(input);feedback.append(label);
    input.focus();input.select();
   }
- });
+ };
+ const copy=make("Kopiuj link",()=>copyLink(shareTarget(),status));
  copy.setAttribute("aria-label","Kopiuj link do poradnika lub aktualnie wybranej sekcji");
  tools.append(status);
  article.prepend(tools);
+
+ // Offer copying where the reader landed, including a direct URL with a
+ // fragment. Leave the existing permalink and native browser history intact.
+ const sectionTools=document.createElement("div");
+ sectionTools.className="article-section-share";
+ const sectionCopy=document.createElement("button");
+ sectionCopy.type="button";
+ sectionCopy.textContent="Kopiuj link do tej sekcji";
+ const sectionStatus=document.createElement("span");
+ sectionStatus.className="article-reading-message";
+ sectionStatus.setAttribute("role","status");
+ sectionTools.append(sectionCopy,sectionStatus);
+ let sectionTarget=null;
+ sectionCopy.addEventListener("click",()=>{
+  if(sectionTarget)return copyLink(sectionTarget,sectionStatus);
+ });
+ const updateSectionShare=()=>{
+  const target=shareTarget();
+  if(!target.heading?.querySelector(":scope > a.heading-permalink")){
+   sectionTarget=null;
+   sectionTools.remove();
+   return;
+  }
+  if(sectionTarget?.heading===target.heading)return;
+  sectionTarget=target;
+  sectionStatus.replaceChildren();
+  target.heading.after(sectionTools);
+ };
+ window.addEventListener("hashchange",updateSectionShare);
+ updateSectionShare();
 })();

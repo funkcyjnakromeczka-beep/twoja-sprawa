@@ -63,7 +63,9 @@ class Node{
  replaceChildren(...values){this.children=values;this.textContent="";}
 }
 const article=new Node("article");
-const heading={matches:()=>true,closest:()=>null};
+let selectedTools=null;
+Node.prototype.remove=function(){if(selectedTools===this)selectedTools=null;};
+const heading={matches:()=>true,closest:()=>null,querySelector:()=>true,after:node=>{selectedTools=node;}};
 const formSection={matches:()=>true,closest:()=>formSection};
 const outside={matches:()=>true,closest:()=>null};
 article.contains=node=>node===heading||node===formSection;
@@ -72,10 +74,10 @@ const document={
  createElement:tag=>new Node(tag),
  getElementById:id=>({"tresc-przyklad":heading,formularz:formSection,poza:outside})[id]||null
 };
-let prints=0;
+let prints=0,onHash;
 const copied=[];
 const location={origin:"https://twoja-sprawa.pages.dev",pathname:"/wiedza/test.html",search:"?utm_source=facebook&q=prywatne",hash:""};
-runInNewContext(script,{document,window:{location,print:()=>prints++},URL,navigator:{clipboard:{writeText:async value=>{copied.push(value);}}}});
+runInNewContext(script,{document,window:{location,addEventListener:(name,fn)=>{if(name==="hashchange")onHash=fn;},print:()=>prints++},URL,navigator:{clipboard:{writeText:async value=>{copied.push(value);}}}});
 assert.equal(article.children.length,1);
 const group=article.children[0];
 assert.equal(group.attributes.role,"group");
@@ -96,3 +98,15 @@ for(const [hash,wanted] of [["",""],["#tresc-przyklad","#tresc-przyklad"],["#for
  assert.equal(copied.at(-1),"https://twoja-sprawa.pages.dev/wiedza/test"+wanted);
 }
 console.log("ARTICLE_SHARE_OK: canonical URL, six fragment cases, no query parameters.");
+
+location.hash="#tresc-przyklad";
+onHash();
+assert.equal(selectedTools.className,"article-section-share");
+assert.equal(selectedTools.children[0].textContent,"Kopiuj link do tej sekcji");
+await selectedTools.children[0].events.click();
+assert.equal(copied.at(-1),"https://twoja-sprawa.pages.dev/wiedza/test#tresc-przyklad");
+assert.match(selectedTools.children[1].textContent,/sekcji poradnika/);
+location.hash="#formularz";
+onHash();
+assert.equal(selectedTools,null);
+console.log("ARTICLE_SECTION_COPY_OK: visible copy action at the selected heading, excluded form stays unchanged.");

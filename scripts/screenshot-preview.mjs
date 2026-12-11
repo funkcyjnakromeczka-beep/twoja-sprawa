@@ -625,13 +625,13 @@ try{
  console.log("NATURAL_SEARCH_UI_OK",JSON.stringify({questions:3,relatedMatchesLabelled:true,unknownQueriesEmpty:true,actualLeadsSent:0}));
  await naturalSearch.close();
 
- // The ten-card knowledge hub must not trap users when their natural question
- // is absent; it forwards the original phrase and topic to the 67-record search.
+ // The knowledge hub forwards the original phrase and topic to global search.
+ // Select a visible link: the no-results link is hidden if the library found a match.
  const knowledgeSearchPage=await browser.newPage({viewport:{width:390,height:844}});
  await knowledgeSearchPage.goto(origin+"/wiedza/",{waitUntil:"domcontentloaded"});
  await knowledgeSearchPage.locator("#hub-search").fill("Jak uzyskać świadczenie wspierające?");
  await knowledgeSearchPage.locator('[data-hub-filter="swiadczenie"]').click();
- const knowledgeAll=knowledgeSearchPage.locator('[data-hub-full-search]').first();
+ const knowledgeAll=knowledgeSearchPage.locator('[data-hub-full-search]:visible').first();
  const knowledgeHref=await knowledgeAll.getAttribute("href");
  const knowledgeParams=new URL(knowledgeHref,origin).searchParams;
  if(knowledgeParams.get("q")!=="Jak uzyskać świadczenie wspierające?"||knowledgeParams.get("temat")!=="swiadczenie")throw Error("Knowledge hub lost search query or selected service");

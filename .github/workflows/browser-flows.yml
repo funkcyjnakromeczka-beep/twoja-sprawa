@@ -5,6 +5,7 @@ on:
     paths:
       - 'v2/**'
       - 'scripts/test-browser-flows.mjs'
+      - 'scripts/test-contact-shortcuts.mjs'
       - 'scripts/build.mjs'
       - 'scripts/network-brand.mjs'
       - 'scripts/subpage-css-bundles.mjs'
@@ -46,3 +47,5 @@ jobs:
           exit 1
       - name: Poczekaj na wdrożenie i sprawdź wszystkie ścieżki
         run: node scripts/test-browser-flows.mjs
+      - name: Sprawdź szybki wybór tematu w Kontakcie na telefonie i klawiaturą
+        run: node scripts/test-contact-shortcuts.mjs

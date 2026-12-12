@@ -147,6 +147,7 @@ check("swiadczenie","/kampanie/swiadczenie-wspierajace","500 171 531");
 assert.equal(regionControl.hidden,true,"Region selector must hide for unrelated benefit services");
 check("renty","/kampanie/renty-powypadkowe","500 171 531");
 check("skd","/kampanie/skd","796 441 345");
+assert.equal(previewTitle.textContent,"Sankcja kredytu darmowego (SKD) — zgłoś umowę | Twoja Sprawa","SKD share preview must lead with the full name");
 assert.ok(post.value.includes("wojciech.obieglo@votum-ds.pl"),"SKD message must offer VOTUM contract mailbox");
 assert.ok(post.value.includes("pełną umowę")&&post.value.includes("numer telefonu"),"Default SKD social post must explain full contract and callback");
 assert.ok(!post.value.includes("500 171 531"),"SKD message must not send visitors to benefit hotline");

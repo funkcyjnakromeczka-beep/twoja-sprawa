@@ -7,10 +7,11 @@ import {readFile} from "node:fs/promises";
 const facebookMining="https://www.facebook.com/szkodygornicze.pomoc/";
 const tiktokMining="https://www.tiktok.com/@w.o.votum";
 const facebookGroup="https://www.facebook.com/groups/4385749378342889/";
+const miningGroup="https://www.facebook.com/groups/1023966800026919/";
 const supportGroup="https://www.facebook.com/groups/twojasprawa.swiadczenia.renty";
 const skdProfile="https://www.facebook.com/w.bieglo/";
 const cases=[
- ["v2/index.html",[facebookGroup,supportGroup,facebookMining,tiktokMining,skdProfile],"social-home-community"],
+ ["v2/index.html",[facebookGroup,supportGroup,miningGroup,facebookMining,tiktokMining,skdProfile],"social-home-community"],
  ["v2/uslugi/szkody-gornicze.html",[tiktokMining,facebookMining],"social-szkody"],
  ["v2/kampanie/szkody-gornicze.html",[tiktokMining,facebookMining],"social-szkody"],
  ["v2/uslugi/swiadczenie-wspierajace.html",[supportGroup],"social-swiadczenie"],
@@ -20,10 +21,10 @@ const cases=[
  ["v2/uslugi/kredyty-pln.html",[skdProfile],"social-skd"],
  ["v2/kampanie/skd.html",[skdProfile],"social-skd"]
 ];
-const allUrls=[facebookMining,tiktokMining,facebookGroup,supportGroup,skdProfile];
+const allUrls=[facebookMining,tiktokMining,facebookGroup,supportGroup,miningGroup,skdProfile];
 for(const [path,expected,id] of cases){
  const html=await readFile(path,"utf8");
- const region=html.match(/<section class="[^"]*social-community[^"]*" aria-labelledby="([^"]+)">[\s\S]*?<\/section>/)?.[0];
+ const region=html.match(/<section class="[^"]*social-community[^"]*"[^>]* aria-labelledby="([^"]+)">[\s\S]*?<\/section>/)?.[0];
  assert.ok(region,"Social community section missing on "+path);
  assert.ok(region.includes('<h2 id="'+id+'">'),"Social section needs an accessible heading on "+path);
  assert.ok(region.includes('aria-labelledby="'+id+'"'),"Social section label missing on "+path);
@@ -88,5 +89,5 @@ for(const brand of ["facebook","tiktok"]){
  const logo=await readFile("v2/assets/icon-"+brand+".svg","utf8");
  assert.ok(logo.startsWith("<svg")&&logo.includes("<path")&&logo.includes("</svg>"),"Malformed local brand SVG for "+brand);
 }
-console.log("SOCIAL_BRAND_ICONS_OK: 11 correctly matched Facebook/TikTok icons, all served locally.");
-console.log("SOCIAL_CHANNELS_OK: 9 page placements, five destinations, accessible external links, private on-site hand-off, data safety and no tracking.");
+console.log("SOCIAL_BRAND_ICONS_OK: 12 correctly matched Facebook/TikTok icons, all served locally.");
+console.log("SOCIAL_CHANNELS_OK: 9 page placements, six destinations, accessible external links, private on-site hand-off, data safety and no tracking.");

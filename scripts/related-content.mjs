@@ -95,6 +95,30 @@ export function relatedNextSteps(path,group){
  const [id,label]=refAnswers[path]||answers[group];
  return {route,person:casePage?"Wojciech Obiegło":specialist(group),faq:"/v2/faq.html?temat="+group+"#"+id,label};
 }
+const miningCommunity=Object.freeze({
+ url:"https://www.facebook.com/groups/1023966800026919/",
+ title:"Szkody górnicze w Lubinie, Polkowicach i okolicy"
+});
+const supportCommunity=Object.freeze({
+ url:"https://www.facebook.com/groups/twojasprawa.swiadczenia.renty",
+ title:"Świadczenie wspierające i renty powypadkowe"
+});
+const communities=Object.freeze({
+ "lokalnie/szkody-gornicze-lubin.html":miningCommunity,
+ "lokalnie/szkody-gornicze-polkowice.html":miningCommunity,
+ "wiedza/drobne-pekniecia-szkody-gornicze.html":miningCommunity,
+ "wiedza/swiadczenie-wspierajace-2026-wzon-zus.html":supportCommunity,
+ "wiedza/swiadczenie-wspierajace-dokumenty.html":supportCommunity,
+ "wiedza/renta-powypadkowa-dokumenty.html":supportCommunity
+});
+function communityPanel(path){
+ const group=communities[path];
+ if(!group)return "";
+ return '<aside class="related-community" aria-label="Grupa tematyczna na Facebooku">'+
+  '<div><h2>'+group.title+'</h2>'+
+  '<p>W publicznej grupie możesz zadać ogólne pytanie. Nie publikuj adresu, danych osobowych ani skanów dokumentów.</p></div>'+
+  '<a href="'+group.url+'" rel="external">Zobacz grupę na Facebooku <span aria-hidden="true">↗</span></a></aside>';
+}
 export const RELATED_GROUPS=groups;
 export const RELATED_REFS=refs;
 export function appendRelatedContent(markup,path){
@@ -138,7 +162,8 @@ export function appendRelatedContent(markup,path){
  if(!mainOpen||mainEnd<mainOpen.index)throw new Error("Missing main for "+path);
  const inMain=html.slice(mainOpen.index,mainEnd),relative=returnTop.exec(inMain);
  const insert=relative?mainOpen.index+relative.index:mainEnd;
- html=html.slice(0,insert)+panel+html.slice(insert);
+ html=html.slice(0,insert)+panel+communityPanel(path)+html.slice(insert);
+ if(communities[path])changes.push({kind:"community-link",detail:path+" -> "+communities[path].url});
  if(!html.includes('href="/v2/related-content.css"'))
   html=html.replace("</head>",'<link rel="stylesheet" href="/v2/related-content.css"></head>');
  changes.push({kind:"related-panel",detail:path+" ("+target.length+" links)"});

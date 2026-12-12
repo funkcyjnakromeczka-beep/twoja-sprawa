@@ -18,3 +18,12 @@
 .related-content-links a.related-contact span{color:#fff}
 .related-content-links a.related-contact:hover{background:#25566c}
 @media(max-width:680px){.related-next-step{align-items:stretch;flex-direction:column}.related-content-links a.related-contact{width:100%}}
+/* Community discussion is optional and visually distinct from private contact. */
+.related-community{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:14px 22px;max-width:1100px;margin:0 auto 18px;padding:17px clamp(14px,3vw,26px);border:1px solid #c8d7dc;border-radius:12px;background:#fff;color:#203c4b;font:500 .94rem/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.related-community h2{margin:0 0 4px;color:#173e50!important;font-size:1rem!important;line-height:1.35}
+.related-community p{margin:0;color:#324b56!important;font-size:.88rem}
+.related-community a{display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;min-height:48px;flex-shrink:0;padding:9px 12px;border:1px solid #718a97;border-radius:9px;color:#153e52!important;background:#fff;font-size:.9rem;font-weight:750;text-decoration:none!important}
+.related-community a:hover{background:#edf5f8}
+.related-community a:focus-visible{outline:3px solid #9a6925;outline-offset:3px}
+@media(max-width:680px){.related-community{flex-direction:column;align-items:stretch;margin:0 12px 16px}.related-community a{width:100%}}
+@media print{.related-community{display:none!important}}

@@ -58,16 +58,16 @@ const homepage=await readFile("dist/index.html","utf8");
 assert.ok(homepage.includes('href="https://www.facebook.com/groups/4385749378342889/"'),
  "General Twoja Sprawa community group should remain unchanged");
 const homeCommunity=homepage.match(/<section class="social-community social-community-home"[\s\S]*?<\/section>/)?.[0]||"";
-assert.ok(homeCommunity,"Homepage must visibly present both groups");
-assert.equal((homeCommunity.match(/<a href="https:\/\/www\.facebook\.com\/groups\//g)||[]).length,2,
- "Homepage must include exactly two group links");
+assert.ok(homeCommunity,"Homepage must visibly present its community groups");
+assert.equal((homeCommunity.match(/<a href="https:\/\/www\.facebook\.com\/groups\//g)||[]).length,3,
+ "Homepage must include exactly three group links");
 assert.ok(homeCommunity.includes('href="'+communityUrl+'"'),"Support and rents group link missing from homepage");
 assert.ok(homeCommunity.includes("Twoja Sprawa — grupa ogólna")&&
  homeCommunity.includes("Świadczenie wspierające i renty powypadkowe"),
  "Home community links must distinguish their topics");
 assert.ok(homeCommunity.includes("Ochrona danych"),"Protect privacy in home community section");
 
-console.log("SOCIAL_COMMUNITY_LINK_OK: three current Facebook links, relevant labels, general group preserved.");
+console.log("SOCIAL_COMMUNITY_LINK_OK: current Facebook groups, relevant labels, general group preserved.");
 
 const shareJs=await readFile("v2/share-page.js","utf8");
 assert.ok(shareJs.includes("szkody-gornicze-(?:lubin|polkowice)"),"Explicit allowlist missing for regional share URLs");
@@ -77,8 +77,17 @@ console.log("LOCAL_SHARE_OK: two canonical, privacy-safe, no-JS fallback referra
 console.log("SERVICE_SHARE_TEST_OK: six distinct canonical, privacy-safe share panels and forms intact.");
 
 assert.equal((homeCommunity.match(/<a href="https:\/\/www\.facebook\.com\/w\.bieglo\//g)||[]).length,1,"Public credit/SKD profile should also be reachable from home");
-assert.equal((homeCommunity.match(/<div class="social-community-links">[\s\S]*?<\/div>/)?.[0].match(/<a href=/g)||[]).length,5,"Five distinct home social channels");
+assert.equal((homeCommunity.match(/<div class="social-community-links">[\s\S]*?<\/div>/)?.[0].match(/<a href=/g)||[]).length,6,"Six distinct home social channels");
+assert.ok(homeCommunity.includes('id="grupy-facebook"'),"Home group directory anchor missing");
+assert.ok(homeCommunity.includes('href="https://www.facebook.com/groups/1023966800026919/"'),"Mining group is not its Page");
+assert.ok(homeCommunity.includes('href="https://www.facebook.com/szkodygornicze.pomoc/"'),"Keep the separate mining Page");
+assert.equal(homepage.split('href="#grupy-facebook"').length-1,1,"Home needs a distinct direct shortcut");
+const contact=await readFile("dist/kontakt.html","utf8");
+assert.equal(contact.split('href="/#grupy-facebook"').length-1,1,"Contact needs one direct community shortcut");
+assert.ok(contact.indexOf('href="/#grupy-facebook"')<contact.indexOf('id="formularz"'));
+assert.ok(contact.includes('Nie publikuj w grupie dokumentów ani danych osobowych.'));
+assert.ok(contact.includes('data-contact-form')&&contact.includes('href="tel:+48796441345"')&&contact.includes('href="tel:+48500171531"'));
 const homeShare=homepage.match(/<div class="footer-share-actions">[\s\S]*?<\/div>/)?.[0]||"";
 assert.ok(homeShare.includes('data-share-url="https://twoja-sprawa.pages.dev/" hidden'));
 assert.ok(homeShare.includes('href="https://twoja-sprawa.pages.dev/"'));
-console.log("HOME_SOCIAL_DIRECTORY_OK: five topic-oriented destinations, canonical share target, static fallback.");
+console.log("HOME_SOCIAL_DIRECTORY_OK: six topic-oriented destinations, canonical share target, static fallback.");

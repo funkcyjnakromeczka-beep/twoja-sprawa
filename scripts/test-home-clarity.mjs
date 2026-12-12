@@ -331,7 +331,7 @@ console.log("SERVICE_SECTION_NAV_OK: six service pages, 36 accessible links, no 
 
 // Contact topic links remain native and preselect the correct adviser.
 const contactTopic=contactPageHours.match(/<nav[^>]*class="contact-topic-grid"[\s\S]*?<\/nav>/)?.[0]||"";
-for(const [code,label,person] of [["szkody","Szkody górnicze","Wojciech"],["swiadczenie","Świadczenie wspierające","Paulina"],["skd","SKD — kredyty PLN","Wojciech"],["renty","Renty powypadkowe","Paulina"],["franki","Kredyty frankowe","Wojciech"],["przesyl","Służebność przesyłu","Wojciech"]])assert.ok(contactTopic.includes('/v2/kontakt.html?usluga='+code+'#formularz')&&contactTopic.includes('data-person="'+person.toLowerCase()+'"'));
+for(const [code,label,person] of [["szkody","Szkody górnicze","Wojciech"],["swiadczenie","Świadczenie wspierające","Paulina"],["skd","Sankcja kredytu darmowego (SKD)","Wojciech"],["renty","Renty powypadkowe","Paulina"],["franki","Kredyty frankowe","Wojciech"],["przesyl","Służebność przesyłu","Wojciech"]])assert.ok(contactTopic.includes('/v2/kontakt.html?usluga='+code+'#formularz')&&contactTopic.includes('data-person="'+person.toLowerCase()+'" data-contact-shortcut="'+code+'"')&&contactTopic.includes(label));
 assert.equal((contactTopic.match(/<a href=/g)||[]).length,6);
 assert.ok(contactPageHours.includes('class="contact-form-steps"'));
 

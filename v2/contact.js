@@ -833,7 +833,7 @@ pendingRef="";form.reset();updateAdvisor();updatePeople();refreshDirectContact()
     updateGuidePlan();
    });
   }
-  // Home only: four priority plus two expandable topics select one existing form, without
+  // Home and Contact topic links select the existing form in place, without
   // creating duplicate lead forms or collecting data before explicit submission.
   const primaryShortcuts=[...document.querySelectorAll("[data-contact-shortcut]")];
   if(primaryShortcuts.length){
@@ -848,7 +848,11 @@ pendingRef="";form.reset();updateAdvisor();updatePeople();refreshDirectContact()
      link.setAttribute("aria-current",current?"true":"false");
      if(current)active=true;
     }
-    if(shortcutStatus)shortcutStatus.textContent=active?"Wybrano: "+select.value+". Uzupełnij dane w formularzu poniżej.":"";
+    if(shortcutStatus){
+     const selectedLabel=select.selectedOptions?.[0]?.textContent||select.value;
+     const announcement=active?"Wybrano: "+selectedLabel+". Uzupełnij dane w formularzu poniżej.":"";
+     if(shortcutStatus.textContent!==announcement)shortcutStatus.textContent=announcement;
+    }
    };
    select.addEventListener("change",syncShortcuts);
    const activateShortcut=chosen=>{
@@ -862,6 +866,7 @@ pendingRef="";form.reset();updateAdvisor();updatePeople();refreshDirectContact()
     }
     syncShortcuts();
    };
+   const modifiedShortcutClick=event=>event.ctrlKey||event.metaKey||event.shiftKey||event.altKey;
    for(const link of primaryShortcuts){
     const getChosen=()=>pickService(link.getAttribute("data-contact-shortcut"));
     if(!getChosen())continue;
@@ -870,15 +875,15 @@ pendingRef="";form.reset();updateAdvisor();updatePeople();refreshDirectContact()
     // Pointer selection safeguards rapid changes during the previous scroll.
     link.addEventListener("pointerdown",event=>{
      const chosen=getChosen();
-     if(chosen&&event.isPrimary&&event.pointerType==="mouse"&&event.button===0)activateShortcut(chosen);
+     if(chosen&&!modifiedShortcutClick(event)&&event.isPrimary&&event.pointerType==="mouse"&&event.button===0)activateShortcut(chosen);
     });
     link.addEventListener("pointerup",event=>{
      const chosen=getChosen();
-     if(chosen&&event.isPrimary&&(event.pointerType==="touch"||event.pointerType==="pen"))activateShortcut(chosen);
+     if(chosen&&!modifiedShortcutClick(event)&&event.isPrimary&&(event.pointerType==="touch"||event.pointerType==="pen"))activateShortcut(chosen);
     });
     link.addEventListener("click",event=>{
      // Modified clicks retain native new-tab navigation and the preselected service.
-     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||(typeof event.button==="number"&&event.button!==0))return;
+     if(modifiedShortcutClick(event)||(typeof event.button==="number"&&event.button!==0))return;
      const chosen=getChosen();
      if(!chosen)return;
      event.preventDefault();

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 
 const cases = [
+  ["kampanie/skd.html", "Sankcja kredytu darmowego (SKD) — zgłoś umowę | Twoja Sprawa", false],
   ["kontakt.html", "Kontakt: Wojciech Obiegło i Paulina Chandrała", true],
   ["rekrutacja.html", "Współpraca i rekrutacja przedstawicieli | Twoja Sprawa", true],
   ["plan-dzialania.html", "Plan pierwszych kroków — 6 rodzajów spraw | Twoja Sprawa", true],

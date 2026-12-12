@@ -11,6 +11,18 @@ const all=new Set(PAGE_PATHS), links=[], panels=[];
 const faq=await readFile("v2/faq.html","utf8");
 const owners={szkody:"Wojciech Obiegło",swiadczenie:"Paulina Chandrała",renty:"Paulina Chandrała",skd:"Wojciech Obiegło",franki:"Wojciech Obiegło",przesyl:"Wojciech Obiegło"};
 const sources=new Map();
+const miningGroup="https://www.facebook.com/groups/1023966800026919/";
+const supportGroup="https://www.facebook.com/groups/twojasprawa.swiadczenia.renty";
+const communityExpected=new Map([
+ ["lokalnie/szkody-gornicze-lubin.html",miningGroup],
+ ["lokalnie/szkody-gornicze-polkowice.html",miningGroup],
+ ["wiedza/drobne-pekniecia-szkody-gornicze.html",miningGroup],
+ ["wiedza/swiadczenie-wspierajace-2026-wzon-zus.html",supportGroup],
+ ["wiedza/swiadczenie-wspierajace-dokumenty.html",supportGroup],
+ ["wiedza/renta-powypadkowa-dokumenty.html",supportGroup],
+]);
+let communityCount=0;
+
 assert.equal(new Set(Object.keys(RELATED_GROUPS)).size,Object.keys(RELATED_GROUPS).length);
 for(const [group,targets] of Object.entries(RELATED_REFS)){
  assert.ok(targets.length>=3,group+" lacks meaningful choice of further reading");
@@ -26,6 +38,18 @@ for(const path of PAGE_PATHS){
  const prepared=improveContentLinks(labelled,path).html;
  const result=appendRelatedContent(prepared,path),html=result.html;
  const repeat=appendRelatedContent(html,path);
+ const communityBlocks=[...html.matchAll(/<aside class="related-community"[^>]*>(.*?)<\/aside>/gs)];
+ const expectedGroup=communityExpected.get(path);
+ assert.equal(communityBlocks.length,expectedGroup?1:0,path+" should have only its contextual community link");
+ if(expectedGroup){
+  const [whole,body]=communityBlocks[0];
+  assert.ok(whole.includes('aria-label="Grupa tematyczna na Facebooku"'));
+  assert.ok(body.includes('href="'+expectedGroup+'" rel="external"'));
+  assert.ok(body.includes("Nie publikuj adresu, danych osobowych ani skanów dokumentów"));
+  assert.ok(html.indexOf(whole)>html.indexOf('class="related-next-step"'),"Private contact must remain first");
+  assert.ok(!body.includes('target="_blank"'));
+  communityCount++;
+ }
  assert.equal(repeat.html,html,"Must not duplicate related links during rebuild: "+path);
  assert.equal(repeat.changes.length,0,"Idempotency should report zero changes: "+path);
  const isEditorial=Object.hasOwn(RELATED_GROUPS,path);
@@ -78,8 +102,9 @@ for(const path of PAGE_PATHS){
 const css=await readFile("v2/related-content.css","utf8");
 for(const token of ['grid-template-columns:repeat(2','@media(max-width:680px)',':focus-visible','min-height:48px','@media print'])
  assert.ok(css.includes(token),"Related links need responsive, touch and focus styles: "+token);
+assert.equal(communityCount,communityExpected.size);
 assert.ok(panels.length>=25,"Too few actionable related-content panels");
 assert.ok(links.length>=60,"Too few genuine related internal links");
-console.log("RELATED_CONTENT_RESULT "+JSON.stringify({panels:panels.length,links:links.length,contextualContactLinks:panels.length,contextualFaqLinks:panels.length,approvedDestinations:[...new Set(links.map(x=>x.to))].length,zeroUnreviewedTargets:true}));
+console.log("RELATED_CONTENT_RESULT "+JSON.stringify({panels:panels.length,communityCount,links:links.length,contextualContactLinks:panels.length,contextualFaqLinks:panels.length,approvedDestinations:[...new Set(links.map(x=>x.to))].length,zeroUnreviewedTargets:true}));
 if(process.argv.includes("--manifest"))for(const [i,link] of links.entries())
  console.log("RELATED_LINK",i+1,link.from,"->",link.to);

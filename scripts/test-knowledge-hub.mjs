@@ -10,6 +10,7 @@ class Node{
  addEventListener(type,fn){this.events[type]=fn;}
  setAttribute(key,val){this.attrs[key]=val;}
  focus(){this.focused=true;}
+ scrollIntoView(){this.revealed=true;}
 }
 const cards=[
  new Node("Szkody górnicze — Pęknięcia elewacji", {hubCategory:"szkody",hubKeywords:"kostka brukowa"}),
@@ -34,7 +35,9 @@ let prevented=false;
 quickTopics[0].events.click({button:0,preventDefault(){prevented=true;}});
 assert.equal(prevented,true);
 assert.equal(input.value,"pęknięcia");
-assert.equal(input.focused,true);
+assert.equal(input.focused,undefined,"Topic activation should not focus the text field");
+assert.equal(cards[0].focused,true);
+assert.equal(cards[0].revealed,true);
 assert.equal(status.textContent,"Widoczne: 1 artykuł");
 assert.equal(quickTopics[0].attrs["data-active"],"true");
 assert.equal(filters[0].attrs["aria-pressed"],"true");
@@ -91,6 +94,8 @@ assert.equal(empty.hidden,false);
 expand.events.click();
 assert.equal(input.value,"WZON");
 assert.equal(cards[1].hidden,false);
+assert.equal(cards[1].focused,true,"Widening search moves focus to the first result");
+assert.equal(cards[1].revealed,true);
 assert.equal(empty.hidden,true);
 assert.equal(expand.hidden,true);
 assert.equal(emptyContact.hidden,true);

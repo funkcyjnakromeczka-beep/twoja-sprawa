@@ -22,6 +22,7 @@
 .knowledge-hub .hub-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:clamp(20px,2.3vw,28px);background:#fff;border:1px solid #d3dfdf;border-radius:19px;text-decoration:none;color:#1a3e4b;box-shadow:0 10px 27px rgba(12,47,63,.08);transition:transform .2s ease,border-color .2s ease}
 .knowledge-hub .hub-card[hidden]{display:none!important}
 .knowledge-hub .hub-card:hover{transform:translateY(-3px);border-color:#c6a36d}
+.knowledge-hub .hub-card{scroll-margin-top:calc(var(--network-brand-height,84px) + 18px)}
 .knowledge-hub .hub-card:focus-visible{outline:3px solid #a57431;outline-offset:3px}
 .knowledge-hub .hub-card.featured{background:linear-gradient(133deg,#113441,#0b2838);border-color:#cca86e;color:#f4f6ef}
 .knowledge-hub .hub-category{align-self:flex-start;padding:6px 10px;border-radius:20px;background:#ecf3f0;color:#36616b;font:750 .7rem/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}

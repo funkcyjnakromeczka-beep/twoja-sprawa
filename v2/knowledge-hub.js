@@ -58,6 +58,15 @@
    link.setAttribute("data-active",String(active));
   }
  };
+ // Explicit topic shortcuts should take readers to the cards, not reopen
+ // the mobile keyboard. Keep manual typing and the reset action unchanged.
+ const focusResults=preferredHref=>{
+  const visible=cards.filter(card=>!card.hidden);
+  const target=(preferredHref&&visible.find(card=>card.href===preferredHref))||visible[0];
+  if(!target){input.focus();return;}
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:"start",behavior:"instant"});
+ };
  buttons.forEach(button=>button.addEventListener("click",()=>{
   category=button.dataset.hubFilter||"all";
   for(const other of buttons)other.setAttribute("aria-pressed",String(other===button));
@@ -72,12 +81,12 @@
   for(const button of buttons)button.setAttribute("aria-pressed",String(button.dataset.hubFilter==="all"));
   input.value=link.dataset.hubQuickQuery||"";
   update();
-  input.focus();
+  focusResults(link.href);
  }));
  if(expand)expand.addEventListener("click",()=>{
   category="all";
   for(const button of buttons)button.setAttribute("aria-pressed",String(button.dataset.hubFilter==="all"));
-  update();input.focus();
+  update();focusResults();
  });
  input.addEventListener("input",update);
  if(clear)clear.addEventListener("click",()=>{

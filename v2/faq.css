@@ -138,3 +138,24 @@
 .faq-page .faq-hero-actions a{box-sizing:border-box;text-align:center}
 @media(max-width:510px){.faq-page .faq-hero{padding:30px 0 35px}.faq-page .faq-hero h1{font-size:clamp(1.85rem,7.3vw,2.5rem)}.faq-page .faq-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.faq-page .faq-hero-actions a{padding:10px;font-size:.85rem;min-width:0;white-space:normal}.faq-page .faq-card summary{padding-left:15px}.faq-page .faq-tag{padding-left:15px}.faq-page .faq-answer{padding:14px 15px 18px}.faq-page .faq-answer.faq-next-step{padding-top:0}}
 @media(max-width:340px){.faq-page .faq-hero-actions{grid-template-columns:1fr}}
+
+/* A4 FAQ: show answers for the current filter without opening cards on screen. */
+@media print{
+ @page{size:A4 portrait;margin:14mm}
+ .faq-page{background:#fff!important;color:#111!important}
+ .faq-page :is(.faq-container,.faq-workspace){width:100%;max-width:none;padding-inline:0;margin-inline:0}
+ .faq-page .faq-hero{background:none!important;color:#111!important;padding:0 0 3mm;border-bottom:1px solid #999}
+ .faq-page .faq-workspace{padding-block:3mm 0}
+ .faq-page .faq-hero :is(h1,p,.eyebrow){color:#111!important}
+ .faq-page .faq-hero h1{font-size:23pt;margin:0 0 3mm}
+ .faq-page :is(.network-brand-bar,.faq-service-directory,.faq-input-wrap,.query-field,label[for="faq-search"],.faq-tag,[data-faq-count],[data-faq-empty]){display:none!important}
+ .faq-page .faq-grid{display:block}
+ .faq-page .faq-card{display:block;margin:0 0 4mm;border:1px solid #999!important;border-radius:0;box-shadow:none;background:#fff;break-inside:avoid}
+ .faq-page .faq-card details::details-content{content-visibility:visible!important}
+ .faq-page .faq-card summary::after{display:none!important}
+ .faq-page .faq-card summary,.faq-page .faq-card details[open] summary{font-size:11pt;padding:2mm 3mm;min-height:0;border-bottom:1px solid #bbb;background:#fff;color:#111}
+ .faq-page .faq-card .faq-answer{font-size:10.5pt;line-height:1.45;padding:2mm 3mm;color:#111}
+ .faq-page .faq-card .faq-answer p{font-size:10.5pt;line-height:1.45;color:#111}
+ .faq-page .faq-card .faq-source{display:inline;min-height:0;margin:0;font-size:9pt}
+ .faq-page .faq-card a{color:#111!important;text-decoration:underline}
+}

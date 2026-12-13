@@ -115,7 +115,10 @@ export function improveContentLinks(markup,path){
   const entries=h2.slice(0,24);
   const contactHref=contactRoute(path);
   const actionLabel=path==="rekrutacja.html"?"Zapytaj o współpracę →":path==="narzedzia/linki-kampanii.html"?"Przejdź do ustawień kampanii →":"Zostaw kontakt w swojej sprawie →";
-  const toc='<details class="content-toc"><summary>Spis treści — przejdź do sekcji</summary>'+
+  let contentsId="spis-tresci";
+  let suffix=2;
+  while(allIds.has(contentsId))contentsId="spis-tresci-"+suffix++;
+  const toc='<details class="content-toc"><summary id="'+safe(contentsId)+'">Spis treści — przejdź do sekcji</summary>'+
     '<nav aria-label="Spis treści strony"><ol>'+entries.map(h=>'<li><a href="#'+safe(h.id)+'">'+safe(h.text)+'</a></li>').join("")+
     '</ol><p class="content-toc-contact"><a href="'+safe(contactHref)+'">'+safe(actionLabel)+'</a></p></nav></details>';
   // Put the introduction before secondary navigation on all hero layouts.

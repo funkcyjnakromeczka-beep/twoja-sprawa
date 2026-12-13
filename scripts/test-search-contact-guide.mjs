@@ -25,6 +25,7 @@ class MockNode{
  setAttribute(name,value){this.attributes[name]=value;}
  replaceChildren(...items){this.children=[...items];}
  append(...items){this.children.push(...items);}
+ get firstElementChild(){return this.children[0]||null;}
  focus(){this.focused=true;}
 }
 const tabs=["all","szkody","swiadczenie","renty","skd","franki","przesyl","inne"].map(category=>{
@@ -34,7 +35,9 @@ const input=new MockNode(),results=new MockNode(),counter=new MockNode(),
  empty=new MockNode(),suggestion=new MockNode(),contact=new MockNode(),
  direct=new MockNode(),call=new MockNode(),email=new MockNode(),
  everywhere=new MockNode(),reset=new MockNode(),fallback=new MockNode(),more=new MockNode();
+const emptyTitle=new MockNode(),emptyDescription=new MockNode();
 const selectorMap={
+ "[data-search-empty-title]":emptyTitle,"[data-search-empty-description]":emptyDescription,
  "#site-search-input":input,"[data-search-results]":results,
  "[data-search-count]":counter,"[data-search-empty]":empty,
  "[data-search-suggestion]":suggestion,"[data-search-contact]":contact,
@@ -100,13 +103,18 @@ assert.equal(contact.href,"/uslugi/renty-powypadkowe#formularz","Explicit visito
 assert.equal(direct.hidden,false,"Explicit service filter should offer a direct call");
 assert.equal(call.href,"tel:+48500171531","Rents filter must contact Paulina");
 assert.ok(suggestion.textContent.startsWith("Wybrany filtr:"),"Explicit category must be labeled as selected, not guessed");
-assert.equal(everywhere.hidden,false,"Filtered zero-results should offer all-categories search");
+assert.equal(everywhere.hidden,true,"A globally unmatched phrase should not offer an empty result list");
 const preservedQuery="renta specjalna";
 input.value=preservedQuery;input.events.input();
 assert.equal(empty.hidden,false,"Fixture should have no results under a restricted category");
+assert.equal(everywhere.hidden,false,"Show all-topic results only when they exist");
+assert.equal(contact.hidden,true,"Do not point at the filtered adviser when there are results elsewhere");
+assert.equal(direct.hidden,true);
+assert.match(emptyTitle.textContent,/innych tematach/);
+assert.match(emptyDescription.textContent,/bez ponownego wpisywania/);
 everywhere.events.click();
 assert.equal(input.value,preservedQuery,"Expanding search scope must not erase the visitor's question");
-assert.equal(input.focused,true,"Scope-expansion button should restore keyboard focus to the query");
+assert.equal(results.children[0].focused,true,"Scope expansion leads to the first result");
 assert.equal(tabs[0].attributes["aria-pressed"],"true","Scope-expansion must activate all topics");
 assert.equal(empty.hidden,true,"An available all-category result must dismiss no-result guidance");
 assert.equal(everywhere.hidden,true,"Scope-expansion must hide after changing scope");
@@ -119,6 +127,7 @@ assert.equal(empty.hidden,true);
 assert.equal(suggestion.hidden,true);
 assert.equal(direct.hidden,true,"Reset must hide specialist phone and email");
 assert.equal(contact.href,"/kontakt","Reset must clear specialist targeting");
+assert.equal(contact.hidden,false,"Relevant fallback remains available after resetting");
 assert.equal(tabs[0].attributes["aria-pressed"],"true");
 assert.equal(more.hidden,true,"The homepage selection does not need a more button");
 input.value="szerokie pytanie";input.events.input();

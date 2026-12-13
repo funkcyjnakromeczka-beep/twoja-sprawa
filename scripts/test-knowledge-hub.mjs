@@ -9,7 +9,7 @@ const html=await readFile("v2/wiedza/index.html","utf8");
 const readGuide=path=>readFile("v2/"+path,"utf8");
 const annotated=await addGuideReadingEstimates(html,readGuide);
 const minutes=[...annotated.matchAll(/class="hub-reading-time">Około (\d+) min czytania/g)].map(m=>Number(m[1]));
-assert.equal(minutes.length,10);
+assert.equal(minutes.length,11);
 assert.ok(minutes.every(n=>n>0)&&new Set(minutes).size>1,"Distinct guide lengths produce distinct estimates");
 assert.equal(await addGuideReadingEstimates(annotated,()=>{throw Error("Idempotent estimates should not reload sources");}),annotated);
 assert.equal(guideReadingMinutes("<article><p>Próba</p><nav>"+(" link".repeat(900))+"</nav></article>"),1);
@@ -133,10 +133,10 @@ filters[0].events.click();
 assert.equal(cards.filter(x=>!x.hidden).length,4);
 assert.ok(html.includes('role="status" aria-live="polite"'));
 assert.ok(html.includes('aria-controls="hub-results"'));
-assert.equal((html.match(/<a class="hub-card(?:\s|")/g)||[]).length,10);
+assert.equal((html.match(/<a class="hub-card(?:\s|")/g)||[]).length,11);
 assert.equal((html.match(/data-hub-full-search/g)||[]).length,2);
 const allAliases=[...html.matchAll(/<a class="hub-card[^>]*data-hub-keywords="([^"]+)"/g)].map(x=>x[1]);
-assert.equal(allAliases.length,10,"All article cards need curated plain-language synonyms");
+assert.equal(allAliases.length,11,"All article cards need curated plain-language synonyms");
 assert.ok(allAliases.every(x=>x.length<170),"Search aliases should stay concise");
 assert.ok(html.includes('class="hub-search-hint"'),"Guide search aliases must be discoverable");
 const quickMarkup=html.match(/<div class="hub-quick-topics"[\s\S]*?<\/div>/)?.[0]||"";
@@ -146,7 +146,7 @@ assert.ok(quickMarkup.includes('aria-label="Wyszukaj popularny temat w poradnika
 assert.ok((await readFile("v2/knowledge-hub.css","utf8")).includes(".hub-quick-topics a:focus-visible"),
  "Quick links need visible keyboard focus");
 
-// The directory must stay distinct from the client-filterable 10-article hub
+// The directory must stay distinct from the client-filterable article hub
 // and use real, indexable service and local mining URLs.
 const directory=html.match(/<section class="hub-services-index"[\s\S]*?<\/section>/)?.[0]||"";
 assert.ok(directory.includes('id="hub-services-index-title"'),"Visible service directory title missing");
@@ -207,13 +207,13 @@ assert.ok(pathCss.includes(".hub-reading-grid{display:grid;grid-template-columns
  pathCss.includes(".hub-reading-actions a:focus-visible"),
  "First-step cards need responsive layout and visible keyboard focus");
 
-console.log("OK: hub filters, accent-insensitive search, no results, reset, keyboard controls and 10 article cards.");
+console.log("OK: hub filters, accent-insensitive search, no results, reset, keyboard controls and 11 article cards.");
 
 // Three direct jump links and the same six visual topics as the homepage.
 const jumps=html.match(/<nav class="hub-jump-links"[\s\S]*?<\/nav>/)?.[0]||"";
 assert.equal((jumps.match(/<a href="#/g)||[]).length,3);
 for(const [,id] of jumps.matchAll(/href="#([^"]+)"/g))assert.ok(html.includes('id="'+id+'"'));
 assert.equal((directory.match(/class="hub-topic-icon"/g)||[]).length,6);
-assert.equal((html.match(/class="hub-article-top"/g)||[]).length,10);
+assert.equal((html.match(/class="hub-article-top"/g)||[]).length,11);
 assert.ok(pathCss.includes(".hub-jump-links a:focus-visible")&&pathCss.includes(".hub-article-top"));
-console.log("HUB_VISUAL_NAV_OK: 3 jump links, 6 topic icons, 10 article icons.");
+console.log("HUB_VISUAL_NAV_OK: 3 jump links, 6 topic icons, 11 article icons.");

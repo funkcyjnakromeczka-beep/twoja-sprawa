@@ -143,6 +143,17 @@ export function improveContentLinks(markup,path){
   body+='<p class="content-return-top"><a href="#'+safe(mainName)+'">↑ Wróć na początek strony</a></p>';
   changes.push({kind:"content-return-top",detail:"return to #"+mainName});
  }
+ // Printed editorial pages reuse the guide's one published phone number.
+ // Never take contact or visitor data from the interactive form.
+ if(/^wiedza\/(?!index\.html$).+\.html$/.test(path)&&!body.includes('class="article-print-contact"')){
+  const phones=[...new Set([...html.matchAll(/href="tel:\+48(\d{9})"/g)].map(m=>m[1]))];
+  if(phones.length===1){
+   const phone=phones[0];
+   const readable=phone.replace(/(\d{3})(\d{3})(\d{3})/,"$1 $2 $3");
+   body+='<p class="article-print-contact"><strong>Twoja Sprawa · kontakt do tego tematu:</strong> <a href="tel:+48'+phone+'" aria-description="Otwiera połączenie telefoniczne">'+readable+'</a></p>';
+   changes.push({kind:"article-print-contact",detail:"existing public phone"});
+  }
+ }
  html=before+body+after;
  // Load a small CSS file only on pages that gained an actual TOC or heading.
  if(changes.some(c=>c.kind==="content-toc-panel")){

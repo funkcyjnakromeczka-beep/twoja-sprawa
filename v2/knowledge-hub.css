@@ -32,6 +32,8 @@
 .knowledge-hub .hub-card.featured p{color:#d5e1df}
 .knowledge-hub .hub-card .hub-read{margin-top:auto;color:#986b31;font-weight:800;font-size:.92rem}
 .knowledge-hub .hub-card.featured .hub-read{color:#f5d399}
+.knowledge-hub .hub-reading-time{color:#45616c;font-size:.81rem;line-height:1.45}
+.knowledge-hub .hub-card.featured .hub-reading-time{color:#d5e1df}
 .knowledge-hub #hub-empty{background:#fff;padding:23px;border:1px dashed #b6c3c3;border-radius:12px;margin-top:20px;color:#294b58}
 .knowledge-hub #hub-empty[hidden]{display:none!important}
 .knowledge-hub .hub-note{margin:32px 0 0;color:#4c6873;line-height:1.7;font-size:.91rem}

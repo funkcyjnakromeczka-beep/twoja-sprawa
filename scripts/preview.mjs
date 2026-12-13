@@ -6,6 +6,7 @@ import {withNetworkBrand} from "./network-brand.mjs";
 import {enhancePageNavigation} from "./page-navigation.mjs";
 import {improveMediaAndNavigation} from "./media-navigation-quality.mjs";
 import {improveContentLinks} from "./content-anchors.mjs";
+import {addGuideReadingEstimates} from "./guide-reading-estimates.mjs";
 import {addSectionPermalinks} from "./heading-permalinks.mjs";
 import {appendRelatedContent} from "./related-content.mjs";
 // Cloudflare Pages deploys the existing output folder "dist-preview". On the
@@ -41,6 +42,7 @@ async function walk(dir){
    html=enhancePageNavigation(html,rel.replaceAll("\\","/")).html;
       html=improveMediaAndNavigation(html,rel.replaceAll("\\","/")).html;
       html=improveContentLinks(html,rel.replaceAll("\\","/")).html;
+      if(rel.replaceAll("\\","/")==="wiedza/index.html")html=await addGuideReadingEstimates(html,path=>readFile(join(source,path),"utf8"));
       html=addSectionPermalinks(html,rel.replaceAll("\\","/")).html;
       html=appendRelatedContent(html,rel.replaceAll("\\","/")).html;
    if(!/<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i.test(html))throw Error("Source robots tag missing: "+rel);

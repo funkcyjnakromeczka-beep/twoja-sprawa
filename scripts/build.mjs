@@ -16,6 +16,7 @@ import {enhanceKeyboardNavigation} from "./keyboard-navigation.mjs";
 import {legacyPageRedirects} from "./legacy-page-redirects.mjs";
 import {improveMediaAndNavigation} from "./media-navigation-quality.mjs";
 import {improveContentLinks} from "./content-anchors.mjs";
+import {addGuideReadingEstimates} from "./guide-reading-estimates.mjs";
 import {addSectionPermalinks} from "./heading-permalinks.mjs";
 import {appendRelatedContent} from "./related-content.mjs";
 import {bundleSubpageCss} from "./subpage-css-bundles.mjs";
@@ -418,6 +419,7 @@ async function walk(dir){
       html=stripAuthoredBreadcrumbs(html,rel);
       html=improveMediaAndNavigation(html,rel.replaceAll("\\","/")).html;
       html=improveContentLinks(html,rel.replaceAll("\\","/")).html;
+      if(rel.replaceAll("\\","/")==="wiedza/index.html")html=await addGuideReadingEstimates(html,path=>readFile(join(source,path),"utf8"));
       html=addSectionPermalinks(html,rel.replaceAll("\\","/")).html;
       html=appendRelatedContent(html,rel.replaceAll("\\","/")).html;
       html=addInformationFooter(html,rel);

@@ -177,7 +177,10 @@
    stageGroup.append(prompt);
    const options=element("div","navigator-stage-options");
    const stageButtons=[];
-   for(const [label,code,note] of data.stages){
+   const stages=[...data.stages,[
+    "Nie wiem, na jakim jestem etapie","","Możesz przejść dalej bez wyboru etapu. Wystarczy, że wybierzesz temat sprawy."
+   ]];
+   for(const [label,code,note] of stages){
     const b=element("button","navigator-stage-choice",label);
     b.type="button";
     b.dataset.stage=code;
@@ -186,7 +189,7 @@
      stageButtons.forEach(other=>other.setAttribute("aria-pressed",String(other===b)));
      tip.textContent=note;
      contact.href=createLink(data.landing||"kontakt.html",key,code);
-     contact.textContent="Przejdź do formularza z wybranym etapem";
+     contact.textContent=code?"Przejdź do formularza z wybranym etapem":"Przejdź do krótkiego formularza";
      plan.href=planLink(key,code);
     });
     stageButtons.push(b);

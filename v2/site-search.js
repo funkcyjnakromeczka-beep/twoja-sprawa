@@ -8,6 +8,8 @@
  const results=host.querySelector("[data-search-results]");
  const counter=host.querySelector("[data-search-count]");
  const empty=host.querySelector("[data-search-empty]");
+ const emptyTitle=host.querySelector("[data-search-empty-title]");
+ const emptyDescription=host.querySelector("[data-search-empty-description]");
  const emptyContact=host.querySelector("[data-search-contact]");
  const emptySuggestion=host.querySelector("[data-search-suggestion]");
  const emptyDirect=host.querySelector("[data-search-direct]");
@@ -116,15 +118,20 @@
   if(appendFrom)firstNewCard?.focus();
   // No-results messaging is only meaningful after an actual search.
   empty.hidden=matched.length!==0||browsing;
+  // Do not suggest the selected topic's adviser if the query has material elsewhere.
+  const widerMatches=!empty.hidden&&category!=="all"&&engine.search(phrase,"all",1).length>0;
+  if(emptyTitle)emptyTitle.textContent=widerMatches?"Są materiały w innych tematach.":"Nie znaleziono takiego materiału.";
+  if(emptyDescription)emptyDescription.textContent=widerMatches?"Pokaż je bez ponownego wpisywania pytania.":"Wpisz inne słowo albo skorzystaj z bezpośredniego kontaktu.";
   const inferredTopic=!browsing&&matched.length===0&&category==="all"?inferTopic(phrase):"";
   const suggestedTopic=category!=="all"?category:inferredTopic;
   const guided=Boolean(contactByTopic[suggestedTopic]);
   if(emptyContact){
+   emptyContact.hidden=widerMatches;
    emptyContact.href=publicHref(contactByTopic[suggestedTopic]||"/v2/kontakt.html");
    emptyContact.textContent=guided?"Przejdź do kontaktu — "+labels[suggestedTopic]:"Zadaj własne pytanie";
   }
   if(emptySuggestion){
-   emptySuggestion.hidden=empty.hidden||!guided;
+   emptySuggestion.hidden=empty.hidden||!guided||widerMatches;
    emptySuggestion.textContent=!guided?"":category==="all"
     ?"Wstępna podpowiedź na podstawie użytych słów: "+labels[suggestedTopic]+". To nie jest ocena Twojej sprawy ani gwarancja świadczenia."
     :"Wybrany filtr: "+labels[suggestedTopic]+". Możesz skontaktować się bezpośrednio w tym temacie.";
@@ -132,7 +139,7 @@
   // Show one-tap contact only for a known or explicitly selected topic.
   // Never copy the visitor's query into a telephone or email URL.
   if(emptyDirect&&emptyPhone&&emptyMail){
-   emptyDirect.hidden=empty.hidden||!guided;
+   emptyDirect.hidden=empty.hidden||!guided||widerMatches;
    if(!emptyDirect.hidden){
     const support=suggestedTopic==="swiadczenie"||suggestedTopic==="renty";
     const adviser=support?"Paulina":"Wojciech";
@@ -146,7 +153,7 @@
   }
   // A query under a narrow filter may have relevant results elsewhere.
   // Offer a one-tap scope change while retaining the visitor's exact phrase.
-  if(searchEverywhere)searchEverywhere.hidden=empty.hidden||category==="all";
+  if(searchEverywhere)searchEverywhere.hidden=!widerMatches;
   reset.hidden=!phrase&&category==="all";
   for(const tab of tabs)tab.setAttribute("aria-pressed",String(tab.dataset.searchCategory===category));
  };
@@ -158,7 +165,8 @@
   render({appendFrom});
  });
  searchEverywhere?.addEventListener("click",()=>{
-  category="all";restart();input.focus({preventScroll:true});
+  category="all";restart();
+  (results.firstElementChild||input).focus();
  });
  tabs.forEach(tab=>tab.addEventListener("click",()=>{
   category=tab.dataset.searchCategory;

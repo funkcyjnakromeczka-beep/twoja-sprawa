@@ -59,7 +59,7 @@
 .search-page .site-search-card .site-search-description{color:#4b6872;font-size:.9rem;line-height:1.7;flex:1}
 .search-page .site-search-card .site-search-cta{margin-top:3px;color:#956e31;font-size:.85rem;font-weight:800}
 .search-page .search-empty{padding:25px;margin-top:20px;border:1px dashed #a5bdb7;border-radius:15px;background:#fff}
-.search-page .search-empty[hidden],.search-page .search-topic-suggestion[hidden],.search-page .search-topic-direct[hidden],.search-page .search-expand-scope[hidden]{display:none!important}
+.search-page .search-empty[hidden],.search-page .search-topic-suggestion[hidden],.search-page .search-topic-direct[hidden],.search-page .search-expand-scope[hidden],.search-page [data-search-contact][hidden]{display:none!important}
 .search-page .search-expand-scope{
  display:block;margin:15px 0 6px;padding:12px 16px;min-height:46px;
  border:1px solid #a98c55;border-radius:10px;background:#f4ebdb;

@@ -82,6 +82,7 @@
  .plan-page .plan-workspace{display:block;padding:0;width:100%}
  .plan-page .plan-output{background:white!important;color:black!important;border:0;box-shadow:none;padding:0}
  .plan-page .plan-output :is(h2,p,.plan-output-kicker,.plan-progress){color:#000!important}
+ .plan-page .plan-checklist li:focus-within{outline:none!important}
  .plan-page .plan-checklist li{border:1px solid #aaa;break-inside:avoid;background:white}
  .plan-page .plan-checklist li span{color:#000!important;text-decoration:none!important}
  .plan-page .plan-checklist li:has(input:checked){border-color:#aaa;background:#eee}

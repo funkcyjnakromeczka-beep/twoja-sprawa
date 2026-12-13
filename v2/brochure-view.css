@@ -86,7 +86,7 @@
 }
 @media print{
  @page{size:A4 landscape;margin:0}
- html,body,body.brochure-active{margin:0!important;padding:0!important;width:297mm!important;background:white!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ html:has(body.brochure-active),body.brochure-active{margin:0!important;padding:0!important;width:297mm!important;background:white!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
  body.brochure-active>header,body.brochure-active>footer,body.brochure-active>.partner-identity-bar,body.brochure-active>.skip-link,
  body.brochure-active .plan-hero,body.brochure-active [data-plan-root],body.brochure-active .plan-after,
  body.brochure-active .ts-brochure-control,body.brochure-active .ts-brochure-caveat,

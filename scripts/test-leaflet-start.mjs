@@ -43,6 +43,18 @@ for(const slug of ["renty-powypadkowe","kredyty-frankowe","sluzebnosc-przesylu"]
  assert.ok(html.includes('/v2/uslugi/'+slug+'.html?utm_source=ulotka'),"Secondary service missing "+slug);
  await access("v2/uslugi/"+slug+".html");
 }
+const shortcuts=html.match(/<nav class="leaflet-topics"[\s\S]*?<\/nav>/)?.[0]||"";
+const shortcutHrefs=[...shortcuts.matchAll(/href="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(shortcutHrefs.length,6,"One direct shortcut per service");
+assert.equal(new Set(shortcutHrefs).size,6);
+for(const fragment of shortcutHrefs.slice(0,3)){
+ assert.match(fragment,/^#ulotka-/);
+ assert.ok(html.includes('id="'+fragment.slice(1)+'" tabindex="-1"'),"Keyboard jump must focus the correct heading");
+}
+for(const href of shortcutHrefs.slice(3)){
+ assert.match(href,/^\/v2\/uslugi\/[a-z-]+\.html\?utm_source=ulotka/);
+ assert.equal(html.split('href="'+href+'"').length,3,"Shortcut must match the existing print campaign destination");
+}
 const allowedDomains=[...html.matchAll(/https?:\/\/[^\s"'<>]+/g)].map(x=>x[0]);
 assert.equal(allowedDomains.length,0,"Print landing should not depend on an external domain");
 console.log("LEAFLET_ENTRY_OK: /start, 3 flagship paths, SKD agreement email+callback, 3 secondary services, 2 correct phone numbers, noindex, privacy, no duplicate form.");

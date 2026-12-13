@@ -103,3 +103,13 @@ body.leaflet-start{margin:0;background:var(--paper);color:var(--ink);font:400 16
  .leaflet-start .leaflet-symbol svg{width:25px;height:25px}
  .leaflet-start .leaflet-other-links{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Six topic shortcuts for scans, without changing any contact destination. */
+.leaflet-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 17px}
+.leaflet-topics a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:8px 11px;border:1px solid #bacbd5;border-radius:8px;background:#fff;color:#18384e;text-decoration:none;font-size:.86rem;font-weight:750;line-height:1.28}
+.leaflet-topics a:hover{background:#e5edf3}
+.leaflet-topics a span{flex:none}
+.leaflet-option h2[id]{scroll-margin-top:calc(var(--network-brand-height,76px) + 10px)}
+.leaflet-option h2[id]:focus-visible{outline:2px solid #f5dbaf;outline-offset:3px;border-radius:4px}
+@media(max-width:730px){.leaflet-topics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.leaflet-topics{display:none}}

@@ -909,6 +909,15 @@ try{
  if(await fallbackChecklist.locator(".checklist-actions").isVisible() || await fallbackChecklist.locator(".checklist-progress").isVisible())throw Error("Inactive checklist controls must stay hidden without JS");
  await fallbackChecklist.locator("[data-checklist-item]").first().check();
  await fallbackChecklist.close();
+ const damageLogPage=await browser.newPage({viewport:{width:320,height:820},javaScriptEnabled:false});
+ await damageLogPage.goto(origin+"/poradniki/checklista-szkody-gorniczej.html",{waitUntil:"load"});
+ const logWrap=damageLogPage.locator(".mining-log-table-wrap");
+ if(!await logWrap.evaluate(el=>el.scrollWidth<=el.clientWidth+1))throw Error("Mobile damage log must not scroll horizontally");
+ if(await logWrap.locator(".mining-log-mobile-label:visible").count()!==16)throw Error("Every mobile damage log field needs a visible label");
+ await damageLogPage.emulateMedia({media:"print"});
+ if(await logWrap.locator("thead th:visible").count()!==4)throw Error("Damage log print table must retain four headers");
+ await damageLogPage.close();
+
 
  await preservedForm.close();
 

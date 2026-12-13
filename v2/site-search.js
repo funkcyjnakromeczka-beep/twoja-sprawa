@@ -15,6 +15,7 @@
  const emptyMail=host.querySelector("[data-search-direct-email]");
  const searchEverywhere=host.querySelector("[data-search-everywhere]");
  const reset=host.querySelector("[data-search-reset]");
+ const more=host.querySelector("[data-search-more]");
  const tabs=[...host.querySelectorAll("[data-search-category]")];
  if(!input||!results||!counter||!empty||!reset||!tabs.length)return;
  const contactByTopic={
@@ -68,20 +69,25 @@
  const queryCat=(params.get("temat")||"").toLowerCase().trim();
  if(engine.categories.includes(queryCat))category=queryCat;
  input.value=initial;
- const render=()=>{
+ const pageSize=12;
+ let visibleLimit=pageSize;
+ const render=({appendFrom=0}={})=>{
   const phrase=input.value.trim();
   const browsing=!phrase;
   const matched=browsing
    ?(category==="all"?featured:engine.entries.filter(entry=>entry.category===category))
    :engine.search(phrase,category,100);
-  const visible=matched.slice(0,phrase?30:18);
-  const suffix=matched.length===1?"wynik":matched.length>=2&&matched.length<=4?"wyniki":"wyników";
+  const count=matched.length;
+  const visible=matched.slice(0,visibleLimit);
+  const suffix=count===1?"wynik":[2,3,4].includes(count%10)&&![12,13,14].includes(count%100)?"wyniki":"wyników";
   const heading=browsing
    ?(category==="all"?"Wybierz temat: ":"Materiały w kategorii: ")
    :(matched.some(item=>item.similar)?"Podobne materiały: ":"Znaleziono: ");
-  counter.textContent=heading+matched.length+" "+suffix+(matched.length>visible.length?" · pokazano pierwsze "+visible.length:"");
-  results.replaceChildren();
-  for(const item of visible){
+  counter.textContent=heading+count+" "+suffix+(count>visible.length?" · pokazano "+visible.length+" z "+count:"");
+  if(more)more.hidden=count<=visible.length;
+  if(!appendFrom)results.replaceChildren();
+  let firstNewCard;
+  for(const item of visible.slice(appendFrom)){
    const card=document.createElement("a");
    card.href=publicHref(item.href);
    card.className="site-search-card";
@@ -99,7 +105,9 @@
    const tail=document.createElement("span");tail.className="site-search-cta";tail.textContent="Otwórz materiał ↗";
    card.append(meta,title,desc,tail);
    results.append(card);
+   firstNewCard??=card;
   }
+  if(appendFrom)firstNewCard?.focus();
   // No-results messaging is only meaningful after an actual search.
   empty.hidden=matched.length!==0||browsing;
   const inferredTopic=!browsing&&matched.length===0&&category==="all"?inferTopic(phrase):"";
@@ -136,16 +144,22 @@
   reset.hidden=!phrase&&category==="all";
   for(const tab of tabs)tab.setAttribute("aria-pressed",String(tab.dataset.searchCategory===category));
  };
- input.addEventListener("input",render);
+ const restart=()=>{visibleLimit=pageSize;render();};
+ input.addEventListener("input",restart);
+ more?.addEventListener("click",()=>{
+  const appendFrom=visibleLimit;
+  visibleLimit+=pageSize;
+  render({appendFrom});
+ });
  searchEverywhere?.addEventListener("click",()=>{
-  category="all";render();input.focus({preventScroll:true});
+  category="all";restart();input.focus({preventScroll:true});
  });
  tabs.forEach(tab=>tab.addEventListener("click",()=>{
   category=tab.dataset.searchCategory;
-  render();
+  restart();
  }));
  reset.addEventListener("click",()=>{
-  category="all";input.value="";render();input.focus();
+  category="all";input.value="";restart();input.focus();
  });
  render();
  // Reveal interactive controls only after the local search engine

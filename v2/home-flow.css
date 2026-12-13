@@ -951,6 +951,13 @@
  .premium-v2 #filmy .film-topic-index>a:last-child{grid-column:1/-1}
 }
 @media(max-width:335px){.premium-v2 #filmy .film-topic-index{grid-template-columns:1fr}}
+/* Allow a return from the selected film, without adding competing links to the full list. */
+.premium-v2 #filmy #film-topics{scroll-margin-top:calc(var(--network-brand-height,84px) + 20px)}
+.premium-v2 #filmy .film-topic-return{display:none}
+@media screen{
+ .premium-v2 #filmy .video-feature:has(.video-poster:target) .film-topic-return{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-inline-start:6px;padding:4px 8px;color:#244a63;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+ .premium-v2 #filmy .film-topic-return:focus-visible{outline:3px solid #a62c46;outline-offset:3px}
+}
 @media print{.premium-v2 #filmy .film-topic-index{display:none}}
 
 

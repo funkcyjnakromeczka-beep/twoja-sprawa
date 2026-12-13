@@ -277,17 +277,26 @@
     }
   };
   const requestedStage=(campaignParams.get("etap")||"").toLowerCase().trim();
-  let stagePrefillPending=true;
-  const updateStage=()=>{
+  let stagePrefillPending=true,lastStageService="";
+  // Keep the enumerated stage with its own topic, only in this open form.
+  const stageDrafts=new Map();
+  const updateStage=({clearDrafts=false}={})=>{
+    if(clearDrafts)stageDrafts.clear();
+    else if(lastStageService){
+     if(stage.value&&stageOptions[lastStageService]?.includes(stage.value))stageDrafts.set(lastStageService,stage.value);
+     else stageDrafts.delete(lastStageService);
+    }
     const options=stageOptions[select.value];
+    lastStageService=select.value;
     stage.replaceChildren();stageWrap.hidden=!options;
-    if(!options){stagePrefillPending=false;return;}
+    if(!options){stage.value="";stagePrefillPending=false;return;}
     stageLabel.textContent=select.value==="Szkody górnicze"?"Na jakim etapie jest sprawa szkody?":select.value==="Świadczenie wspierające"?"Na jakim etapie jest sprawa świadczenia?":select.value==="Renty powypadkowe"?"Na jakim etapie jest sprawa renty?":select.value==="Kredyt w PLN / SKD"?"Na jakim etapie jest sprawa kredytu PLN?":select.value==="Służebność przesyłu"?"Na jakim etapie jest sprawa działki i urządzeń przesyłowych?":"Na jakim etapie jest sprawa kredytu CHF?";
     for(let i=0;i<options.length;i++){
       const option=document.createElement("option");option.value=i===0?"":options[i];option.textContent=options[i];stage.append(option);
     }
     const prefill=stagePrefillPending?stageCodes[select.value]?.[requestedStage]:"";
-    if(prefill&&options.includes(prefill))stage.value=prefill;
+    const restored=prefill||stageDrafts.get(select.value)||"";
+    stage.value=options.includes(restored)?restored:"";
     stagePrefillPending=false;
     stage.required=false;
   };
@@ -710,7 +719,7 @@ if(preparation){
 if(typeof window.dispatchEvent==="function"&&typeof window.Event==="function"){
  try{window.dispatchEvent(new window.Event("twoja-sprawa:lead-confirmed"));}catch{ /* Never break the confirmed submission UI. */ }
 }
-pendingRef="";form.reset();updateAdvisor();updatePeople();refreshDirectContact();updateGuide();updateStage();updateDamageArea();updateContextNotice();syncContactPreference();syncCityQuick();updateSensitiveWarning();name.setCustomValidity("");refreshShortcutState();}catch{
+pendingRef="";form.reset();updateAdvisor();updatePeople();refreshDirectContact();updateGuide();updateStage({clearDrafts:true});updateGuidePlan();updateDamageArea();updateContextNotice();syncContactPreference();syncCityQuick();updateSensitiveWarning();name.setCustomValidity("");refreshShortcutState();}catch{
      status.className="contact-status-error";
      status.replaceChildren();
      const errorText=document.createElement("span");
@@ -807,7 +816,7 @@ pendingRef="";form.reset();updateAdvisor();updatePeople();refreshDirectContact()
     const choice=trigger.getAttribute("data-damage-option");
     if(![...damageArea.children].some(option=>option.value===choice))return;
     if(select.value!=="Szkody górnicze"){
-     select.value="Szkody górnicze";updateAdvisor();updatePeople();refreshDirectContact();updateGuide();updateStage();updateContextNotice();syncContactPreference();
+     select.value="Szkody górnicze";updateAdvisor();updatePeople();refreshDirectContact();updateGuide();updateStage();updateGuidePlan();updateContextNotice();syncContactPreference();
     }
     updateDamageArea();damageArea.value=choice;syncCityQuick();
    });
@@ -858,7 +867,7 @@ pendingRef="";form.reset();updateAdvisor();updatePeople();refreshDirectContact()
    const activateShortcut=chosen=>{
     if(select.value!==chosen){
      select.value=chosen;
-     updateAdvisor();updatePeople();updateGuide();updateStage();updateDamageArea();updateContextNotice();syncContactPreference();syncCityQuick();
+     updateAdvisor();updatePeople();updateGuide();updateStage();updateGuidePlan();updateDamageArea();updateContextNotice();syncContactPreference();syncCityQuick();
      // A shortcut sets select.value programmatically, so native "change"
      // listeners do not run. Keep error recovery links pointed at the
      // newly chosen adviser even after a failed provider submission.

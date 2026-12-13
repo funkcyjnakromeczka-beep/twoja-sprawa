@@ -164,6 +164,9 @@ for(const field of ["utm_medium","utm_campaign","utm_content"]){
  if(sanitize(val))attribution[field]=val;
 }
 let key="",stage="";
+// State lives only in this page instance: no browser storage, URL or network writes.
+const topicProgress=new Map();
+const rememberedStages=new Map();
 const resetShare=()=>{
  if(shareStatus)shareStatus.textContent="";
  if(shareFallback)shareFallback.hidden=true;
@@ -246,13 +249,21 @@ const render=()=>{
  intro.textContent=data.intro;
  const selected=data.stages?.[stage];
  const steps=selected?[selected[1],...data.steps]:data.steps;
+ const marks=topicProgress.get(key)||new Set();
+ topicProgress.set(key,marks);
  checklist.replaceChildren();
  for(const [index,description] of steps.entries()){
   const item=document.createElement("li");
   const label=document.createElement("label");
   const checkbox=document.createElement("input");
   checkbox.type="checkbox";checkbox.dataset.planCheck=String(index);
-  checkbox.addEventListener("change",resetProgress);
+  // An optional stage row can shift the common steps by one.
+  const markKey=selected&&index===0?"stage:"+stage:"step:"+(index-(selected?1:0));
+  checkbox.checked=marks.has(markKey);
+  checkbox.addEventListener("change",()=>{
+   if(checkbox.checked)marks.add(markKey);else marks.delete(markKey);
+   resetProgress();
+  });
   const text=document.createElement("span");text.textContent=description;
   label.append(checkbox,text);item.append(label);checklist.append(item);
  }
@@ -272,7 +283,7 @@ const render=()=>{
  if(phoneLink){phoneLink.hidden=false;phoneLink.href="tel:"+data.tel;phoneLink.textContent="Zadzwoń: "+data.phone;}
  stageContainer.hidden=!data.stages;
 };
-const choose=(value,initialStage="")=>{
+const choose=(value,initialStage=rememberedStages.get(value)||"")=>{
  if(!Object.hasOwn(DATA,value))return;
  key=value;stage="";
  stageSelect.replaceChildren();
@@ -281,18 +292,22 @@ const choose=(value,initialStage="")=>{
  for(const [code,value] of Object.entries(stages)){
   const option=document.createElement("option");option.value=code;option.textContent=value[0];stageSelect.append(option);
  }
- if(Object.hasOwn(stages,initialStage)){stage=initialStage;stageSelect.value=stage;}
+ if(Object.hasOwn(stages,initialStage))stage=initialStage;
+ stageSelect.value=stage;
+ rememberedStages.set(key,stage);
  render();
 };
 for(const button of kinds)button.addEventListener("click",()=>choose(button.dataset.planService));
 stageSelect.addEventListener("change",()=>{
  const next=stageSelect.value;
  stage=Object.hasOwn(DATA[key]?.stages||{},next)?next:"";
+ if(key)rememberedStages.set(key,stage);
  render();
 });
 printButton.addEventListener("click",()=>window.print());
 shareButton?.addEventListener("click",sharePlan);
 resetButton.addEventListener("click",()=>{
+ topicProgress.clear();rememberedStages.clear();
  key="";stage="";stageSelect.value="";render();
  kinds[0]?.focus();
 });

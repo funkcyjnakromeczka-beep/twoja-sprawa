@@ -22,7 +22,7 @@ function setup(query,{clipboard=true}={}){
  const keys=["szkody","swiadczenie","skd","renty","franki","przesyl"];
  const buttons=keys.map(key=>{const b=new Node("button");b.dataset.planService=key;return b;});
  const dom={};
- for(const key of ["[data-plan-stage-container]","[data-plan-stage-select]","[data-plan-title]","[data-plan-intro]","[data-plan-checklist]","[data-plan-progress]","[data-plan-print]","[data-plan-share]","[data-plan-share-status]","[data-plan-share-fallback]","[data-plan-share-text]","[data-plan-reset]","[data-plan-contact]","[data-plan-call]","[data-plan-email]","[data-plan-email-hint]","[data-plan-service-link]"])dom[key]=new Node(key==="[data-plan-stage-select]"?"select":"div");
+ for(const key of ["[data-plan-stage-container]","[data-plan-stage-select]","[data-plan-title]","[data-plan-intro]","[data-plan-checklist]","[data-plan-progress]","[data-plan-print]","[data-plan-print-details]","[data-plan-print-stage]","[data-plan-print-guide]","[data-plan-print-phone]","[data-plan-share]","[data-plan-share-status]","[data-plan-share-fallback]","[data-plan-share-text]","[data-plan-reset]","[data-plan-contact]","[data-plan-call]","[data-plan-email]","[data-plan-email-hint]","[data-plan-service-link]"])dom[key]=new Node(key==="[data-plan-stage-select]"?"select":"div");
  const root={querySelector:key=>dom[key],querySelectorAll:sel=>sel==="[data-plan-service]"?buttons:[]};
  let printCount=0;const copies=[];
  const window={location:{search:query,origin:"https://twoja-sprawa.pages.dev"},print:()=>printCount++,navigator:clipboard?{clipboard:{writeText:async value=>{copies.push(value)}}}:{}};
@@ -33,6 +33,11 @@ const state=setup("?utm_source=facebook&utm_medium=social&utm_campaign=szkody_lu
 const get=key=>state.dom[key];
 assert.equal(get("[data-plan-title]").textContent,"Szkody górnicze");
 assert.equal(get("[data-plan-stage-select]").value,"ugoda");
+assert.equal(get("[data-plan-print-details]").hidden,false);
+assert.equal(get("[data-plan-print-stage]").textContent,"Wybrany etap: Otrzymałem/am propozycję ugody");
+assert.equal(get("[data-plan-print-guide]").href,"https://twoja-sprawa.pages.dev/uslugi/szkody-gornicze");
+assert.equal(get("[data-plan-print-guide]").textContent,"twoja-sprawa.pages.dev/uslugi/szkody-gornicze");
+assert.equal(get("[data-plan-print-phone]").textContent,"796 441 345");
 assert.equal(get("[data-plan-checklist]").children.length,5);
 assert.equal(get("[data-plan-progress]").textContent,"0 z 5");
 let u=new URL(get("[data-plan-contact]").href,"https://twoja-sprawa.pages.dev");
@@ -71,6 +76,9 @@ assert.match(manual.dom["[data-plan-share-text]"].value,/Świadczenie wspierają
 assert.match(manual.dom["[data-plan-share-status]"].textContent,/ręcznie/);
 for(const [name,expectedTel] of [["swiadczenie","500 171 531"],["skd","796 441 345"],["renty","500 171 531"],["franki","796 441 345"],["przesyl","796 441 345"]]){
  state.click(name);assert.ok(get("[data-plan-title]").textContent.length>5);
+ assert.equal(get("[data-plan-print-phone]").textContent,expectedTel);
+ assert.equal(get("[data-plan-print-stage]").hidden,true);
+ assert.equal(new URL(get("[data-plan-print-guide]").href).search,"");
  assert.equal(get("[data-plan-checklist]").children.length,4);
  assert.equal(get("[data-plan-contact]").textContent,name==="skd"?"Zostaw numer telefonu →":"Przejdź do formularza →");
  assert.equal(get("[data-plan-email]").hidden,name!=="skd");
@@ -165,6 +173,7 @@ get("[data-plan-reset]").events.click();
 assert.equal(get("[data-plan-title]").textContent,"Wybierz rodzaj sprawy");
 assert.equal(get("[data-plan-print]").disabled,true);
 assert.equal(get("[data-plan-share]").disabled,true);
+assert.equal(get("[data-plan-print-details]").hidden,true);
 assert.equal(get("[data-plan-call]").hidden,true);
 assert.equal(get("[data-plan-email]").hidden,true);
 assert.equal(get("[data-plan-email-hint]").hidden,true);

@@ -47,9 +47,10 @@
   const phrase=input.value.trim();
   for(const link of fullSearch){
    const params=new URLSearchParams();
-   if(phrase)params.set("q",phrase);
    if(category!=="all")params.set("temat",category);
-   link.href="/v2/szukaj.html"+(params.size?"?"+params.toString():"");
+   // A fragment stays in the browser; the typed phrase must not become an HTTP query.
+   const handoff=phrase?"#"+new URLSearchParams({szukaj:phrase}).toString():"";
+   link.href="/szukaj"+(params.size?"?"+params.toString():"")+handoff;
   }
   if(clear)clear.hidden=!input.value.trim()&&category==="all";
   for(const link of quickTopics){

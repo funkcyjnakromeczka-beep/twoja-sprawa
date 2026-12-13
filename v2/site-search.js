@@ -65,7 +65,13 @@
  const featured=featuredIds.map(id=>engine.entries.find(entry=>entry.id===id)).filter(Boolean);
  let category="all";
  const params=new URLSearchParams(window.location.search);
- const initial=(params.get("q")||"").slice(0,120);
+ const hash=window.location.hash||"";
+ const handoff=hash.startsWith("#szukaj=")?new URLSearchParams(hash.slice(1)).get("szukaj"):null;
+ const initial=(handoff??params.get("q")??"").slice(0,120);
+ // Consume only the local handoff; old public search links keep working.
+ if(handoff!==null){
+  try{window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);}catch{}
+ }
  const queryCat=(params.get("temat")||"").toLowerCase().trim();
  if(engine.categories.includes(queryCat))category=queryCat;
  input.value=initial;

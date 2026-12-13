@@ -638,8 +638,9 @@ try{
  await knowledgeSearchPage.locator('[data-hub-filter="swiadczenie"]').click();
  const knowledgeAll=knowledgeSearchPage.locator('[data-hub-full-search]:visible').first();
  const knowledgeHref=await knowledgeAll.getAttribute("href");
- const knowledgeParams=new URL(knowledgeHref,origin).searchParams;
- if(knowledgeParams.get("q")!=="Jak uzyskać świadczenie wspierające?"||knowledgeParams.get("temat")!=="swiadczenie")throw Error("Knowledge hub lost search query or selected service");
+ const handoffUrl=new URL(knowledgeHref,origin);
+ const carried=new URLSearchParams(handoffUrl.hash.slice(1));
+ if(handoffUrl.searchParams.has("q")||carried.get("szukaj")!=="Jak uzyskać świadczenie wspierające?"||handoffUrl.searchParams.get("temat")!=="swiadczenie")throw Error("Knowledge hub did not keep the entered phrase local or lost selected topic");
  // Production uses the extensionless canonical /szukaj URL. Python's
  // preview serves that exact page from /szukaj.html instead.
  const canonicalSearchURL=new URL(knowledgeHref,origin);
@@ -651,11 +652,12 @@ try{
  // Register the navigation wait before the user action, as in production.
  await Promise.all([
   knowledgeSearchPage.waitForURL(url=>url.pathname==="/szukaj.html"&&
-   url.searchParams.get("q")==="Jak uzyskać świadczenie wspierające?"&&
+   !url.searchParams.has("q")&&
    url.searchParams.get("temat")==="swiadczenie",
    {waitUntil:"domcontentloaded",timeout:15000}),
   knowledgeAll.click()
  ]);
+ if(await knowledgeSearchPage.locator("#site-search-input").inputValue()!=="Jak uzyskać świadczenie wspierające?"||new URL(knowledgeSearchPage.url()).hash)throw Error("Local handoff must fill search and remove the temporary fragment");
  if(await knowledgeSearchPage.locator(".site-search-card").count()<1)throw Error("Full search should show related support content from knowledge hub query");
  console.log("KNOWLEDGE_TO_GLOBAL_SEARCH_OK",JSON.stringify({questionPreserved:true,topicPreserved:true,relatedResults:true,leadsSent:0}));
  await knowledgeSearchPage.close();

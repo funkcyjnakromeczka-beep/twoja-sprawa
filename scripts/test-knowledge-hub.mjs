@@ -74,7 +74,13 @@ input.value="NIE MA";
 input.events.input();
 assert.equal(cards.every(x=>x.hidden),true);
 assert.equal(empty.hidden,false);
-assert.ok(fullSearch.every(x=>x.href.includes("q=NIE+MA")&&x.href.includes("temat=szkody")),"No-match fallback should carry original question and selected topic");
+for(const link of fullSearch){
+ const target=new URL(link.href,"https://twoja-sprawa.pages.dev");
+ assert.equal(target.pathname,"/szukaj");
+ assert.equal(target.searchParams.get("temat"),"szkody");
+ assert.equal(target.searchParams.has("q"),false,"Typed phrase must not enter the request query");
+ assert.equal(new URLSearchParams(target.hash.slice(1)).get("szukaj"),"NIE MA");
+}
 assert.equal(reset.hidden,false);
 assert.equal(expand.hidden,false);
 assert.equal(emptyContact.hidden,false);
@@ -102,7 +108,7 @@ assert.equal(input.value,"");
 assert.equal(input.focused,true);
 assert.equal(cards.filter(x=>!x.hidden).length,4);
 assert.equal(filters[0].attrs["aria-pressed"],"true");
-assert.ok(fullSearch.every(x=>x.href==="/v2/szukaj.html"),"Reset should clear carried query and category");
+assert.ok(fullSearch.every(x=>x.href==="/szukaj"),"Reset should clear carried query and category");
 input.value="";
 input.events.input();
 filters[0].events.click();

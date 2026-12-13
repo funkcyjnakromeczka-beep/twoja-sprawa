@@ -327,7 +327,12 @@ try{
  // Contact hero must explain the service-specific alternatives.
  const contactHint=await browser.newPage({viewport:{width:390,height:844}});
  await contactHint.goto(origin+"/kontakt.html",{waitUntil:"domcontentloaded"});
- if(!await contactHint.locator(".contact-hero-hint").isVisible())throw Error("Contact hero routing hint missing");
+ const heroHints=contactHint.locator(".subhero .contact-hero-hint");
+ const communityHint=heroHints.filter({hasText:"Wybierz grupę na Facebooku"});
+ const routingHint=heroHints.filter({hasText:"Wolisz wybrać konkretną usługę?"});
+ if(await communityHint.count()!==1||!await communityHint.isVisible()||
+    await routingHint.count()!==1||!await routingHint.isVisible())
+  throw Error("Both community and service-routing hints must be visible");
  if(await contactHint.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+2))throw Error("Contact page mobile overflow after routing hint");
  console.log("CONTACT_HERO_HINT_OK");
  await contactHint.close();

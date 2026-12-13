@@ -18,16 +18,19 @@ class Node{
   return [];
  }
 }
-function setup(query,{clipboard=true}={}){
+function setup(query,{clipboard=true,share,clipboardError}={}){
  const keys=["szkody","swiadczenie","skd","renty","franki","przesyl"];
  const buttons=keys.map(key=>{const b=new Node("button");b.dataset.planService=key;return b;});
  const dom={};
  for(const key of ["[data-plan-stage-container]","[data-plan-stage-select]","[data-plan-title]","[data-plan-intro]","[data-plan-checklist]","[data-plan-progress]","[data-plan-print]","[data-plan-print-details]","[data-plan-print-stage]","[data-plan-print-guide]","[data-plan-print-phone]","[data-plan-share]","[data-plan-share-status]","[data-plan-share-fallback]","[data-plan-share-text]","[data-plan-reset]","[data-plan-contact]","[data-plan-call]","[data-plan-email]","[data-plan-email-hint]","[data-plan-service-link]"])dom[key]=new Node(key==="[data-plan-stage-select]"?"select":"div");
  const root={querySelector:key=>dom[key],querySelectorAll:sel=>sel==="[data-plan-service]"?buttons:[]};
- let printCount=0;const copies=[];
- const window={location:{search:query,origin:"https://twoja-sprawa.pages.dev"},print:()=>printCount++,navigator:clipboard?{clipboard:{writeText:async value=>{copies.push(value)}}}:{}};
+ let printCount=0;const copies=[],shared=[];
+ const navigator={};
+ if(clipboard)navigator.clipboard={writeText:async value=>{if(clipboardError)throw clipboardError;copies.push(value);}};
+ if(share)navigator.share=async payload=>{shared.push(payload);if(share!=="ok")throw {name:share};};
+ const window={location:{search:query,origin:"https://twoja-sprawa.pages.dev"},print:()=>printCount++,navigator};
  runInNewContext(source,{document:{querySelector:sel=>sel==="[data-plan-root]"?root:null,createElement:tag=>new Node(tag)},window,URL,URLSearchParams,Set,Object});
- return {dom,buttons,copies,printCount:()=>printCount,click:key=>buttons.find(b=>b.dataset.planService===key).events.click()};
+ return {dom,buttons,copies,shared,printCount:()=>printCount,click:key=>buttons.find(b=>b.dataset.planService===key).events.click()};
 }
 const state=setup("?utm_source=facebook&utm_medium=social&utm_campaign=szkody_lubin&utm_content=post_a&usluga=szkody&etap=ugoda");
 const get=key=>state.dom[key];
@@ -68,6 +71,35 @@ assert.ok(state.copies[0].includes("https://twoja-sprawa.pages.dev/uslugi/szkody
 assert.ok(!state.copies[0].includes("utm_")&&!state.copies[0].includes("PESEL"));
 assert.match(get("[data-plan-share-status]").textContent,/skopiowana/);
 assert.equal(get("[data-plan-share-fallback]").hidden,true);
+// The native share payload has one clean guide link, while copied and manual
+// versions stand alone. Cancelling leaves the clipboard and fallback alone.
+const shareUrl="https://twoja-sprawa.pages.dev/uslugi/szkody-gornicze";
+const occurrences=(value,needle)=>value.split(needle).length-1;
+const shareSetup=mode=>setup("?usluga=szkody&etap=ugoda&utm_source=facebook&name=Synthetic",{share:mode});
+const native=shareSetup("ok");
+const box=native.dom["[data-plan-checklist]"].querySelectorAll('input[type="checkbox"]')[0];
+box.checked=true;box.events.change();
+await native.dom["[data-plan-share]"].events.click();
+assert.equal(native.shared.length,1);
+assert.equal(native.shared[0].url,shareUrl);
+assert.equal(occurrences(native.shared[0].text,shareUrl),0,"The platform must receive the guide URL only once");
+assert.match(native.shared[0].text,/\[x\] 1\./);
+assert.match(native.shared[0].text,/Etap: Otrzymałem\/am propozycję ugody/);
+assert.ok(!/utm_|Synthetic/.test(JSON.stringify(native.shared[0])));
+assert.equal(native.copies.length,0);
+const cancelled=shareSetup("AbortError");
+await cancelled.dom["[data-plan-share]"].events.click();
+assert.equal(cancelled.copies.length,0);
+assert.equal(cancelled.dom["[data-plan-share-fallback]"].hidden,true);
+assert.match(cancelled.dom["[data-plan-share-status]"].textContent,/Anulowano/);
+const blocked=shareSetup("NotAllowedError");
+await blocked.dom["[data-plan-share]"].events.click();
+assert.equal(blocked.copies.length,1,"Try clipboard when native sharing is unavailable");
+assert.equal(occurrences(blocked.copies[0],shareUrl),1);
+const doublyBlocked=setup("?usluga=szkody",{share:"NotAllowedError",clipboardError:{name:"NotAllowedError"}});
+await doublyBlocked.dom["[data-plan-share]"].events.click();
+assert.equal(doublyBlocked.dom["[data-plan-share-fallback]"].hidden,false);
+assert.equal(occurrences(doublyBlocked.dom["[data-plan-share-text]"].value,shareUrl),1);
 const manual=setup("?usluga=swiadczenie",{clipboard:false});
 await manual.dom["[data-plan-share]"].events.click();
 assert.equal(manual.dom["[data-plan-share-fallback]"].hidden,false);

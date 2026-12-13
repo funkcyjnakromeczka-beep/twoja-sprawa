@@ -73,12 +73,28 @@
  const sectionStatus=document.createElement("span");
  sectionStatus.className="article-reading-message";
  sectionStatus.setAttribute("role","status");
- sectionTools.append(sectionCopy,sectionStatus);
+ sectionTools.append(sectionCopy);
+ const contents=document.querySelector("main .content-toc > summary[id]");
+ if(contents){
+  const back=document.createElement("a");
+  back.className="article-section-contents";
+  back.href="#"+contents.id;
+  back.textContent="Wróć do spisu treści";
+  back.addEventListener("click",event=>{
+   if(event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+   contents.parentElement.open=true;
+   // Let the native link set the URL and scroll before moving keyboard focus.
+   window.requestAnimationFrame(()=>contents.focus({preventScroll:true}));
+  });
+  sectionTools.append(back);
+ }
+ sectionTools.append(sectionStatus);
  let sectionTarget=null;
  sectionCopy.addEventListener("click",()=>{
   if(sectionTarget)return copyLink(sectionTarget,sectionStatus);
  });
  const updateSectionShare=()=>{
+  if(contents&&window.location.hash==="#"+contents.id)contents.parentElement.open=true;
   const target=shareTarget();
   if(!target.heading?.querySelector(":scope > a.heading-permalink")){
    sectionTarget=null;

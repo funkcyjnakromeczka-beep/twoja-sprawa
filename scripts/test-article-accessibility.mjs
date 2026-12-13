@@ -69,15 +69,16 @@ const heading={matches:()=>true,closest:()=>null,querySelector:()=>true,after:no
 const formSection={matches:()=>true,closest:()=>formSection};
 const outside={matches:()=>true,closest:()=>null};
 article.contains=node=>node===heading||node===formSection;
+const contents={id:"spis-tresci",parentElement:{open:false},focus(){this.focused=true;}};
 const document={
- querySelector:sel=>sel==="main article.article"?article:sel==='link[rel="canonical"]'?{href:"https://twoja-sprawa.pages.dev/wiedza/test"}:null,
+ querySelector:sel=>sel==="main article.article"?article:sel==="main .content-toc > summary[id]"?contents:sel==='link[rel="canonical"]'?{href:"https://twoja-sprawa.pages.dev/wiedza/test"}:null,
  createElement:tag=>new Node(tag),
  getElementById:id=>({"tresc-przyklad":heading,formularz:formSection,poza:outside})[id]||null
 };
 let prints=0,onHash;
 const copied=[];
 const location={origin:"https://twoja-sprawa.pages.dev",pathname:"/wiedza/test.html",search:"?utm_source=facebook&q=prywatne",hash:""};
-runInNewContext(script,{document,window:{location,addEventListener:(name,fn)=>{if(name==="hashchange")onHash=fn;},print:()=>prints++},URL,navigator:{clipboard:{writeText:async value=>{copied.push(value);}}}});
+runInNewContext(script,{document,window:{location,addEventListener:(name,fn)=>{if(name==="hashchange")onHash=fn;},print:()=>prints++,requestAnimationFrame:fn=>fn()},URL,navigator:{clipboard:{writeText:async value=>{copied.push(value);}}}});
 assert.equal(article.children.length,1);
 const group=article.children[0];
 assert.equal(group.attributes.role,"group");
@@ -105,7 +106,22 @@ assert.equal(selectedTools.className,"article-section-share");
 assert.equal(selectedTools.children[0].textContent,"Kopiuj link do tej sekcji");
 await selectedTools.children[0].events.click();
 assert.equal(copied.at(-1),"https://twoja-sprawa.pages.dev/wiedza/test#tresc-przyklad");
-assert.match(selectedTools.children[1].textContent,/sekcji poradnika/);
+const back=selectedTools.children[1];
+assert.equal(back.href,"#spis-tresci");
+assert.equal(back.textContent,"Wróć do spisu treści");
+back.events.click({ctrlKey:true});
+assert.equal(contents.parentElement.open,false,"Modified clicks preserve native link behavior");
+back.events.click({});
+assert.equal(contents.parentElement.open,true);
+assert.equal(contents.focused,true);
+assert.match(selectedTools.children[2].textContent,/sekcji poradnika/);
+contents.parentElement.open=false;
+location.hash="#spis-tresci";
+onHash();
+assert.equal(contents.parentElement.open,true,"Opening a direct contents URL reveals the outline");
+assert.equal(selectedTools,null);
+await buttons[2].events.click();
+assert.equal(copied.at(-1),"https://twoja-sprawa.pages.dev/wiedza/test","The contents anchor is not a content section");
 location.hash="#formularz";
 onHash();
 assert.equal(selectedTools,null);

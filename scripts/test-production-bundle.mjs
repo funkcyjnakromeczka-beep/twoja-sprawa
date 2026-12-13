@@ -888,7 +888,17 @@ for(const [path,label] of [
 }
 assert.ok(firstSteps.indexOf("service-mining-regions")>firstSteps.indexOf("</ol>"),
  "Regional navigation must follow, not interrupt, the three steps");
-const serviceStyles=await read("seo-answers.css");
+const routeLayer=async(markup)=>{
+ const refs=[...markup.matchAll(/<link rel="stylesheet" href="\/([^"]+)">/g)].map(m=>m[1]);
+ assert.equal(refs.length,3,"Service page must preserve the shared three CSS requests");
+ const layer=refs.filter(ref=>/^layers-[a-f0-9]{16}\.css$/.test(ref));
+ assert.equal(layer.length,1,"Service layer must remain content-addressed");
+ return await read(layer[0]);
+};
+const serviceStyles=await routeLayer(miningPage);
+const miningBytes=Buffer.byteLength(serviceStyles,"utf8");
+assert.ok(miningBytes<80000,"Mining layer exceeds its 80 KB production browser budget: "+miningBytes);
+assert.ok(!serviceStyles.includes(".support-stage-paths"),"The mining page must not load WZON-only styles");
 assert.ok(serviceStyles.includes(".service-mining-regions")&&
  serviceStyles.includes(".service-mining-regions>a:focus-visible")&&
  serviceStyles.includes("min-height:64px"),"Local nav lacks accessible styles");
@@ -952,7 +962,8 @@ assert.ok(supportIntro.indexOf("support-stage-paths")>supportIntro.indexOf("</ol
 const wzDecisionGuide=await read("wiedza/swiadczenie-wspierajace-2026-wzon-zus.html");
 assert.ok(wzDecisionGuide.includes('id="po-decyzji-wzon"'),
  "Decision guide deep link must target an existing section");
-const wzStyles=await read("seo-answers.css");
+const wzStyles=await routeLayer(supportServicePage);
+assert.ok(!wzStyles.includes(".service-mining-regions"),"WZON must not load mining-only styles");
 assert.ok(wzStyles.includes(".support-stage-paths>a:focus-visible")&&
  wzStyles.includes("min-height:72px"),"WZON pathways must support keyboard and touch");
 console.log("SUPPORT_EARLY_PATHS_OK: two verified WZON routes, including decision anchor.");

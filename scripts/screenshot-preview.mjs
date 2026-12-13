@@ -604,6 +604,11 @@ try{
    " cause="+String(error.message).slice(0,210));
  }
  if(!await searchPage.locator('[id^="pytanie-1-"] details[open]').count())throw Error("Linked FAQ answer did not expand automatically");
+ const linkedFaq=searchPage.locator('[id^="pytanie-1-"]');
+ if(!await linkedFaq.locator("summary").evaluate(el=>document.activeElement===el))throw Error("Linked FAQ summary did not receive focus");
+ if(!await linkedFaq.getByRole("button",{name:"Udostępnij odpowiedź"}).isVisible())throw Error("Open FAQ missing its share action");
+ if(await searchPage.locator('.faq-card details:not([open]) .faq-share-button:visible').count())throw Error("Closed FAQ answers must not show sharing actions");
+
  await searchPage.goto(origin+"/szukaj.html",{waitUntil:"domcontentloaded"});
  await searchPage.locator("#site-search-input").fill("WZON");
  await searchPage.locator('[data-search-category="swiadczenie"]').click();

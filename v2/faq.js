@@ -54,6 +54,8 @@
  // W odnośniku pomijamy parametry UTM oraz pozostałe dane z aktualnego URL.
  for(const card of cards){
   if(!/^pytanie-[0-9]+-[a-z0-9-]+$/.test(card.id))continue;
+  const details=card.querySelector("details");
+  if(!details)continue;
   const share= document.createElement("button");
   share.type="button";share.className="faq-share-button";
   share.textContent="Udostępnij odpowiedź";
@@ -61,7 +63,7 @@
   feedback.className="faq-share-feedback";feedback.setAttribute("role","status");
   feedback.setAttribute("aria-live","polite");
   const holder=document.createElement("div");holder.className="faq-share-tools";
-  holder.append(share,feedback);card.append(holder);
+  holder.append(share,feedback);details.append(holder);
   share.addEventListener("click",async()=>{
    const title=card.querySelector("summary")?.textContent?.trim()||"Pytanie — Twoja Sprawa";
    const link=new URL(window.location.pathname,window.location.origin);
@@ -99,7 +101,10 @@
   if(!card)return;
   if(card.hidden){search.value="";choose(card.dataset.faqCategory);}
   const details=card.querySelector?.("details");
-  if(details)details.open=true;
+  if(!details)return;
+  details.open=true;
+  details.querySelector("summary")?.focus({preventScroll:true});
+  card.scrollIntoView({block:"start",behavior:"instant"});
  };
  window.addEventListener?.("hashchange",revealLinkedQuestion);
  revealLinkedQuestion();

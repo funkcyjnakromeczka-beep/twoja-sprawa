@@ -35,6 +35,13 @@
 .faq-page .faq-empty{padding:25px;border:1px dashed #98b3b5;background:#fff;border-radius:14px;margin-top:20px}
 .faq-page .faq-empty[hidden]{display:none!important}
 .faq-page .faq-empty p{margin-top:0;color:#466370}
+.faq-page .faq-empty-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.faq-page .faq-expand-scope{min-height:44px;padding:8px 13px;border:1px solid #819daa;border-radius:9px;background:#eff5f8;color:#17384e;font:inherit;font-weight:750;cursor:pointer}
+.faq-page .faq-expand-scope[hidden]{display:none}
+.faq-page .faq-expand-scope:hover{background:#e1edf4}
+.faq-page .faq-expand-scope:focus-visible{outline:3px solid #416f87;outline-offset:3px}
+@media(max-width:600px){.faq-page .faq-expand-scope{width:100%}}
+@media print{.faq-page .faq-expand-scope{display:none!important}}
 .faq-page .faq-empty a{color:#1b6270;font-weight:800}
 .faq-page .faq-legal{margin:35px 0 0;color:#54707c;line-height:1.75;font-size:.87rem}
 .faq-page .faq-next{margin-bottom:75px;padding:clamp(22px,4vw,37px);border:1px solid #c7a777;border-radius:20px;background:linear-gradient(120deg,#123b49,#0c2939);color:#fff}

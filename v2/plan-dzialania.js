@@ -20,6 +20,8 @@ const shareStatus=root.querySelector("[data-plan-share-status]");
 const shareFallback=root.querySelector("[data-plan-share-fallback]");
 const shareText=root.querySelector("[data-plan-share-text]");
 const resetButton=root.querySelector("[data-plan-reset]");
+const viewResult=root.querySelector("[data-plan-view-result]");
+const backToTopics=root.querySelector("[data-plan-back]");
 const contact=root.querySelector("[data-plan-contact]");
 const phoneLink=root.querySelector("[data-plan-call]");
 const emailLink=root.querySelector("[data-plan-email]");
@@ -240,6 +242,8 @@ const makeLink=(type,selectedStage)=>{
 };
 const render=()=>{
  const data=DATA[key];
+ if(viewResult)viewResult.hidden=!data;
+ if(backToTopics)backToTopics.hidden=!data;
  kinds.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.planService===key)));
  if(!data){
   if(printDetails)printDetails.hidden=true;

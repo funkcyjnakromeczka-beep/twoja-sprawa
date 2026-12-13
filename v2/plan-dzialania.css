@@ -133,7 +133,7 @@
  .plan-page .plan-progress-meter::-moz-progress-bar{background:#afd7bc;border-radius:8px}
  .plan-page .plan-view-result{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;box-sizing:border-box;padding:10px 14px;margin-top:12px;border-radius:8px;background:#18384e;color:#fff;text-decoration:none;font-weight:750;line-height:1.4}
  .plan-page .plan-view-result:focus-visible{outline:3px solid #a62c46;outline-offset:3px}
- .plan-page #plan-output-title{scroll-margin-top:calc(var(--network-brand-height,84px) + 18px)}
+ .plan-page :is(#plan-setup-title,#plan-output-title){scroll-margin-top:calc(var(--network-brand-height,84px) + 18px)}
  .plan-page .plan-checklist li input:checked+span{text-decoration:none;color:#28513c}
  .plan-page .plan-actions>:is(button,a){box-sizing:border-box;border-radius:8px;white-space:normal}
 }

@@ -487,7 +487,7 @@ try{
  const hubPage=await browser.newPage({viewport:{width:390,height:844}});
  await hubPage.goto(origin+"/wiedza/",{waitUntil:"domcontentloaded"});
  const allCount=await hubPage.locator(".hub-card:visible").count();
- if(allCount!==10)throw Error("Knowledge hub must show 10 articles, got "+allCount);
+ if(allCount!==11)throw Error("Knowledge hub must show 11 articles, got "+allCount);
  await hubPage.locator('[data-hub-filter="szkody"]').click();
  const miningCount=await hubPage.locator(".hub-card:visible").count();
  if(miningCount!==3)throw Error("Knowledge category filter should show 3 mining articles, got "+miningCount);
@@ -497,7 +497,11 @@ try{
  await hubPage.locator("#hub-search").fill("niewystepujace_w_serwisie");
  if(!await hubPage.locator("#hub-empty").isVisible())throw Error("Knowledge hub no-results message missing");
  await hubPage.locator("[data-hub-reset]").click();
- if(await hubPage.locator(".hub-card:visible").count()!==10)throw Error("Reset search and filters should restore 10 articles");
+ if(await hubPage.locator(".hub-card:visible").count()!==11)throw Error("Reset search and filters should restore 11 articles");
+ await hubPage.locator('[data-hub-filter="franki"]').click();
+ const chfCards=hubPage.locator(".hub-card:visible");
+ if(await chfCards.count()!==1 || !(await chfCards.first().getAttribute("href"))?.includes("/poradniki/frankowicze-lista-kontrolna"))throw Error("CHF filter must expose the existing CHF checklist");
+ await hubPage.locator("[data-hub-reset]").click();
  // Six context-specific shortcuts should open the existing form with the correct service.
  const hubContactCases=[["szkody","Szkody górnicze"],["swiadczenie","Świadczenie wspierające"],["skd","Kredyt w PLN / SKD"],["renty","Renty powypadkowe"],["franki","Kredyty frankowe CHF"],["przesyl","Służebność przesyłu"]];
  if(await hubPage.locator("[data-hub-contact]").count()!==6)throw Error("Knowledge hub must expose six contact shortcuts");

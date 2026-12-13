@@ -9,7 +9,7 @@
  const clear=hub.querySelector("[data-hub-reset]");
  const expand=hub.querySelector("[data-hub-expand]");
  const contact=hub.querySelector("[data-hub-empty-contact]");
- const advisers={szkody:"Wojciechem",swiadczenie:"Pauliną",renty:"Pauliną",skd:"Wojciechem",przesyl:"Wojciechem"};
+ const advisers={szkody:"Wojciechem",swiadczenie:"Pauliną",renty:"Pauliną",skd:"Wojciechem",franki:"Wojciechem",przesyl:"Wojciechem"};
  const fullSearch=[...hub.querySelectorAll("[data-hub-full-search]")];
  const buttons=[...hub.querySelectorAll("[data-hub-filter]")];
  const quickTopics=[...hub.querySelectorAll("[data-hub-quick-query]")];

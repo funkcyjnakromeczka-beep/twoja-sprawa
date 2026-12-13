@@ -77,8 +77,8 @@ add("42. Reset planu i brak zapisanych danych",()=>assert.ok(plan.includes('rese
 add("43. Plan nie wykonuje połączeń sieciowych",()=>assert.ok(!/\bfetch\s*\(|XMLHttpRequest|navigator\.sendBeacon/.test(plan)));
 add("44. Plan przekazuje tylko rozpoznane źródła UTM",()=>assert.ok(plan.includes("allowedSources")&&plan.includes("if(sanitize(val))")));
 add("45. Generator jasno informuje o prywatności",()=>assert.ok(planPage.includes("bez logowania")&&planPage.includes("Nie wpisujesz tu imienia")));
-add("46. Biblioteka zawiera dziesięć kart",()=>assert.equal((knowledge.match(/class="hub-card/g)||[]).length,10));
-add("47. Biblioteka ma pięć filtrów usług",()=>assert.equal((knowledge.match(/data-hub-filter="(?!all)[^"]+"/g)||[]).length,5));
+add("46. Biblioteka zawiera jedenaście kart",()=>assert.equal((knowledge.match(/class="hub-card/g)||[]).length,11));
+add("47. Biblioteka ma sześć filtrów usług",()=>assert.equal((knowledge.match(/data-hub-filter="(?!all)[^"]+"/g)||[]).length,6));
 add("48. Biblioteka szuka bez polskich znaków",()=>assert.ok(knowledgeJs.includes('normalize("NFD")')&&knowledgeJs.includes('replaceAll("ł","l")')));
 add("49. Aktualna informacja prawna: rozbieżność terminu ZUS",()=>assert.ok(legalArticle.includes("trzy miesiące od wydania decyzji")&&legalArticle.includes("moment jej ostateczności")&&legalArticle.includes("złóż wniosek niezwłocznie")&&legalArticle.includes("www.zus.pl/swiadczenia")));
 add("50. Bezpieczne wydanie: brak indeksacji podglądu i strony 404",()=>{assert.ok(data["scripts/preview.mjs"].includes("noindex,nofollow"));assert.ok(data["scripts/build.mjs"].includes("LEGAL_APPROVED")&&data["scripts/build.mjs"].includes("FORM_APPROVED"));assert.equal(shouldIndexRoute("/404.html"),false);});

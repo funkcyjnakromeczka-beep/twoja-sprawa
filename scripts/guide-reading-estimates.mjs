@@ -1,4 +1,4 @@
-/** Build-time reading estimates for the ten public guide cards. No inference from user data. */
+/** Build-time reading estimates for public guide cards. No inference from user data. */
 const cardPattern=/<a\b[^>]*\bclass="hub-card(?:\s[^"]*)?"[^>]*>[\s\S]*?<\/a>/g;
 const wordSegments=new Intl.Segmenter("pl",{granularity:"word"});
 
@@ -16,7 +16,7 @@ export async function addGuideReadingEstimates(html,readGuide){
  const entries=[...html.matchAll(cardPattern)];
  const updates=await Promise.all(entries.map(async ([card])=>{
   if(card.includes('class="hub-reading-time"'))return card;
-  const path=card.match(/^[^>]*\bhref="\/v2\/(wiedza\/[a-z0-9-]+\.html)"/)?.[1];
+  const path=card.match(/^[^>]*\bhref="\/v2\/((?:wiedza|poradniki)\/[a-z0-9-]+\.html)"/)?.[1];
   if(!path)return card;
   const minutes=guideReadingMinutes(await readGuide(path));
   if(!minutes)return card;

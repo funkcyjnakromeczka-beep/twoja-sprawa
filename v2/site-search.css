@@ -150,3 +150,12 @@
 .search-page .site-search-card{scroll-margin-top:calc(var(--network-brand-height,84px) + 12px)}
 @media(max-width:670px){.search-page .search-more{width:100%}}
 @media print{.search-page .search-more{display:none!important}}
+
+/* A visible touch target for clearing only the search phrase, not the category. */
+.search-page #site-search-input:has(+.query-clear:not([hidden])){padding-inline-end:62px}
+.search-page #site-search-input::-webkit-search-cancel-button{appearance:none}
+.search-page .query-clear:not([hidden]){position:absolute;inset-inline-end:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;border:1px solid #aac2cb;border-radius:8px;background:#eef5f7;color:#17384e;font:700 29px/1 system-ui,sans-serif;cursor:pointer}
+.search-page .query-clear[hidden]{display:none!important}
+.search-page .query-clear:hover{background:#e2eef2}
+.search-page .query-clear:focus-visible{outline:3px solid #416f87;outline-offset:2px}
+@media print{.search-page .query-clear{display:none!important}}

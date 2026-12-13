@@ -605,7 +605,7 @@ try{
  }
  if(!await searchPage.locator('[id^="pytanie-1-"] details[open]').count())throw Error("Linked FAQ answer did not expand automatically");
  const linkedFaq=searchPage.locator('[id^="pytanie-1-"]');
- if(!await linkedFaq.locator("summary").evaluate(el=>document.activeElement===el))throw Error("Linked FAQ summary did not receive focus");
+ await searchPage.waitForFunction(()=>document.activeElement?.matches('[id^="pytanie-1-"] summary'));
  if(!await linkedFaq.getByRole("button",{name:"Udostępnij odpowiedź"}).isVisible())throw Error("Open FAQ missing its share action");
  if(await searchPage.locator('.faq-card details:not([open]) .faq-share-button:visible').count())throw Error("Closed FAQ answers must not show sharing actions");
 

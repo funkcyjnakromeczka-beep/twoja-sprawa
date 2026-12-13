@@ -7,6 +7,8 @@
  const count=root.querySelector("[data-faq-count]");
  const empty=root.querySelector("[data-faq-empty]");
  const reset=root.querySelector("[data-faq-reset]");
+ const printActions=root.querySelector("[data-faq-print-actions]");
+ const printButton=root.querySelector("[data-faq-print]");
  const searchEverywhere=root.querySelector("[data-faq-everywhere]");
  const filters=[...root.querySelectorAll("[data-faq-filter]")];
  const cards=[...root.querySelectorAll("[data-faq-category]")];
@@ -27,6 +29,7 @@
   }
   count.textContent="Widoczne: "+visible+" "+(visible===1?"pytanie":visible>=2&&visible<=4?"pytania":"pytań");
   empty.hidden=visible>0;
+  if(printActions&&printButton)printActions.hidden=visible===0;
   if(searchEverywhere)searchEverywhere.hidden=visible>0||!query.length||!otherMatches;
   reset.hidden=current==="all"&&!search.value.trim();
  };
@@ -37,6 +40,7 @@
  };
  filters.forEach(button=>button.addEventListener("click",()=>choose(button.dataset.faqFilter)));
  search.addEventListener("input",refresh);
+ printButton?.addEventListener("click",()=>window.print());
  searchEverywhere?.addEventListener("click",()=>{
   choose("all");
   search.focus();

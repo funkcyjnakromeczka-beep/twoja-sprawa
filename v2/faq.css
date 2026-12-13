@@ -159,3 +159,12 @@
  .faq-page .faq-card .faq-source{display:inline;min-height:0;margin:0;font-size:9pt}
  .faq-page .faq-card a{color:#111!important;text-decoration:underline}
 }
+
+
+.faq-page .faq-print-actions:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;margin:0 0 16px}
+.faq-page .faq-print-actions[hidden]{display:none!important}
+.faq-page .faq-print-button{min-height:44px;max-width:100%;padding:9px 14px;border:1px solid #809caf;border-radius:9px;background:#edf3f7;color:#18384e;font:750 .9rem/1.35 system-ui,sans-serif;cursor:pointer}
+.faq-page .faq-print-button:hover{background:#e2edf4}
+.faq-page .faq-print-button:focus-visible{outline:3px solid #416f87;outline-offset:3px}
+.faq-page #faq-print-hint{min-width:0;color:#415d6b;font-size:.85rem}
+@media print{.faq-page .faq-print-actions{display:none!important}}

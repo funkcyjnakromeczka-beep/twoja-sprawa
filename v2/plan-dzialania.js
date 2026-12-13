@@ -177,17 +177,16 @@ const resetShare=()=>{
  if(shareText)shareText.value="";
 };
 const guideUrl=data=>new URL(data.links.replace(/^\/v2\//,"/").replace(/\.html$/,""),window.location.origin);
-const getPlanText=()=>{
+const getPlanText=({includeGuide=true}={})=>{
  const data=DATA[key];
  if(!data)return "";
  const current=data.stages?.[stage];
  const steps=current?[current[1],...data.steps]:data.steps;
  const checked=[...checklist.querySelectorAll('input[type="checkbox"]')];
  const lines=steps.map((step,i)=>(checked[i]?.checked?"[x] ":"[ ] ")+(i+1)+". "+step);
- const url=guideUrl(data);
  return ["Twoja Sprawa — plan pierwszych kroków","Temat: "+data.title,
   ...(current?["Etap: "+current[0]]:[]),"",...lines,"",
-  "Więcej: "+url.href,"Kontakt: "+data.phone,
+  ...(includeGuide?["Więcej: "+guideUrl(data).href]:[]),"Kontakt: "+data.phone,
   "Materiał informacyjny. Każda sprawa wymaga indywidualnej analizy."].join("\n");
 };
 const sharePlan=async()=>{
@@ -195,23 +194,24 @@ const sharePlan=async()=>{
  const data=DATA[key],content=getPlanText();
  if(!content)return;
  resetShare();
- const url=guideUrl(data);
- try{
-  if(typeof window.navigator?.share==="function"){
-   await window.navigator.share({title:"Plan pierwszych kroków — "+data.title,text:content,url:url.href});
+ if(typeof window.navigator?.share==="function"){
+  try{
+   await window.navigator.share({title:"Plan pierwszych kroków — "+data.title,text:getPlanText({includeGuide:false}),url:guideUrl(data).href});
    if(shareStatus)shareStatus.textContent="Uruchomiono udostępnianie planu.";
    return;
+  }catch(error){
+   if(error?.name==="AbortError"){
+    if(shareStatus)shareStatus.textContent="Anulowano udostępnianie.";
+    return;
+   }
   }
-  if(typeof window.navigator?.clipboard?.writeText==="function"){
+ }
+ if(typeof window.navigator?.clipboard?.writeText==="function"){
+  try{
    await window.navigator.clipboard.writeText(content);
    if(shareStatus)shareStatus.textContent="Lista skopiowana. Możesz wkleić ją do wiadomości.";
    return;
-  }
- }catch(error){
-  if(error?.name==="AbortError"){
-   if(shareStatus)shareStatus.textContent="Anulowano udostępnianie.";
-   return;
-  }
+  }catch{ /* Keep the complete checklist available for manual copying. */ }
  }
  if(shareFallback&&shareText){
   shareText.value=content;

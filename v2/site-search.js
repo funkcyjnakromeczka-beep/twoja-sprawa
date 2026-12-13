@@ -17,6 +17,7 @@
  const emptyMail=host.querySelector("[data-search-direct-email]");
  const searchEverywhere=host.querySelector("[data-search-everywhere]");
  const reset=host.querySelector("[data-search-reset]");
+ const clearPhrase=host.querySelector("[data-search-clear-phrase]");
  const more=host.querySelector("[data-search-more]");
  const tabs=[...host.querySelectorAll("[data-search-category]")];
  if(!input||!results||!counter||!empty||!reset||!tabs.length)return;
@@ -155,10 +156,16 @@
   // Offer a one-tap scope change while retaining the visitor's exact phrase.
   if(searchEverywhere)searchEverywhere.hidden=!widerMatches;
   reset.hidden=!phrase&&category==="all";
+  if(clearPhrase)clearPhrase.hidden=input.value.length===0;
   for(const tab of tabs)tab.setAttribute("aria-pressed",String(tab.dataset.searchCategory===category));
  };
  const restart=()=>{visibleLimit=pageSize;render();};
  input.addEventListener("input",restart);
+ clearPhrase?.addEventListener("click",()=>{
+  input.value="";
+  restart();
+  input.focus();
+ });
  more?.addEventListener("click",()=>{
   const appendFrom=visibleLimit;
   visibleLimit+=pageSize;

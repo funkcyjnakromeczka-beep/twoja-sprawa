@@ -7,6 +7,7 @@
  const count=root.querySelector("[data-faq-count]");
  const empty=root.querySelector("[data-faq-empty]");
  const reset=root.querySelector("[data-faq-reset]");
+ const searchEverywhere=root.querySelector("[data-faq-everywhere]");
  const filters=[...root.querySelectorAll("[data-faq-filter]")];
  const cards=[...root.querySelectorAll("[data-faq-category]")];
  if(!search||!count||!empty||!filters.length||!cards.length)return;
@@ -14,7 +15,7 @@
  const normalize=value=>String(value||"").toLowerCase("pl-PL").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ł","l");
  const refresh=()=>{
   const query=normalize(search.value.trim()).split(/\s+/).filter(Boolean);
-  let visible=0;
+  let visible=0,otherMatches=false;
   for(const card of cards){
    const category=current==="all"||card.dataset.faqCategory===current;
    // Przyciski udostępniania nie mogą wpływać na wyniki wyszukiwarki FAQ.
@@ -22,9 +23,11 @@
    const text=query.every(term=>searchable.includes(term));
    card.hidden=!(category&&text);
    if(!card.hidden)visible++;
+   else if(!category&&text)otherMatches=true;
   }
   count.textContent="Widoczne: "+visible+" "+(visible===1?"pytanie":visible>=2&&visible<=4?"pytania":"pytań");
   empty.hidden=visible>0;
+  if(searchEverywhere)searchEverywhere.hidden=visible>0||!query.length||!otherMatches;
   reset.hidden=current==="all"&&!search.value.trim();
  };
  const choose=category=>{
@@ -34,6 +37,10 @@
  };
  filters.forEach(button=>button.addEventListener("click",()=>choose(button.dataset.faqFilter)));
  search.addEventListener("input",refresh);
+ searchEverywhere?.addEventListener("click",()=>{
+  choose("all");
+  search.focus();
+ });
  reset.addEventListener("click",()=>{
   search.value="";
   choose("all");

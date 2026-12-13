@@ -10,6 +10,10 @@ const intro=root.querySelector("[data-plan-intro]");
 const checklist=root.querySelector("[data-plan-checklist]");
 const progress=root.querySelector("[data-plan-progress]");
 const meter=root.querySelector("[data-plan-meter]");
+const printDetails=root.querySelector("[data-plan-print-details]");
+const printStage=root.querySelector("[data-plan-print-stage]");
+const printGuide=root.querySelector("[data-plan-print-guide]");
+const printPhone=root.querySelector("[data-plan-print-phone]");
 const printButton=root.querySelector("[data-plan-print]");
 const shareButton=root.querySelector("[data-plan-share]");
 const shareStatus=root.querySelector("[data-plan-share-status]");
@@ -172,6 +176,7 @@ const resetShare=()=>{
  if(shareFallback)shareFallback.hidden=true;
  if(shareText)shareText.value="";
 };
+const guideUrl=data=>new URL(data.links.replace(/^\/v2\//,"/").replace(/\.html$/,""),window.location.origin);
 const getPlanText=()=>{
  const data=DATA[key];
  if(!data)return "";
@@ -179,7 +184,7 @@ const getPlanText=()=>{
  const steps=current?[current[1],...data.steps]:data.steps;
  const checked=[...checklist.querySelectorAll('input[type="checkbox"]')];
  const lines=steps.map((step,i)=>(checked[i]?.checked?"[x] ":"[ ] ")+(i+1)+". "+step);
- const url=new URL(data.links.replace(/^\/v2\//,"/").replace(/\.html$/,""),window.location.origin);
+ const url=guideUrl(data);
  return ["Twoja Sprawa — plan pierwszych kroków","Temat: "+data.title,
   ...(current?["Etap: "+current[0]]:[]),"",...lines,"",
   "Więcej: "+url.href,"Kontakt: "+data.phone,
@@ -190,7 +195,7 @@ const sharePlan=async()=>{
  const data=DATA[key],content=getPlanText();
  if(!content)return;
  resetShare();
- const url=new URL(data.links.replace(/^\/v2\//,"/").replace(/\.html$/,""),window.location.origin);
+ const url=guideUrl(data);
  try{
   if(typeof window.navigator?.share==="function"){
    await window.navigator.share({title:"Plan pierwszych kroków — "+data.title,text:content,url:url.href});
@@ -237,6 +242,7 @@ const render=()=>{
  const data=DATA[key];
  kinds.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.planService===key)));
  if(!data){
+  if(printDetails)printDetails.hidden=true;
   title.textContent="Wybierz rodzaj sprawy";
   intro.textContent="Przygotujemy praktyczną listę pierwszych kroków do rozmowy. Nie oceniamy tutaj uprawnienia do świadczenia ani podstaw roszczenia.";
   const empty=document.createElement("li");empty.className="plan-placeholder";empty.textContent="Po wybraniu tematu pojawi się tutaj lista czynności.";
@@ -248,6 +254,15 @@ const render=()=>{
  title.textContent=data.title;
  intro.textContent=data.intro;
  const selected=data.stages?.[stage];
+ if(printDetails&&printStage&&printGuide&&printPhone){
+  const url=guideUrl(data);
+  printDetails.hidden=false;
+  printStage.hidden=!selected;
+  printStage.textContent=selected?"Wybrany etap: "+selected[0]:"";
+  printGuide.href=url.href;
+  printGuide.textContent=url.host+url.pathname;
+  printPhone.textContent=data.phone;
+ }
  const steps=selected?[selected[1],...data.steps]:data.steps;
  const marks=topicProgress.get(key)||new Set();
  topicProgress.set(key,marks);

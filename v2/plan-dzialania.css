@@ -68,7 +68,15 @@
 @media(max-width:900px){.plan-page .plan-workspace{grid-template-columns:1fr}.plan-page .plan-kind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-page .plan-after-grid{grid-template-columns:1fr}}
 @media(max-width:590px){.plan-page .plan-container{width:calc(100% - 26px)}.plan-page .plan-kind-grid{grid-template-columns:1fr}.plan-page .plan-workspace{padding-top:25px;gap:14px}.plan-page .plan-builder,.plan-page .plan-output{padding:18px}.plan-page .plan-actions{flex-direction:column}.plan-page .plan-actions>*{width:100%}}
 @media(prefers-reduced-motion:reduce){.plan-page .plan-kind-grid button{transition:none}.plan-page .plan-kind-grid button:hover{transform:none}}
+/* On paper the checklist also needs a readable return path. */
+.plan-page .plan-print-details{display:none}
+@page action-plan-sheet{size:A4 portrait;margin:14mm}
 @media print{
+ .plan-page:not(.brochure-active) .plan-workspace{page:action-plan-sheet}
+ .plan-page .plan-print-details:not([hidden]){display:block;margin:14px 0;padding-top:10px;border-top:1px solid #999;overflow-wrap:anywhere;break-inside:avoid}
+ .plan-page .plan-print-details p{margin:0 0 4px;font-size:10pt;line-height:1.4}
+ .plan-page .plan-print-details a{color:inherit;text-decoration:underline}
+ .plan-page :is(#plan-progress-note,.plan-more-info,.plan-skd-mail-hint){display:none!important}
  .network-brand-bar,.plan-page header,.plan-page footer,.plan-page .plan-hero,.plan-page .plan-builder,.plan-page .plan-actions,.plan-page .plan-after{display:none!important}
  .plan-page{background:white!important;color:black}
  .plan-page .plan-workspace{display:block;padding:0;width:100%}

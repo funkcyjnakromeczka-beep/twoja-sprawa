@@ -21,7 +21,11 @@
  const normalize=value=>String(value||"").toLocaleLowerCase("pl-PL").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ł","l").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
  const questionWords=new Set(["jak","czy","co","kiedy","gdzie","ile","mam","masz","chce","chcesz","moge","mozna","jest","sa","oraz","dla","przy","przed","potrzebuje","prosze","przygotowac","sprawdzic","uzyskac","otrzymac","zrobic","robic","powinienem","powinnam","sie","nie","wiem","moj","moja","moje","jakie","jakich","jakiego","ktore","ktory","ktora"]);
  const wordRoot=word=>word.length>=6?word.slice(0,5):word.length===5?word.slice(0,4):word;
- const cardIndex=cards.map(card=>({card,searchable:normalize(card.textContent+" "+(card.dataset.hubKeywords||""))}));
+ const cardIndex=cards.map(card=>{
+  const readingTime=card.querySelector?.(".hub-reading-time")?.textContent;
+  const text=readingTime?card.textContent.replace(readingTime," "):card.textContent;
+  return {card,searchable:normalize(text+" "+(card.dataset.hubKeywords||""))};
+ });
  const update=()=>{
   const terms=normalize(input.value.trim()).split(" ").filter(Boolean);
   const scope=cardIndex.filter(row=>category==="all"||row.card.dataset.hubCategory===category);

@@ -3,8 +3,17 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {runInNewContext} from "node:vm";
+import {addGuideReadingEstimates,guideReadingMinutes} from "./guide-reading-estimates.mjs";
 const js=await readFile("v2/knowledge-hub.js","utf8");
 const html=await readFile("v2/wiedza/index.html","utf8");
+const readGuide=path=>readFile("v2/"+path,"utf8");
+const annotated=await addGuideReadingEstimates(html,readGuide);
+const minutes=[...annotated.matchAll(/class="hub-reading-time">Około (\d+) min czytania/g)].map(m=>Number(m[1]));
+assert.equal(minutes.length,10);
+assert.ok(minutes.every(n=>n>0)&&new Set(minutes).size>1,"Distinct guide lengths produce distinct estimates");
+assert.equal(await addGuideReadingEstimates(annotated,()=>{throw Error("Idempotent estimates should not reload sources");}),annotated);
+assert.equal(guideReadingMinutes("<article><p>Próba</p><nav>"+(" link".repeat(900))+"</nav></article>"),1);
+assert.equal(guideReadingMinutes("<main>Poza poradnikiem</main>"),0);
 class Node{
  constructor(textContent="",dataset={}){this.textContent=textContent;this.dataset=dataset;this.events={};this.attrs={};this.value="";this.hidden=false;}
  addEventListener(type,fn){this.events[type]=fn;}
@@ -18,6 +27,8 @@ const cards=[
  new Node("Kredyty PLN SKD umowa", {hubCategory:"skd"}),
  new Node("Renta powypadkowa", {hubCategory:"renty",hubKeywords:"waloryzacja renty"})
 ];
+cards[0].textContent+=" Około 3 min czytania.";
+cards[0].querySelector=()=>({textContent:"Około 3 min czytania."});
 const input=new Node(),status=new Node(),empty=new Node(),reset=new Node();
 const fullSearch=[new Node(),new Node()];
 const expand=new Node(),emptyContact=new Node();
@@ -58,6 +69,8 @@ for(const [query,index] of [["Jak przygotować kwestionariusz WZON?",1],["Jak sp
  assert.equal(cards[index].hidden,false,"Question routed to wrong topic: "+query);
  assert.equal(status.textContent,"Podobne materiały: 1 artykuł");
 }
+input.value="czytania";input.events.input();
+assert.ok(cards.every(x=>x.hidden),"Reading time is a label, not a search keyword");
 input.value="WZON kosmiczny";input.events.input();
 assert.ok(cards.every(x=>x.hidden),"Unrelated meaningful term must not be discarded");
 input.value="Jak?";input.events.input();

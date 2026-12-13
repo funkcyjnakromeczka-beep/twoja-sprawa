@@ -145,3 +145,11 @@
  .plan-page .plan-actions{gap:8px}
 }
 @media print{.plan-page .plan-progress-meter,.plan-page .plan-view-result{display:none!important}}
+
+/* If the builder is unavailable, the six existing printable checklists remain usable. */
+.plan-page .plan-workspace [hidden]{display:none!important}
+.plan-page .plan-workspace:has(.plan-output[hidden]){grid-template-columns:minmax(0,1fr)}
+.plan-page .plan-guide-fallback nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px}
+.plan-page .plan-guide-fallback a{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 14px;border:1px solid #9db8bd;border-radius:10px;background:#f3f8f8;color:#193e4f;text-decoration:none;font-weight:750}
+.plan-page .plan-guide-fallback a:hover{text-decoration:underline}
+.plan-page .plan-guide-fallback a:focus-visible{outline:3px solid #935326;outline-offset:3px}

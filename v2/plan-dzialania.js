@@ -329,4 +329,14 @@ resetButton.addEventListener("click",()=>{
 const initial=(incoming.get("usluga")||"").toLowerCase().trim();
 const initialStage=(incoming.get("etap")||"").toLowerCase().trim();
 if(Object.hasOwn(DATA,initial))choose(initial,initialStage);else render();
+const options=root.querySelector("[data-plan-options]");
+const output=root.querySelector("#plan-output");
+const fallback=root.querySelector("[data-plan-guide-fallback]");
+const firstStep=root.querySelector("[data-plan-first-step]");
+if(options&&output&&fallback){
+ options.hidden=false;
+ output.hidden=false;
+ if(firstStep)firstStep.hidden=false;
+ fallback.hidden=true;
+}
 })();

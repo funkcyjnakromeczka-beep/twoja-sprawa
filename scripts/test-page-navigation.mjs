@@ -92,3 +92,48 @@ assert.equal(breadcrumbs,40);
 assert.equal(skips,12);
 assert.equal(total,100,"Implement exactly 100 verified improvements");
 console.log("IMPROVEMENTS_100_OK "+JSON.stringify({labelled,breadcrumbs,skips,focusStyling:1,total}));
+
+// Escape dismisses the active disclosure, not both layers, and does not
+// take focus from other controls (e.g. the contact form).
+const {runInNewContext}=await import("node:vm");
+const motion=await readFile("v2/motion.js","utf8");
+let activeElement;
+const makeElement=(children=[])=>({
+ attributes:{},events:{},open:false,children,
+ setAttribute(name,value){this.attributes[name]=value;},
+ getAttribute(name){return this.attributes[name];},
+ addEventListener(name,fn){this.events[name]=fn;},
+ contains(target){return this===target||this.children.some(child=>child.contains(target));},
+ focus(){activeElement=this;}
+});
+const summary=makeElement(),moreLink=makeElement(),more=makeElement([summary,moreLink]),
+ navLink=makeElement(),nav=makeElement([navLink,more]),trigger=makeElement(),external=makeElement();
+nav.classList={toggle(){}};
+nav.querySelector=selector=>selector==="details.nav-more"?more:null;
+more.querySelector=selector=>selector==="summary"?summary:null;
+const documentEvents={};
+const doc={
+ querySelectorAll:()=>[],
+ querySelector:selector=>selector===".main-nav"?nav:selector===".mobile-menu-toggle"?trigger:null,
+ addEventListener(name,listener){(documentEvents[name]??=[]).push(listener);}
+};
+const escape=()=>{
+ const event={key:"Escape",target:activeElement,defaultPrevented:false,preventDefault(){this.defaultPrevented=true;}};
+ for(const fn of documentEvents.keydown)fn(event);
+};
+runInNewContext(motion,{window:{matchMedia:()=>({matches:true}),location:{hash:""},addEventListener(){}},document:doc});
+trigger.events.click();
+more.open=true;moreLink.focus();escape();
+assert.equal(more.open,false);
+assert.equal(trigger.getAttribute("aria-expanded"),"true","First Escape must leave the outer mobile menu open");
+assert.equal(activeElement,summary);
+escape();
+assert.equal(trigger.getAttribute("aria-expanded"),"false");
+assert.equal(activeElement,trigger);
+more.open=true;moreLink.focus();escape();
+assert.equal(more.open,false);
+assert.equal(activeElement,summary,"Desktop disclosure returns focus to its summary");
+more.open=true;external.focus();escape();
+assert.equal(more.open,false);
+assert.equal(activeElement,external,"Escape after tabbing to content cannot steal focus");
+console.log("MENU_ESCAPE_OK: nested mobile, desktop and non-menu focus.");

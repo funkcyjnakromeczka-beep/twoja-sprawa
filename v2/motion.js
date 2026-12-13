@@ -4,18 +4,40 @@ const sections=[...document.querySelectorAll('.motion-section')];
 if(!reduce&&'IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){entry.target.classList.add('motion-visible');observer.unobserve(entry.target);}}},{threshold:.08,rootMargin:'0px 0px -30px 0px'});for(const section of sections){section.classList.add('motion-ready');observer.observe(section);}}
 const header=document.querySelector('.site-header');if(header){let busy=false;const update=()=>{header.classList.toggle('is-scrolled',window.scrollY>32);busy=false;};window.addEventListener('scroll',()=>{if(!busy){busy=true;requestAnimationFrame(update);}},{passive:true});update();}
 const nav=document.querySelector('.main-nav');const trigger=document.querySelector('.mobile-menu-toggle');if(nav&&trigger){
-  const setMenu=(open)=>{nav.classList.toggle('nav-open',open);trigger.setAttribute('aria-expanded',String(open));trigger.setAttribute('aria-label',open?'Zamknij menu':'Otwórz menu');if(!open){const more=nav.querySelector("details.nav-more");if(more)more.open=false;}};
-  setMenu(false);
-  trigger.addEventListener('click',()=>setMenu(trigger.getAttribute('aria-expanded')!=='true'));
-  nav.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false);});
-  document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target)&&!trigger.contains(e.target))setMenu(false);});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&trigger.getAttribute('aria-expanded')==='true'){setMenu(false);trigger.focus();}});
-  window.addEventListener('resize',()=>{if(window.innerWidth>760&&trigger.getAttribute('aria-expanded')==='true')setMenu(false);});
   const navMore=nav.querySelector("details.nav-more");
-  if(navMore){
-    document.addEventListener("pointerdown",event=>{if(navMore.open&&!navMore.contains(event.target))navMore.open=false;});
-    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&navMore.open){navMore.open=false;navMore.querySelector("summary")?.focus();}});
-  }
+  const isMenuOpen=()=>trigger.getAttribute("aria-expanded")==="true";
+  const setMenu=open=>{
+    nav.classList.toggle("nav-open",open);
+    trigger.setAttribute("aria-expanded",String(open));
+    trigger.setAttribute("aria-label",open?"Zamknij menu":"Otwórz menu");
+    if(!open&&navMore)navMore.open=false;
+  };
+  setMenu(false);
+  trigger.addEventListener("click",()=>setMenu(!isMenuOpen()));
+  nav.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false);});
+  document.addEventListener("pointerdown",e=>{
+    if(!nav.contains(e.target)&&!trigger.contains(e.target))setMenu(false);
+    else if(navMore?.open&&!navMore.contains(e.target))navMore.open=false;
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key!=="Escape"||event.defaultPrevented)return;
+    const target=event.target;
+    const inMenu=nav.contains(target)||trigger.contains(target);
+    if(navMore?.open){
+      navMore.open=false;
+      if(inMenu){
+        event.preventDefault();
+        if(navMore.contains(target))navMore.querySelector("summary")?.focus();
+        return;
+      }
+    }
+    if(!isMenuOpen())return;
+    setMenu(false);
+    // Escape outside the navigation can dismiss it without taking focus
+    // or preventing the default behavior of another control.
+    if(inMenu){event.preventDefault();trigger.focus();}
+  });
+  window.addEventListener("resize",()=>{if(window.innerWidth>760&&isMenuOpen())setMenu(false);});
 }
 // Open native disclosures for hash links without requiring extra clicks.
 const revealTarget=(hash=window.location.hash)=>{

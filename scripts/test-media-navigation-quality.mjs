@@ -61,3 +61,14 @@ console.log("IMPROVEMENTS_SECOND_ROUND_OK",JSON.stringify({pages:PAGE_PATHS.leng
 for(const [kind,count] of Object.entries(kindTotals))console.log("IMPROVEMENTS_KIND "+kind+" "+count);
 if(process.argv.includes("--manifest"))for(const [i,item] of results.entries())
  console.log("IMPROVEMENT",i+1,JSON.stringify(item));
+
+// A branded poster is first-party and the film opens only when requested.
+const home=await readFile("v2/index.html","utf8");
+const spot=home.match(/<article class="home-campaign-spot"[\s\S]*?<\/article>/)?.[0]||"";
+assert.match(spot,/href="https:\/\/www\.facebook\.com\/reel\/1473666784308518\/"[^>]*rel="noopener noreferrer"/);
+assert.match(spot,/src="\/v2\/assets\/twoja-spot-home\.webp"[^>]*loading="lazy"/);
+assert.match(spot,/href="#uslugi"/);
+assert.doesNotMatch(spot,/<iframe|<video|autoplay/i);
+const poster=await readFile("v2/assets/twoja-spot-home.webp");
+assert.ok(poster.length<20000);
+assert.equal(poster.toString("ascii",8,12),"WEBP");

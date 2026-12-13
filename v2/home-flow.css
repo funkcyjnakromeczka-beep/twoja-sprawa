@@ -1116,6 +1116,21 @@
 @media print{.premium-v2 .hero-resource-brochure{display:none!important}}
 
 
+/* A first-party poster links to the clip without embedding Facebook. */
+.home-campaign-spot{scroll-margin-top:calc(var(--network-brand-height,84px) + 20px);display:grid;grid-template-columns:clamp(94px,20vw,142px) minmax(0,1fr);align-items:center;gap:clamp(14px,3vw,34px);padding:clamp(14px,3vw,28px);margin:18px 0 24px;border:1px solid #aebfca;border-radius:14px;background:#edf3f7;color:#182f42}
+.home-campaign-spot>img{display:block;width:100%;height:auto;border-radius:9px}
+.home-campaign-spot .home-spot-copy{min-width:0}
+.home-campaign-spot .home-spot-kicker{margin:0 0 7px;font-size:.81rem;font-weight:750;color:#445e6f}
+.home-campaign-spot h3{margin:0 0 8px;color:#192f43;font:750 clamp(1.25rem,3.8vw,2rem)/1.16 system-ui,sans-serif}
+.home-campaign-spot p:not(.home-spot-kicker){margin:0 0 13px;color:#284356;line-height:1.55}
+.home-spot-actions{display:flex;flex-wrap:wrap;gap:6px 15px;align-items:center}
+.home-spot-actions>a{display:inline-flex;align-items:center;min-height:44px;color:#173b55;font-weight:750;text-underline-offset:3px}
+.home-spot-actions .home-spot-play{padding:7px 12px;box-sizing:border-box;gap:8px;color:#fff;background:#17384e;border-radius:8px;text-decoration:none}
+.home-spot-actions .home-spot-play:hover{background:#24526f}
+.home-spot-actions>a:focus-visible{outline:3px solid #9a2940;outline-offset:3px}
+@media(max-width:520px){.home-campaign-spot{grid-template-columns:1fr;gap:13px}.home-campaign-spot>img{width:104px;margin-inline:auto}.home-spot-actions{align-items:flex-start}}
+@media print{.home-campaign-spot{break-inside:avoid}}
+
 /* GENTLE-MOTION-20261123 — smaller, faster scroll reveal and calm CTA feedback.
    Transform/opacity only: no layout shifts, timers, image requests or third-party JS. */
 @media screen and (prefers-reduced-motion:no-preference){

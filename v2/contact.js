@@ -280,9 +280,8 @@
   let stagePrefillPending=true,lastStageService="";
   // Keep the enumerated stage with its own topic, only in this open form.
   const stageDrafts=new Map();
-  const updateStage=({clearDrafts=false}={})=>{
-    if(clearDrafts)stageDrafts.clear();
-    else if(lastStageService){
+  const updateStage=()=>{
+    if(lastStageService){
      if(stage.value&&stageOptions[lastStageService]?.includes(stage.value))stageDrafts.set(lastStageService,stage.value);
      else stageDrafts.delete(lastStageService);
     }
@@ -719,7 +718,7 @@ if(preparation){
 if(typeof window.dispatchEvent==="function"&&typeof window.Event==="function"){
  try{window.dispatchEvent(new window.Event("twoja-sprawa:lead-confirmed"));}catch{ /* Never break the confirmed submission UI. */ }
 }
-pendingRef="";form.reset();updateAdvisor();updatePeople();refreshDirectContact();updateGuide();updateStage({clearDrafts:true});updateGuidePlan();updateDamageArea();updateContextNotice();syncContactPreference();syncCityQuick();updateSensitiveWarning();name.setCustomValidity("");refreshShortcutState();}catch{
+pendingRef="";stageDrafts.clear();lastStageService="";form.reset();updateAdvisor();updatePeople();refreshDirectContact();updateGuide();updateStage();updateGuidePlan();updateDamageArea();updateContextNotice();syncContactPreference();syncCityQuick();updateSensitiveWarning();name.setCustomValidity("");refreshShortcutState();}catch{
      status.className="contact-status-error";
      status.replaceChildren();
      const errorText=document.createElement("span");

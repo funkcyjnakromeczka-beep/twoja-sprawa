@@ -212,4 +212,14 @@
   showResult(heading);
  };
  for(const button of buttons)button.addEventListener("click",()=>choose(button));
+ // Expose the interactive controls only after initialization succeeds.
+ const controls=root.querySelector("[data-navigator-controls]");
+ const fallback=root.querySelector(".navigator-fallback");
+ const steps=root.querySelector(".navigator-step");
+ if(controls&&fallback&&buttons.length){
+  controls.hidden=false;
+  result.hidden=false;
+  if(steps)steps.hidden=false;
+  fallback.hidden=true;
+ }
 })();

@@ -649,6 +649,16 @@ for(const [kind,service,stageCode,expectedStage] of [
   assert.equal(changed.searchParams.get("etap"),null,"Old CHF stage must not leak into WZON plan");
   stage.value="Mam decyzję WZON";stage.events.change();
   assert.equal(new URL(plan.href,"https://twoja-sprawa.pages.dev").searchParams.get("etap"),"decyzja");
+  chosen.value="Kredyty frankowe CHF";chosen.events.change();
+  assert.equal(stage.value,"Bank proponuje ugodę dotyczącą kredytu CHF","Return to CHF restores its own stage");
+  assert.equal(new URL(plan.href,"https://twoja-sprawa.pages.dev").searchParams.get("etap"),"ugoda");
+  chosen.value="Świadczenie wspierające";chosen.events.change();
+  assert.equal(stage.value,"Mam decyzję WZON","Return to WZON restores the separate stage");
+  stage.value="";stage.events.change();
+  chosen.value="Kredyty frankowe CHF";chosen.events.change();
+  chosen.value="Świadczenie wspierające";chosen.events.change();
+  assert.equal(stage.value,"","Cleared selection must not reappear");
+  assert.equal(new URL(plan.href,"https://twoja-sprawa.pages.dev").searchParams.get("etap"),null);
  }
 }
 

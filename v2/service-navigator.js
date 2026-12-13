@@ -142,14 +142,26 @@
   return node;
  };
  const buttons=[...root.querySelectorAll("[data-navigator]")];
- const choose=key=>{
+ // Focus announces the selected heading; only the changing stage tip needs a live region.
+ result.removeAttribute("role");
+ result.removeAttribute("aria-live");
+ let currentKey="",currentHeading=null;
+ const showResult=heading=>{
+  heading.focus({preventScroll:true});
+  result.scrollIntoView({behavior:"instant",block:"start"});
+ };
+ const choose=button=>{
+  const key=button.dataset.navigator;
   const data=items[key];
   if(!data)return;
+  if(currentKey===key&&currentHeading){showResult(currentHeading);return;}
   buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.navigator===key)));
   const heading=element("h3","navigator-result-title",data.title);
+  heading.tabIndex=-1;
   const eyebrow=element("small","navigator-result-kicker",data.short);
   const description=element("p","navigator-result-description",data.desc);
   const tip=element("p","navigator-stage-tip","Wybrany etap pomaga przygotować dalszą rozmowę. Nie jest oceną uprawnienia do świadczenia ani odszkodowania.");
+  tip.setAttribute("role","status");
   const contact=element("a","btn navigator-contact-cta","Przejdź do krótkiego formularza");
   const details=element("a","btn secondary","Poznaj szczegóły usługi");
   details.href=releasePath(new URL("/v2/uslugi/"+data.service,window.location.origin));
@@ -186,10 +198,15 @@
   }
   contact.href=createLink(data.landing||"kontakt.html",key);
   const note=element("small","navigator-privacy-note","Bez zapisywania danych w tym przewodniku. Nie podawaj PESEL ani informacji o zdrowiu.");
-  result.replaceChildren(eyebrow,heading,description,stageGroup,tip,actions,call,note);
-  if(window.matchMedia("(max-width:760px)").matches){
-   requestAnimationFrame(()=>result.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"}));
-  }
+  const change=element("button","navigator-change-topic","Wróć do wyboru tematu");
+  change.type="button";
+  change.addEventListener("click",()=>{
+   button.focus({preventScroll:true});
+   button.scrollIntoView({behavior:"instant",block:"center"});
+  });
+  result.replaceChildren(eyebrow,heading,description,stageGroup,tip,actions,call,note,change);
+  currentKey=key;currentHeading=heading;
+  showResult(heading);
  };
- for(const button of buttons)button.addEventListener("click",()=>choose(button.dataset.navigator));
+ for(const button of buttons)button.addEventListener("click",()=>choose(button));
 })();

@@ -34,7 +34,7 @@
  border:1px solid #cba36d;border-radius:19px;
  background:linear-gradient(135deg,#163c4c,#0c2a39);
  box-shadow:0 14px 32px rgba(0,0,0,.2);padding:clamp(18px,3vw,32px);
- color:#f1f6f3;
+ color:#f1f6f3;scroll-margin-top:calc(var(--network-brand-height,84px) + 18px);
 }
 .premium-v2 .navigator-result .navigator-result-kicker{
  margin:0 0 7px;color:#e8cf9e;letter-spacing:.08em;text-transform:uppercase;font-size:.73rem;font-weight:800;
@@ -52,6 +52,12 @@
 }
 .premium-v2 .navigator-stage-choice:hover{border-color:#caa063;background:#fff5e6;transform:translateY(-1px)}
 .premium-v2 .navigator-stage-choice[aria-pressed="true"]{background:#fbe7c5;border:2px solid #cc9b55;color:#112d3a}
+.premium-v2 .navigator-change-topic{
+ display:block;min-height:44px;padding:8px 0;margin-top:12px;border:0;background:transparent;
+ color:#ffe1af;font:inherit;font-weight:750;text-align:left;text-decoration:underline;cursor:pointer;
+}
+.premium-v2 .navigator-result-title:focus-visible,
+.premium-v2 .navigator-change-topic:focus-visible,
 .premium-v2 .navigator-stage-choice:focus-visible,
 .premium-v2 .navigator-result-actions a:focus-visible,
 .premium-v2 .navigator-direct-phone:focus-visible{outline:3px solid #f6ce88;outline-offset:3px}

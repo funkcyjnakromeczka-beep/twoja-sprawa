@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {runInNewContext} from "node:vm";
 const source=await readFile("v2/service-navigator.js","utf8");
+let lastFocused=null;
 class Node{
  constructor(tag="div"){this.tag=tag;this.children=[];this.events={};this.dataset={};this.attrs={};this.textContent="";this.href="";}
  append(...values){this.children.push(...values);}
@@ -12,6 +13,8 @@ class Node{
  addEventListener(key,callback){this.events[key]=callback;}
  querySelector(selector){return selector==="#navigator-result"?this.result:null;}
  querySelectorAll(selector){return selector==="[data-navigator]"?this.buttons:[];}
+ removeAttribute(key){delete this.attrs[key];}
+ focus(){lastFocused=this;}
  scrollIntoView(){}
 }
 const find=(parent,check)=>{
@@ -32,12 +35,14 @@ function run(query){
   assert.ok(button.events.click,"missing click listener for "+key);
   button.events.click();
   assert.equal(button.attrs["aria-pressed"],"true");
+  assert.equal(lastFocused.tag,"h3","activating a topic focuses the result heading");
+  assert.equal(lastFocused.tabIndex,-1);
   return {
    form:find(result,n=>n.className==="btn navigator-contact-cta"),
    stage:code=>find(result,n=>n.dataset.stage===code),
    phone:find(result,n=>n.className==="navigator-direct-phone"),
    plan:find(result,n=>n.className==="btn secondary navigator-plan-cta"),
-   result
+   result, button, back:find(result,n=>n.className==="navigator-change-topic")
   };
  };
  return {select};
@@ -54,6 +59,10 @@ for(const [k,v] of Object.entries({utm_source:"facebook",utm_medium:"facebook_gr
 }
 assert.equal(link.hash,"#formularz");
 assert.equal(s.stage("ugoda").attrs["aria-pressed"],"true");
+assert.equal(find(s.result,n=>n.className==="navigator-stage-tip").attrs.role,"status");
+s.back.events.click();
+assert.equal(lastFocused,s.button,"return to the selected topic");
+assert.equal(result.select("szkody").stage("ugoda").attrs["aria-pressed"],"true","re-entering the same topic preserves the stage");
 const printable=new URL(s.plan.href,"https://twoja-sprawa.pages.dev");
 assert.equal(printable.pathname,"/v2/plan-dzialania");
 assert.equal(printable.searchParams.get("usluga"),"szkody");

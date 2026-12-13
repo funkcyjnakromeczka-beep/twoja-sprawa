@@ -32,3 +32,35 @@ body:has(.subhero) .article .band a.btn.secondary{
  border:1px solid #9b743a!important;text-decoration:none
 }
 body:has(.subhero) .article .band a.btn:focus-visible{outline:3px solid #7b4d18;outline-offset:3px}
+
+/* A4 guide: keep content and the article's public contact, never fields or drafts. */
+.article-print-contact{display:none!important}
+@media print{
+ body:has(.article-print-contact){margin:0!important;padding:0!important}
+ body:has(.article-print-contact) :is(.network-brand-bar,.partner-identity-bar,.knowledge-topic-nav,.article-brochure-cta,.knowledge-contact,[data-contact-form],.subhero .actions,main article.article form){
+  display:none!important
+ }
+ body:has(.article-print-contact) #main,
+ body:has(.article-print-contact) #main :is(.subhero,.subhero>.wrap,article.article){
+  display:block!important;width:100%!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important
+ }
+ body:has(.article-print-contact) #main :is(.subhero,article.article,article.article>section)::before,
+ body:has(.article-print-contact) #main :is(.subhero,article.article,article.article>section)::after{display:none!important}
+ body:has(.article-print-contact) #main .subhero{break-inside:avoid}
+ body:has(.article-print-contact) #main article.article>section{
+  margin:0 0 4mm!important;padding:0!important;background:transparent!important;border:0!important
+ }
+ body:has(.article-print-contact) #main :is(h1,h2,h3,h4){
+  max-width:none!important;break-after:avoid-page;color:#111!important
+ }
+ body:has(.article-print-contact) #main h1{font-size:21pt!important;line-height:1.15!important;margin:0 0 3mm!important}
+ body:has(.article-print-contact) #main h2{font-size:14pt!important;line-height:1.25!important;margin:4mm 0 2mm!important}
+ body:has(.article-print-contact) #main h3{font-size:12pt!important}
+ body:has(.article-print-contact) #main :is(p,li,ol,ul,dt,dd,small){
+  color:#111!important;font-size:10.5pt!important;line-height:1.4!important;orphans:3;widows:3
+ }
+ body:has(.article-print-contact) #main :is(p,li){margin-block:0 2mm!important}
+ body:has(.article-print-contact) #main :is(strong,em,a,span,summary){color:#111!important}
+ body:has(.article-print-contact) #main a{overflow-wrap:anywhere}
+ body:has(.article-print-contact) .article-print-contact{display:block!important;border-top:1pt solid #777;padding-top:3mm;break-inside:avoid}
+}

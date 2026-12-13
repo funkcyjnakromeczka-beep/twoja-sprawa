@@ -54,6 +54,12 @@ for(const path of PAGE_PATHS){
     "TOC shortcut not anchored to heading: "+path+" "+id);
   }
  }
+ if(/^wiedza\/(?!index\.html$).+\.html$/.test(path)){
+  const phone=source.match(/href="tel:\+48(\d{9})"/)?.[1];
+  assert.ok(phone,"Printed guide needs an existing public callback number: "+path);
+  assert.match(html,new RegExp('class="article-print-contact"[^>]*>[^<]*<strong>[^<]*</strong> <a href="tel:\\+48'+phone+'"'));
+  assert.equal((html.match(/class="article-print-contact"/g)||[]).length,1);
+ }
  if(path==="index.html"){
   assert.ok(!html.includes('href="/v2/content-anchors.css"'),"Homepage CSS bundle must remain single-request");
   const start=html.indexOf('class="grid primary-services"'),end=html.indexOf('<details class="service-extra"',start);

@@ -535,6 +535,7 @@ h3{line-height:1.25}
 .checklist-item:has(input:checked){border-color:#c4ad82;background:#f7f1e5}
 .checklist-item input:checked+span{text-decoration:line-through;text-decoration-color:#9d9b90;color:#66777e}
 .checklist-actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 14px}
+.interactive-checklist:not([data-checklist-ready]) :is(.checklist-progress,.checklist-actions){display:none}
 .interactive-checklist>small{color:#65747a;line-height:1.6;display:block}
 @media print{.interactive-checklist{break-inside:avoid;border:1px solid #777;background:#fff}.checklist-actions{display:none!important}.checklist-item{break-inside:avoid}.checklist-item input{appearance:auto}}
 

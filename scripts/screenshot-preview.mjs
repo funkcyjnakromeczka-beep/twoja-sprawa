@@ -890,6 +890,21 @@ try{
  if(await savedName.inputValue()!=="Testowy klient")throw Error("Draft contact name disappeared after opening guidance and privacy");
  if(await preservedForm.locator('.contact-form select[id^="cf-service-"]').inputValue()!=="Świadczenie wspierające")throw Error("Service choice disappeared after reading guidance");
  console.log("CONTACT_DRAFT_PRESERVED_OK",JSON.stringify({checklist:true,privacy:true,namePreserved:true,servicePreserved:true}));
+ const checklistPage=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});
+ const checklistUrl=origin+"/poradniki/frankowicze-lista-kontrolna.html";
+ await checklistPage.goto(checklistUrl,{waitUntil:"load"});
+ const chfFirstCheck=checklistPage.locator("[data-checklist-item]").first();
+ await chfFirstCheck.check();
+ if((await checklistPage.locator("[data-checklist-progress]").textContent())!=="1 z 5")throw Error("Checklist does not reflect checked item");
+ await checklistPage.locator("[data-checklist-reset]").click();
+ if(await chfFirstCheck.isChecked() || !await chfFirstCheck.evaluate(el=>document.activeElement===el))throw Error("Checklist reset must clear and focus first item");
+ await checklistPage.close();
+ const fallbackChecklist=await browser.newPage({viewport:{width:390,height:844},javaScriptEnabled:false});
+ await fallbackChecklist.goto(checklistUrl,{waitUntil:"load"});
+ if(await fallbackChecklist.locator(".checklist-actions").isVisible() || await fallbackChecklist.locator(".checklist-progress").isVisible())throw Error("Inactive checklist controls must stay hidden without JS");
+ await fallbackChecklist.locator("[data-checklist-item]").first().check();
+ await fallbackChecklist.close();
+
  await preservedForm.close();
 
  // SKD email CTA and callback must work on a phone without uploading a contract into the site.

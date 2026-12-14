@@ -58,3 +58,8 @@ for(const href of shortcutHrefs.slice(3)){
 const allowedDomains=[...html.matchAll(/https?:\/\/[^\s"'<>]+/g)].map(x=>x[0]);
 assert.equal(allowedDomains.length,0,"Print landing should not depend on an external domain");
 console.log("LEAFLET_ENTRY_OK: /start, 3 flagship paths, SKD agreement email+callback, 3 secondary services, 2 correct phone numbers, noindex, privacy, no duplicate form.");
+
+assert.match(shortcuts, /id="wybor-tematu" tabindex="-1"/, "The topic index must receive native fragment focus");
+const topicCards=[...html.matchAll(/<article class="leaflet-option[^"]*"[^>]*>[\s\S]*?<\/article>/g)];
+assert.equal(topicCards.length,3);
+for(const [card] of topicCards) assert.equal((card.match(/href="#wybor-tematu"/g)||[]).length,1);

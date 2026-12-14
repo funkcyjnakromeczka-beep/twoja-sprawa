@@ -2956,6 +2956,10 @@ html{scroll-padding-top:16px}
 .premium-subpage :is(#formularz,#kontakt,.article section){
   scroll-margin-top:24px;
 }
+@media(max-width:650px){
+  /* Keep the native contact anchor clear of the sticky brand at phone widths. */
+  .premium-subpage #formularz.contact-section{scroll-margin-top:calc(var(--network-brand-height,84px) + 12px)}
+}
 
 
 /* AUTONOMOUS-PASS-07: legible premium video cards on real Android widths */

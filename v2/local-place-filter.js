@@ -1,0 +1,26 @@
+/* Filter only the public list on this page. No form, storage or network. */
+(()=>{
+ "use strict";
+ const filter=document.querySelector("[data-local-place-filter]");
+ const list=document.querySelector("[data-local-places]");
+ const input=filter?.querySelector("input");
+ const status=filter?.querySelector("[data-local-place-status]");
+ if(!input||!status||!list)return;
+ const normal=value=>value.toLocaleLowerCase("pl-PL").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ł","l").trim().replace(/\s+/g," ");
+ const values=[...list.querySelectorAll("li")].map(li=>[li,normal(li.textContent)]);
+ if(!values.length)return;
+ const refresh=()=>{
+  const text=normal(input.value);
+  let count=0;
+  for(const [li,name] of values){
+   const match=name.includes(text);
+   li.hidden=!match;
+   if(match)count++;
+  }
+  status.textContent=count===0?"Nie znaleziono takiej nazwy w wykazie.":"Wyniki: "+count+" z "+values.length;
+ };
+ input.addEventListener("input",refresh);
+ window.addEventListener("pageshow",refresh);
+ refresh();
+ filter.hidden=false;
+})();

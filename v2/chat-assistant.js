@@ -141,6 +141,7 @@
   header.append(title,close);
   const content=document.createElement("div");content.className="chat-content";
   const intro=document.createElement("p");intro.className="chat-intro";
+  intro.setAttribute("role","status");
   intro.textContent="Automatyczny przewodnik, nie czat na żywo. Wybierz temat i etap sprawy. Bez podawania danych osobowych.";
   const label=document.createElement("strong");label.className="chat-choose-label";label.textContent="1. Czego dotyczy Twoja sprawa?";
   const buttons=document.createElement("div");buttons.className="chat-choices";buttons.id="ts-help-topics";buttons.setAttribute("role","group");buttons.setAttribute("aria-label","Kategorie spraw");
@@ -406,6 +407,7 @@
   const loadQuestionMode=()=>{
     if(questionState||questionLoading||!script?.src)return;
     questionLoading=true;
+    intro.textContent="Ładuję pole pytania. Nie musisz czekać: możesz wybrać temat z listy.";
     const scriptUrl=new URL(script.src);
     const sheet=mk("link");
     sheet.rel="stylesheet";
@@ -493,6 +495,7 @@
       questionState={input:field,status,examples,action,context,contextLabel};
       syncQuestionTopic();
     }).catch(()=>{
+      intro.textContent="Pole pytania jest niedostępne. Nadal możesz wybrać temat z listy albo skorzystać z kontaktu.";
       sheet.remove();
     }).finally(()=>{questionLoading=false;});
   };

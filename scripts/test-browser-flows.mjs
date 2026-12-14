@@ -810,34 +810,44 @@ try{
  }
 
 
- // A real phone-width bottom bar must lead to the correct person's number.
- await page.setViewportSize({width:390,height:844});
+ // Use a clean phone page: shared journey tests change viewport and state.
  for(const [path,number] of [
   ["/uslugi/szkody-gornicze","+48796441345"],
   ["/uslugi/swiadczenie-wspierajace","+48500171531"]
  ]){
-  await page.goto(origin+path,{waitUntil:"domcontentloaded",timeout:40000});
-  const cta=page.locator("nav.mobile-service-cta");
-  await cta.waitFor({state:"visible",timeout:15000});
-  assert.equal(await cta.locator("a.mobile-service-call").getAttribute("href"),
-   "tel:"+number,"Mobile call link points to wrong adviser on "+path);
-  assert.equal(await cta.locator("a.mobile-service-lead").getAttribute("href"),
-   "#formularz","Mobile lead link misses the form on "+path);
-  await cta.locator("a.mobile-service-lead").press("Enter");
-  await page.waitForURL(url=>url.hash==="#formularz");
-  await page.waitForFunction(()=>{
-   const form=document.getElementById("formularz");
-   const bar=document.querySelector(".network-brand-bar");
-   return form&&bar&&form.getBoundingClientRect().top>=bar.getBoundingClientRect().bottom+8;
-  },null,{timeout:8000});
-  assert.equal(await page.evaluate(()=>document.activeElement?.id),"formularz",
-   "Mobile lead shortcut should keep focus at the visible contact form "+path);
+  const mobilePage=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,reducedMotion:"reduce"});
+  try{
+   // This narrowly scoped smoke test does not depend on third-party assets,
+   // nor may it send requests to contact form endpoints.
+   await mobilePage.route("**/*",route=>{
+    const request=route.request();
+    return new URL(request.url()).origin===origin&&request.method()==="GET"?route.continue():route.abort();
+   });
+   await mobilePage.goto(origin+path,{waitUntil:"load",timeout:40000});
+   const cta=mobilePage.locator("nav.mobile-service-cta");
+   await cta.waitFor({state:"visible",timeout:15000});
+   assert.equal(await cta.locator("a.mobile-service-call").getAttribute("href"),
+    "tel:"+number,"Mobile call link points to wrong adviser on "+path);
+   const lead=cta.locator("a.mobile-service-lead");
+   assert.equal(await lead.getAttribute("href"),"#formularz","Mobile lead link misses the form on "+path);
+   await lead.press("Enter");
+   await mobilePage.waitForFunction(()=>location.hash==="#formularz",null,{timeout:8000});
+   await mobilePage.waitForFunction(()=>{
+    const form=document.getElementById("formularz");
+    const bar=document.querySelector(".network-brand-bar");
+    return form&&bar&&form.getBoundingClientRect().top>=bar.getBoundingClientRect().bottom+8;
+   },null,{timeout:8000});
+   assert.equal(await mobilePage.evaluate(()=>document.activeElement?.id),"formularz",
+    "Mobile lead shortcut should keep focus at the visible contact form "+path);
+   console.log("MOBILE_CONTACT_ANCHOR_OK",path);
+  }finally{await mobilePage.close();}
  }
  assert.equal(errors.length,0,"Browser errors after mobile navigation: "+errors.join("; "));
  console.log("PASS: mobile sticky call buttons point to Wojciech and Paulina as intended.");
 
  // Campaign landing pages have their own (different) sticky contact buttons.
  // They must remain usable after scrolling, but disappear when the form appears.
+ await page.setViewportSize({width:390,height:844});
  for(const [path,phoneNumber,isSKD] of [
   ["/kampanie/szkody-gornicze","+48796441345",false],
   ["/kampanie/swiadczenie-wspierajace","+48500171531",false],

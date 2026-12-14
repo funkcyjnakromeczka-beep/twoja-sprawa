@@ -5,15 +5,42 @@
  const mailbox="wojciech.obieglo@votum-ds.pl";
  const button=document.querySelector("[data-skd-copy-email]");
  const status=document.querySelector("[data-skd-copy-status]");
- if(button&&status&&navigator.clipboard?.writeText){
+ const manual=document.querySelector("[data-skd-copy-manual]");
+ if(button&&status&&(manual||navigator.clipboard?.writeText)){
+  let pending=false;
   button.hidden=false;
+  manual?.addEventListener("keydown",event=>{
+   if(event.key!=="Escape")return;
+   event.stopPropagation();
+   manual.hidden=true;
+   status.textContent="";
+   button.focus();
+  });
   button.addEventListener("click",async()=>{
+   if(pending)return;
+   pending=true;
+   if(manual)manual.hidden=true;
+   status.textContent="";
    try{
-    await navigator.clipboard.writeText(mailbox);
-    status.textContent="Adres skopiowany. Wyślij pełną umowę jako załącznik i wpisz numer telefonu w treści wiadomości.";
-   }catch{
-    status.textContent="Nie udało się skopiować adresu. Możesz zaznaczyć adres e-mail widoczny nad przyciskami.";
-   }
+    if(navigator.clipboard?.writeText){
+     try{
+      await navigator.clipboard.writeText(mailbox);
+      status.textContent="Adres skopiowany. Wyślij pełną umowę jako załącznik i wpisz numer telefonu w treści wiadomości.";
+      return;
+     }catch{}
+    }
+    if(!manual){
+     status.textContent="Skopiuj adres e-mail widoczny nad przyciskami.";
+     return;
+    }
+    manual.value=mailbox;
+    manual.hidden=false;
+    status.textContent="Skopiuj adres ręcznie.";
+    if(document.activeElement===button||document.activeElement===document.body){
+     manual.focus();
+     manual.select();
+    }
+   }finally{pending=false;}
   });
  }
  const validPhone=value=>{

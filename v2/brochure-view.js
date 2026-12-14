@@ -163,13 +163,34 @@
  shareFeedback.setAttribute("role","status");
  shareFeedback.setAttribute("aria-live","polite");
  const cleanBrochureUrl="https://twoja-sprawa.pages.dev/plan-dzialania?broszura="+encodeURIComponent(key)+"#broszura";
+ const manual=make("div","ts-brochure-share-manual");
+ manual.hidden=true;
+ const manualLabel=make("label","","Adres broszury do skopiowania");
+ manualLabel.htmlFor="broszura-adres";
+ const manualInput=make("input","");
+ manualInput.id=manualLabel.htmlFor;
+ manualInput.readOnly=true;
+ manualInput.value=cleanBrochureUrl;
+ manual.append(manualLabel,manualInput);
+ share.setAttribute("aria-controls","broszura-adres");
+ manualInput.addEventListener("keydown",event=>{
+  if(event.key!=="Escape")return;
+  event.preventDefault();
+  manual.hidden=true;
+  shareFeedback.textContent="";
+  share.focus({preventScroll:true});
+ });
+ let sharing=false;
  share.addEventListener("click",async()=>{
+  if(sharing)return;
+  sharing=true;
+  manual.hidden=true;
   shareFeedback.textContent="";
   try{
    if(typeof navigator.share==="function"){
     try{
      await navigator.share({title:d.title+" — lista dokumentów",text:"Graficzna broszura Twoja Sprawa",url:cleanBrochureUrl});
-     shareFeedback.textContent="Otwarto udostępnianie broszury.";
+     shareFeedback.textContent="Udostępniono link do broszury.";
      return;
     }catch(error){
      if(error?.name==="AbortError"){shareFeedback.textContent="Anulowano udostępnianie.";return;}
@@ -180,8 +201,13 @@
     shareFeedback.textContent="Skopiowano link do broszury.";
     return;
    }
-  }catch{}
-  shareFeedback.textContent="Skopiuj ten adres: "+cleanBrochureUrl;
+  }catch{}finally{sharing=false;}
+  shareFeedback.textContent="Skopiuj adres z pola poniżej.";
+  manual.hidden=false;
+  if(document.activeElement===share){
+   manualInput.focus();
+   manualInput.select();
+  }
  });
  // Separate reading/print controls from lead actions without moving printed panels.
  const toolsGroup=make("div","ts-brochure-tool-group");
@@ -193,7 +219,7 @@
  contactGroup.setAttribute("aria-label","Kontakt i szczegóły usługi");
  contactGroup.append(contactAction,phoneAction,link);
  actions.append(contactGroup,toolsGroup);head.append(info,actions);
- head.append(shareFeedback);
+ head.append(shareFeedback,manual);
  const quickNav=make("nav","ts-brochure-quick-nav");quickNav.setAttribute("aria-label","Przejdź do części broszury");
  for(const [href,label] of [["#broszura-dokumenty","Lista dokumentów"],["#broszura-zasady","Cztery zasady"],["#broszura-kontakt","Dane kontaktowe"],["/plan-dzialania#brochure-library-heading","Wszystkie broszury"]]){
   const a=make("a","",label);a.href=href;quickNav.append(a);

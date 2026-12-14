@@ -164,7 +164,19 @@ for(const [service,topic,advisor] of brochurePages){
  assert.equal(image.src,"/v2/assets/qr-broszura-"+topic+".svg","QR code file must match the selected service");
  const qrSvg=await readFile("v2/assets/qr-broszura-"+topic+".svg","utf8");
  assert.ok(qrSvg.startsWith("<svg ")&&qrSvg.includes("<path ")&&!qrSvg.includes("<script"),"QR asset must be a self-contained static SVG");
- assert.ok(!nodes.some(n=>n.tagName==="INPUT"||n.tagName==="TEXTAREA"),"Brochure must not collect client input: "+topic);
+ const fields=nodes.filter(n=>["INPUT","TEXTAREA","SELECT"].includes(n.tagName));
+ assert.equal(fields.length,1,"Only the public copy field is allowed: "+topic);
+ const [copyField]=fields;
+ assert.equal(copyField.id,"broszura-adres");
+ assert.equal(copyField.readOnly,true,"Brochure must not accept client input: "+topic);
+ assert.equal(copyField.name,undefined,"Public copy field must not be submitted");
+ assert.equal(copyField.value,copiedUrl,"Public copy field must contain only the canonical link");
+ const manual=nodes.find(n=>n.className==="ts-brochure-share-manual");
+ assert.equal(manual.hidden,true,"Manual copy stays hidden after successful copying");
+ navigator.clipboard.writeText=async()=>{throw new Error("Clipboard blocked");};
+ await share.events.click();
+ assert.equal(manual.hidden,false,"Manual copy is shown after clipboard denial");
+ assert.match(status.textContent,/Skopiuj adres/);
  // Every organic social channel is preserved until the service-selected lead
  // form; the brochure does not generate or transmit any personal identifier.
  for(const trafficSource of ["facebook","instagram","tiktok","inne"]){

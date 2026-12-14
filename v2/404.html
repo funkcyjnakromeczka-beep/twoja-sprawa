@@ -7,9 +7,12 @@
 <meta name="theme-color" content="#102b3a">
 <title>Nie znaleziono strony — Twoja Sprawa</title>
 <meta name="description" content="Nie znaleziono wybranej podstrony. Wróć do Twoja Sprawa, wybierz świadczenie wspierające lub szkody górnicze.">
-<link rel="stylesheet" href="/v2/styles.css">
-<link rel="stylesheet" href="/v2/premium-v2.css">
 <style>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#eaf0ed;color:#183746;font:1rem/1.5 system-ui,sans-serif}
+.skip-link{position:absolute;top:8px;left:8px;z-index:10000;transform:translateY(calc(-100% - 12px));padding:10px 14px;border-radius:8px;background:#fff;color:#102f41}
+.skip-link:focus{transform:none;outline:3px solid #89632f}
+.notfound-footer a{color:#174e68;text-underline-offset:2px}
 .notfound{min-height:70dvh;max-width:1150px;margin:auto;padding:clamp(48px,7vw,90px) clamp(18px,5vw,70px);background:#f8faf7;color:#183746;border-radius:15px}
 .notfound-kicker{font-size:.8rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#6b4719}
 .notfound h1{font:700 clamp(2.25rem,5vw,4.3rem)/1.1 Georgia,serif;margin:14px 0 16px;color:#102b3a;max-width:14ch}

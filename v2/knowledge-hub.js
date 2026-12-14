@@ -8,6 +8,7 @@
  const staticHint=hub.querySelector("[data-hub-static-hint]");
  const count=hub.querySelector("[data-hub-count]");
  const empty=hub.querySelector("#hub-empty");
+ const emptyMessage=hub.querySelector("[data-hub-empty-message]");
  const clearPhrase=hub.querySelector("[data-hub-clear-phrase]");
  const clear=hub.querySelector("[data-hub-reset]");
  const expand=hub.querySelector("[data-hub-expand]");
@@ -32,11 +33,13 @@
  const update=()=>{
   const terms=normalize(input.value.trim()).split(" ").filter(Boolean);
   const scope=cardIndex.filter(row=>category==="all"||row.card.dataset.hubCategory===category);
-  const literal=scope.filter(row=>terms.every(term=>row.searchable.includes(term)));
+  const matchesLiteral=row=>terms.every(term=>row.searchable.includes(term));
+  const literal=scope.filter(matchesLiteral);
   const roots=[...new Set(terms.filter(word=>word.length>=3&&!questionWords.has(word)).map(wordRoot))];
   // Require every meaningful term to match, so an unrelated query never
   // produces a recommendation solely because one generic word happens to fit.
-  const related=terms.length&&roots.length?scope.filter(row=>roots.every(root=>row.searchable.split(" ").some(word=>word.startsWith(root)))):[];
+  const matchesRelated=row=>roots.length>0&&roots.every(root=>row.searchable.split(" ").some(word=>word.startsWith(root)));
+  const related=terms.length&&literal.length===0?scope.filter(matchesRelated):[];
   const similar=literal.length===0&&related.length>0;
   const matches=new Set((similar?related:literal).map(row=>row.card));
   for(const card of cards)card.hidden=!matches.has(card);
@@ -44,10 +47,15 @@
   const form=shown===1?"artykuł":shown>=2&&shown<=4?"artykuły":"artykułów";
   count.textContent=(similar?"Podobne materiały: ":"Widoczne: ")+shown+" "+form;
   empty.hidden=shown!==0;
-  if(expand)expand.hidden=shown!==0||category==="all";
+  const widerMatches=shown===0&&terms.length>0&&category!=="all"&&
+   cardIndex.some(row=>row.card.dataset.hubCategory!==category&&(matchesLiteral(row)||matchesRelated(row)));
+  if(expand)expand.hidden=!widerMatches;
+  if(emptyMessage)emptyMessage.textContent=widerMatches
+   ?"Są pasujące poradniki w innych tematach. Pokaż je bez ponownego wpisywania pytania."
+   :"Nie znaleziono pasującego poradnika w bibliotece. Możesz poszukać w całym serwisie, także w FAQ.";
   if(contact){
    const known=Object.prototype.hasOwnProperty.call(advisers,category);
-   contact.hidden=shown!==0||!known;
+   contact.hidden=shown!==0||!known||widerMatches;
    contact.href=known?"/v2/kontakt.html?usluga="+category+"#formularz":"/v2/kontakt.html#formularz";
    contact.textContent=known?"Zostaw kontakt — rozmowa z "+advisers[category]:"Zostaw kontakt";
   }

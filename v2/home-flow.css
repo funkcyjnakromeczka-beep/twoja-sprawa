@@ -1064,6 +1064,9 @@
  .premium-v2 #poradniki .editorial-reading small{color:#445e70;line-height:1.55}
  .premium-v2 #poradniki .editorial-reading em{color:#244e6a;text-decoration:underline;text-underline-offset:3px}
 }
+@media screen and (min-width:961px){
+ .premium-v2 #poradniki #home-guide-title{scroll-margin-top:calc(var(--network-brand-height,84px) + 210px)}
+}
 @media screen and (max-width:700px){
  .premium-v2 #poradniki .home-material-types{grid-template-columns:minmax(0,1fr);gap:8px}
  .premium-v2 #poradniki .home-material-types>a{min-height:60px}

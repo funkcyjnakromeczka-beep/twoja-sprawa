@@ -68,7 +68,7 @@
  const fallback=document.createElement("label");
  fallback.className="guide-copy-fallback";
  fallback.hidden=true;
- fallback.textContent="Skopiuj zaznaczony adres:";
+ fallback.textContent="Skopiuj adres poradnika:";
  const input=document.createElement("input");
  input.type="text";
  input.readOnly=true;
@@ -77,12 +77,14 @@
  input.addEventListener("keydown",event=>{
   if(event.key!=="Escape")return;
   fallback.hidden=true;
+  message.textContent="";
   shareButton.focus();
  });
  let sharing=false;
  shareButton.addEventListener("click",async()=>{
   if(sharing)return;
   sharing=true;
+  const startingFocus=document.activeElement;
   fallback.hidden=true;
   message.textContent="";
   try{
@@ -100,8 +102,12 @@
     }catch{}
    }
    fallback.hidden=false;
-   input.focus();
-   input.select();
+   if(document.activeElement===startingFocus){
+    input.focus();
+    input.select();
+   }else{
+    message.textContent="Skopiuj adres ręcznie z pola pod przyciskiem udostępniania.";
+   }
   }finally{sharing=false;}
  });
  controls.append(shareButton,message,fallback);

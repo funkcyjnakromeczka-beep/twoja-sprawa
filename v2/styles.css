@@ -795,3 +795,9 @@ body.premium-subpage #formularz .contact-form .contact-advisor .contact-routing-
 @media(prefers-reduced-motion:reduce),print{
 .campaign-support .campaign-hero>:is(.campaign-copy,.campaign-form){animation:none!important;transform:none!important}
 }
+
+/* Ręczne kopiowanie adresu na obu ścieżkach SKD nie wymaga klienta poczty. */
+[data-skd-copy-manual]{box-sizing:border-box;width:min(100%,390px);min-height:44px;padding:8px 10px;margin:0 0 12px;border:1px solid #9db8c0;border-radius:8px;background:#fff;color:#193e4f;font:inherit;font-size:.9rem}
+[data-skd-copy-manual][hidden]{display:none!important}
+[data-skd-copy-manual]:focus-visible{outline:3px solid #f6d69d;outline-offset:3px}
+@media print{[data-skd-copy-manual]{display:none!important}}

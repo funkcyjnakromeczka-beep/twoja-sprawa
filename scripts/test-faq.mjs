@@ -24,9 +24,9 @@ const cards=[
 const categories=["all","szkody","swiadczenie","renty","skd","przesyl","franki","kontakt"];
 const filters=categories.map(k=>new MockNode(k,{faqFilter:k}));
 const search=new MockNode(),count=new MockNode(),empty=new MockNode(),reset=new MockNode(),everywhere=new MockNode();
-const controls=new MockNode(),staticHint=new MockNode();
+const clearPhrase=new MockNode(),controls=new MockNode(),staticHint=new MockNode();
 controls.hidden=true;
-const selectors={"[data-faq-search-controls]":controls,"[data-faq-static-hint]":staticHint,"#faq-search":search,"[data-faq-count]":count,"[data-faq-empty]":empty,"[data-faq-reset]":reset,"[data-faq-everywhere]":everywhere};
+const selectors={"[data-faq-clear-phrase]":clearPhrase,"[data-faq-search-controls]":controls,"[data-faq-static-hint]":staticHint,"#faq-search":search,"[data-faq-count]":count,"[data-faq-empty]":empty,"[data-faq-reset]":reset,"[data-faq-everywhere]":everywhere};
 const root={querySelector:s=>selectors[s],querySelectorAll:s=>s==="[data-faq-filter]"?filters:s==="[data-faq-category]"?cards:[]};
 runInNewContext(js,{document:{querySelector:s=>s==="[data-faq-hub]"?root:null},window:{location:{search:"?temat=all"}},String,URLSearchParams});
 assert.equal(count.textContent,"Widoczne: 7 pytań");
@@ -44,6 +44,13 @@ assert.equal(cards.filter(x=>!x.hidden).length,1,"Multiword lookup must ignore w
 search.value="987654-no-match";search.events.input();
 assert.equal(cards.every(x=>x.hidden),true);
 assert.equal(empty.hidden,false);
+assert.equal(clearPhrase.hidden,false);
+clearPhrase.events.click();
+assert.equal(search.value,"");
+assert.equal(search.focused,true);
+assert.equal(filters[1].attrs["aria-pressed"],"true");
+assert.equal(cards.filter(x=>!x.hidden).length,1);
+assert.equal(clearPhrase.hidden,true);
 assert.equal(reset.hidden,false);
 reset.events.click();
 assert.equal(search.value,"");

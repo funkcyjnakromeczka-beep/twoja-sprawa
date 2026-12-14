@@ -474,7 +474,15 @@
              ?"Najpierw wybierz temat albo opisz ogólnie, czego dotyczy sprawa."
              :"Nie udało się rozpoznać jednego tematu. Wpisz krótsze pytanie albo wybierz usługę z listy.";
           if(match.kind==="private")field.value="";
-          resetChoice();
+          if(match.kind==="unknown"&&agentTopic){
+            // Do not guess a new topic, but keep the last confirmed choice for a clear follow-up.
+            status.textContent+=" Poprzedni temat pozostaje wybrany.";
+            reply.hidden=true;
+            label.hidden=false;
+            buttons.hidden=false;
+          }else{
+            resetChoice();
+          }
           field.focus({preventScroll:true});
           return;
         }

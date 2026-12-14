@@ -105,6 +105,11 @@
 .faq-page .query-field{position:relative;min-width:0}
 .faq-page .query-field-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);display:flex;color:#365f76;pointer-events:none}
 .faq-page #faq-search{box-sizing:border-box;padding-left:53px;font-size:16px;min-height:58px;border-radius:12px;border-color:#819daa}
+.faq-page #faq-search:has(+.faq-clear-phrase:not([hidden])){padding-inline-end:62px}
+.faq-page #faq-search:has(+.faq-clear-phrase:not([hidden]))::-webkit-search-cancel-button{display:none}
+.faq-page .faq-clear-phrase:not([hidden]){position:absolute;inset-inline-end:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;border:1px solid #aac2cb;border-radius:8px;background:#eef5f7;color:#17384e;font:700 29px/1 system-ui,sans-serif;cursor:pointer}
+.faq-page .faq-clear-phrase[hidden]{display:none!important}
+.faq-page .faq-clear-phrase:focus-visible{outline:3px solid #416f87;outline-offset:2px}
 .faq-page #faq-search:focus-visible{outline:3px solid #416f87;outline-offset:3px}
 .faq-page .faq-search-controls[hidden],.faq-page .faq-static-hint[hidden]{display:none!important}
 .faq-page .faq-static-hint{margin:0 0 16px;color:#405f6b;line-height:1.55}

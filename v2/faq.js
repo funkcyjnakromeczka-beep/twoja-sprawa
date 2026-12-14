@@ -8,6 +8,7 @@
  const staticHint=root.querySelector("[data-faq-static-hint]");
  const count=root.querySelector("[data-faq-count]");
  const empty=root.querySelector("[data-faq-empty]");
+ const clearPhrase=root.querySelector("[data-faq-clear-phrase]");
  const reset=root.querySelector("[data-faq-reset]");
  const printActions=root.querySelector("[data-faq-print-actions]");
  const printButton=root.querySelector("[data-faq-print]");
@@ -33,6 +34,7 @@
   empty.hidden=visible>0;
   if(printActions&&printButton)printActions.hidden=visible===0;
   if(searchEverywhere)searchEverywhere.hidden=visible>0||!query.length||!otherMatches;
+  if(clearPhrase)clearPhrase.hidden=search.value==="";
   reset.hidden=current==="all"&&!search.value.trim();
  };
  const choose=category=>{
@@ -42,6 +44,7 @@
  };
  filters.forEach(button=>button.addEventListener("click",()=>choose(button.dataset.faqFilter)));
  search.addEventListener("input",refresh);
+ clearPhrase?.addEventListener("click",()=>{search.value="";refresh();search.focus();});
  printButton?.addEventListener("click",()=>window.print());
  searchEverywhere?.addEventListener("click",()=>{
   choose("all");

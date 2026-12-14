@@ -228,6 +228,21 @@
     const brochure=mk("a","chat-reply-brochure","Broszura A4 do wydruku");brochure.href=releasePath(new URL(base+"plan-dzialania.html",window.location.origin).pathname)+"?broszura="+encodeURIComponent(brochureSlug)+"#broszura";
     links.append(form,details,checklist,brochure);
     const caution=mk("small","chat-caution",stageTransfer?"Wybrany etap może zostać zaznaczony w formularzu. Sam wybór niczego nie wysyła. Wskazówki nie gwarantują wyniku.":"Otrzymujesz jedynie ogólne wskazówki. Wybór sytuacji nie wysyła zgłoszenia ani dokumentów i nie gwarantuje wyniku.");
+    const quickActions=[];
+    if(questionState){
+      const shortcuts=mk("div","chat-agent-shortcuts");
+      shortcuts.setAttribute("role","group");
+      shortcuts.setAttribute("aria-label","Skróty do następnego kroku");
+      for(const [action,labelText] of [
+        ["guide","Lista dokumentów"],["form","Formularz"],["phone","Telefon"],["brochure","Broszura A4"]
+      ]){
+        const button=mk("button","",labelText);
+        button.type="button";
+        button.addEventListener("click",()=>showAgentAction(action,topic,button));
+        shortcuts.append(button);
+      }
+      quickActions.push(shortcuts);
+    }
     const topicActions=[changeTopic];
     if(questionState){
       const another=mk("button","chat-question-submit chat-next-question","Zadaj kolejne pytanie");
@@ -238,9 +253,9 @@
     if(topic.stages[initialStage]){
       const firstStep=mk("div","chat-first-step");
       firstStep.append(mk("strong","","Pierwszy krok"),answer);
-      reply.append(heading,firstStep,...topicActions,advisor,summary,prompt,stages,links,caution);
+      reply.append(heading,firstStep,...quickActions,...topicActions,advisor,summary,prompt,stages,links,caution);
     }else{
-      reply.append(heading,...topicActions,advisor,summary,prompt,stages,answer,links,caution);
+      reply.append(heading,...quickActions,...topicActions,advisor,summary,prompt,stages,answer,links,caution);
     }
     phone.href="tel:"+topic.tel;phone.textContent="☎ Zadzwoń: "+topic.phone;
     contact.href=destination(topic);contact.textContent="✉ Zostaw kontakt";
@@ -296,7 +311,7 @@
     if(agentTopic)resetChoice();
     clearAgentAction();
   };
-  const showAgentAction=(action,topic)=>{
+  const showAgentAction=(action,topic,trigger=null)=>{
     const choice={
       guide:["Lista kroków i dokumentów",".chat-reply-checklist"],
       form:["Formularz dla wybranego tematu",".chat-reply-contact"],
@@ -316,7 +331,16 @@
     const again=mk("button","chat-question-submit chat-next-question","Zadaj kolejne pytanie");
     again.type="button";
     again.addEventListener("click",putQuestionInFocus);
-    result.replaceChildren(title,detail,link,again);
+    const back=mk("button","chat-agent-back","Wróć do odpowiedzi");
+    back.type="button";
+    back.addEventListener("click",()=>{
+      clearAgentAction();
+      reply.hidden=false;
+      const target=trigger&&reply.contains(trigger)?trigger:reply.querySelector(".chat-reply-title");
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:"start",behavior:"auto"});
+    });
+    result.replaceChildren(title,detail,link,back,again);
     reply.hidden=true;
     result.hidden=false;
     title.focus({preventScroll:true});

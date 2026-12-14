@@ -826,6 +826,9 @@
 .premium-v2 .brand-partners .brand-partner-mark{background:#fff;border:1px solid #d9e0e5;border-radius:10px}
 .premium-v2 .brand-partners .brand-partner-copy a{display:inline-flex;align-items:center;min-height:44px;line-height:1.4;text-underline-offset:3px}
 .premium-v2 #votum-proof-title{scroll-margin-top:calc(var(--network-brand-height,84px) + 20px)}
+@media screen and (min-width:961px){
+ .premium-v2 #votum-proof-title{scroll-margin-top:calc(var(--network-brand-height,84px) + 210px)}
+}
 @media(max-width:760px){
  .premium-v2 .votum-proof .votum-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  .premium-v2 .votum-proof .votum-stats>.proof-stat{padding:12px;gap:7px}

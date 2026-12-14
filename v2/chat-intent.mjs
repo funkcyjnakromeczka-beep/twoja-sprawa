@@ -97,3 +97,30 @@ export function classifyQuestion(input) {
  const stageIsClear=(!anotherStage||score-anotherStage[1]>=.07)&&(!stageCues[best]||stageCues[best].test(plain));
  return {kind:"known",topic,stage:stageIsClear?Number(stage):-1};
 }
+
+// Follow-ups use only a known topic in memory and a small set of local actions.
+// They cannot provide an address, write to another system or submit any form.
+const followUpActions=[
+ ["guide",/^(?:pokaz |otworz |daj |poprosze )?(?:liste (?:dokumentow|krokow)|checkliste|poradnik|dokumenty)$|^(?:jakie|ktore) dokumenty(?: przygotowac| zebrac)?$/],
+ ["form",/^(?:(?:pokaz|otworz|daj|poprosze) )?(?:formularz(?: kontaktowy)?|link do formularza)$|^(?:gdzie|jak) (?:zostawic kontakt|wypelnic formularz)$/],
+ ["phone",/^(?:(?:pokaz|daj|podaj|poprosze) )?(?:kontakt|telefon|numer(?: telefonu)?)$|^(?:jak sie skontaktowac|do kogo zadzwonic|z kim porozmawiac)$/],
+ ["brochure",/^(?:(?:pokaz|otworz|daj|poprosze) )?(?:broszure|broszura|wersje do wydruku|pdf)$|^(?:chce wydrukowac|jak wydrukowac)$/],
+];
+const followUpStages={
+ swiadczenie:[[/^(?:co z )?odwolani(?:em|e)$|^(?:jak sie odwolac|za malo punktow)$/,4],[/^(?:co z )?(?:zus|wyrownaniem)$|^jak zlozyc wniosek do zus$/,3]],
+ szkody:[[/^(?:co z )?(?:ugoda|propozycja ugody)$|^czy podpisac ugode$/,3],[/^(?:co jesli )?(?:odmowili|odrzucili)$|^mam odmowe$/,4]],
+ franki:[[/^(?:co z )?ugoda$|^czy podpisac ugode$/,2]],
+};
+export function interpretQuestion(input, activeTopic=""){
+ const result=classifyQuestion(input);
+ if(typeof input!=="string"||input.length>240||result.kind==="private")return result;
+ const phrase=normalize(input).replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim().replace(/^(?:a |i |w takim razie |to )+/,"").replace(/ (?:prosze|dziekuje)$/,"");
+ const active=Object.keys(examples).some(key=>key.startsWith(activeTopic+":"))?activeTopic:"";
+ const matchedAction=followUpActions.find(([,pattern])=>pattern.test(phrase));
+ if(matchedAction)return active?{kind:"action",action:matchedAction[0],topic:active}:{kind:"needs-topic"};
+ if(phrase.split(" ").length<=8){
+  const contextual=(followUpStages[active]||[]).find(([pattern])=>pattern.test(phrase));
+  if(contextual)return {kind:"known",topic:active,stage:contextual[1]};
+ }
+ return result;
+}

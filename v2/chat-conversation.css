@@ -29,3 +29,7 @@
 .chat-assistant .chat-stage-guide{display:inline-flex;align-items:center;min-height:44px;max-width:100%;margin:1px 0 4px;color:#174458;font-weight:750;line-height:1.35;text-decoration:underline;text-underline-offset:3px}
 .chat-assistant .chat-stage-guide[hidden]{display:none}
 .chat-assistant .chat-stage-guide:focus-visible{outline:2px solid #9a2940;outline-offset:2px}
+.chat-assistant .chat-stage-guide-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
+.chat-assistant .chat-stage-guide-links[hidden]{display:none}
+.chat-assistant .chat-stage-guide-new-tab{display:inline-flex;align-items:center;min-height:44px;max-width:100%;color:#23586b;font-weight:650;line-height:1.35;text-decoration:underline;text-underline-offset:3px}
+.chat-assistant .chat-stage-guide-new-tab:focus-visible{outline:2px solid #9a2940;outline-offset:2px}

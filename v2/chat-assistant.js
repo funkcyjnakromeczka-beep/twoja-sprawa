@@ -206,8 +206,17 @@
     const stages=mk("div","chat-stage-choices");
     const answer=mk("p","chat-stage-answer","Wybierz sytuację, aby zobaczyć ogólną wskazówkę.");
     answer.setAttribute("role","status");
+    const reference=mk("div","chat-stage-guide-links");
+    reference.setAttribute("role","group");
+    reference.setAttribute("aria-label","Poradnik dla wybranego etapu");
+    reference.hidden=true;
     const material=mk("a","chat-stage-guide");
     material.hidden=true;
+    const alongside=mk("a","chat-stage-guide-new-tab","Otwórz w nowej karcie");
+    alongside.target="_blank";
+    alongside.rel="noopener noreferrer";
+    alongside.setAttribute("aria-label","Otwórz poradnik w nowej karcie, pozostawiając czat tutaj");
+    reference.append(material,alongside);
     const stageTransfer=topic.key==="szkody"||topic.key==="swiadczenie";
     const stageActions=[];
     for(const [question,text,stageCode,damageCode] of topic.stages){
@@ -219,13 +228,17 @@
         const guide=stageResources[topic.key+":"+(damageCode||stageCode||"")];
         if(guide){
           const address=new URL(base+guide[1],window.location.origin);
-          material.href=releasePath(address.pathname)+address.hash;
+          const href=releasePath(address.pathname)+address.hash;
+          material.href=href;
           material.textContent=guide[0];
+          alongside.href=href;
         }else{
           material.removeAttribute?.("href");
           material.textContent="";
+          alongside.removeAttribute?.("href");
         }
         material.hidden=!guide;
+        reference.hidden=!guide;
         form.href=destination(topic,stageCode,damageCode);
         form.textContent=stageTransfer?"Przejdź do formularza z wybranym etapem ↗":"Przejdź do formularza kontaktowego ↗";
         contact.href=destination(topic,stageCode,damageCode);
@@ -273,10 +286,10 @@
     }
     if(topic.stages[initialStage]){
       const firstStep=mk("div","chat-first-step");
-      firstStep.append(mk("strong","","Pierwszy krok"),answer,material);
+      firstStep.append(mk("strong","","Pierwszy krok"),answer,reference);
       reply.append(heading,firstStep,...quickActions,...topicActions,advisor,summary,prompt,stages,links,caution);
     }else{
-      reply.append(heading,...quickActions,...topicActions,advisor,summary,prompt,stages,answer,material,links,caution);
+      reply.append(heading,...quickActions,...topicActions,advisor,summary,prompt,stages,answer,reference,links,caution);
     }
     phone.href="tel:"+topic.tel;phone.textContent="☎ Zadzwoń: "+topic.phone;
     contact.href=destination(topic);contact.textContent="✉ Zostaw kontakt";

@@ -800,6 +800,8 @@ body.premium-subpage #formularz .contact-form .contact-advisor .contact-routing-
 [data-skd-copy-manual]:focus-visible{outline:3px solid #f6d69d;outline-offset:3px}
 @media print{[data-skd-copy-manual]{display:none!important}}
 
+.chat-assistant .chat-stage-guide-links a{display:inline-flex;align-items:center;min-height:44px}
+
 /* GENTLE-MOTION-20261123 — finite, transform-only. */
 @keyframes support-gentle-enter{from{transform:translateY(6px)}}
 @media(prefers-reduced-motion:no-preference){

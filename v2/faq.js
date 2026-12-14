@@ -76,33 +76,57 @@
   feedback.setAttribute("aria-live","polite");
   const holder=document.createElement("div");holder.className="faq-share-tools";
   holder.append(share,feedback);details.append(holder);
+  let pending=null;
+  details.addEventListener("toggle",()=>{
+   if(!details.open){
+    pending=null;
+    feedback.replaceChildren();
+   }
+  });
   share.addEventListener("click",async()=>{
-   const title=card.querySelector("summary")?.textContent?.trim()||"Pytanie — Twoja Sprawa";
+   if(pending)return;
+   const request={};
+   pending=request;
+   const current=()=>pending===request&&details.open&&!card.hidden;
+   const title=card.querySelector("summary")?.textContent?.trim()||"Twoja Sprawa — odpowiedź";
    const link=new URL(window.location.pathname,window.location.origin);
    link.hash=id;
    const url=link.href;
    feedback.replaceChildren();
    try{
     if(typeof navigator.share==="function"){
-     await navigator.share({title,url});
-     feedback.textContent="Otwarto systemowe udostępnianie.";
-     return;
+     try{
+      await navigator.share({title,url});
+      if(current())feedback.textContent="Otwarto systemowe udostępnianie.";
+      return;
+     }catch(error){if(error?.name==="AbortError")return;}
     }
+    if(!current())return;
     if(navigator.clipboard?.writeText){
-     await navigator.clipboard.writeText(url);
-     feedback.textContent="Link do odpowiedzi skopiowany.";
-     return;
+     try{
+      await navigator.clipboard.writeText(url);
+      if(current())feedback.textContent="Link do odpowiedzi skopiowany.";
+      return;
+     }catch{}
     }
-   }catch(error){
-    if(error?.name==="AbortError")return; // Osoba anulowała systemowy arkusz.
+    if(!current())return;
+    const field=document.createElement("input");
+    field.type="text";field.value=url;field.readOnly=true;
+    field.className="faq-share-copy";
+    field.setAttribute("aria-label","Adres odpowiedzi do ręcznego skopiowania");
+    field.addEventListener("keydown",event=>{
+     if(event.key!=="Escape")return;
+     event.preventDefault();
+     event.stopPropagation();
+     feedback.replaceChildren();
+     share.focus({preventScroll:true});
+    });
+    feedback.textContent="Skopiuj adres z pola poniżej:";
+    feedback.append(field);
+    if(document.activeElement===share){field.focus();field.select();}
+   }finally{
+    if(pending===request)pending=null;
    }
-   const field=document.createElement("input");
-   field.type="text";field.value=url;field.readOnly=true;
-   field.className="faq-share-copy";
-   field.setAttribute("aria-label","Zaznaczony adres odpowiedzi do ręcznego skopiowania");
-   feedback.textContent="Zaznaczono adres. Skopiuj go z menu urządzenia: ";
-   feedback.append(field);
-   field.focus();field.select();
   });
  }
  // Direct links from the global search open the exact answer instead of a closed accordion.

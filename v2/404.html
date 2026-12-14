@@ -32,6 +32,12 @@
 @media(prefers-reduced-motion:reduce){.notfound-grid>a:hover{transform:none}}
 .notfound-quick{margin:18px 0 22px}.notfound-quick a:first-child{background:#a62c46;border-color:#a62c46}.notfound-quick a{box-sizing:border-box;text-align:center;line-height:1.4}
 @media(max-width:680px){.notfound{padding:28px 18px 36px;min-height:unset}.notfound h1{font-size:clamp(1.8rem,8vw,2.6rem)}.notfound-grid{gap:10px;margin:18px 0}.notfound-grid>a{min-height:0;padding:18px}.notfound-quick{gap:8px}}
+.notfound-other{margin:0 0 24px}
+.notfound-other h2{margin:0 0 9px;color:#183746;font-size:1.08rem}
+.notfound-other ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.notfound-other a{box-sizing:border-box;display:flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #aebfc2;border-radius:8px;background:#fff;color:#183746;font-weight:700;line-height:1.35;text-underline-offset:3px}
+.notfound-other a:focus-visible{outline:3px solid #89632f;outline-offset:2px}
+@media(max-width:680px){.notfound-other ul{display:grid;grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -46,6 +52,14 @@
 <a href="/v2/kampanie/szkody-gornicze.html"><strong>Szkody górnicze</strong><span>Pęknięcia, kostka brukowa, Lubin i Polkowice</span><em>Przejdź do formularza ↗</em></a>
 <a href="/v2/kampanie/skd.html"><strong>Sankcja Kredytu Darmowego (SKD)</strong><span>Umowa kredytu konsumenckiego w PLN, analiza dokumentów i kontakt</span><em>Przejdź do SKD ↗</em></a>
 </div>
+<nav class="notfound-other" aria-labelledby="notfound-other-title">
+<h2 id="notfound-other-title">Pozostałe sprawy</h2>
+<ul>
+<li><a href="/v2/uslugi/renty-powypadkowe.html">Renty powypadkowe</a></li>
+<li><a href="/v2/uslugi/kredyty-frankowe.html">Kredyty frankowe</a></li>
+<li><a href="/v2/uslugi/sluzebnosc-przesylu.html">Służebność przesyłu</a></li>
+</ul>
+</nav>
 <div class="notfound-actions"><a href="/v2/wiedza/">Centrum wiedzy</a><a href="/v2/kontakt.html">Inna sprawa? Zostaw kontakt</a></div>
 <p class="notfound-footer">Serwis SuccessTree OBIEGŁO WOJCIECH, przedstawiciela współpracującego z VOTUM. Ta witryna nie jest oficjalną stroną VOTUM ani kancelarią prawną. <a href="/v2/polityka-prywatnosci.html">Informacje o prywatności</a>.</p>
 </main>

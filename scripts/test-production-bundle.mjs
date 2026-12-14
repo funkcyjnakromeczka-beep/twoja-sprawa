@@ -1094,6 +1094,14 @@ for(const slug of ["szkody-gornicze","swiadczenie-wspierajace","renty-powypadkow
  assert.ok(brochurePlanner.includes('?broszura='+slug+'#broszura'),"Missing brochure: "+slug);
 }
 assert.ok((await read("404.html")).includes('href="/plan-dzialania#brochure-library-heading"'),"Missing 404 brochure recovery");
+const recovery404=await read("404.html");
+const otherServices404=recovery404.match(/<nav class="notfound-other"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+assert.ok(otherServices404,"Missing direct recovery links to remaining services");
+for(const slug of ["renty-powypadkowe","kredyty-frankowe","sluzebnosc-przesylu"]){
+ assert.ok(otherServices404.includes('href="/uslugi/'+slug+'"'),"Missing 404 service shortcut: "+slug);
+ assert.ok(sitemap.includes("<loc>"+origin+"/uslugi/"+slug+"</loc>"),"404 shortcut must use a canonical service: "+slug);
+}
+
 console.log("BROCHURE_ROUTES_OK: six brochure topics, legacy redirects and recovery link.");
 
 

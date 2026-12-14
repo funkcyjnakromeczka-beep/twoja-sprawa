@@ -825,9 +825,9 @@
 .premium-v2 .brand-partners .brand-partner-card{border-radius:14px;border-color:#c9d3dc;border-top:3px solid #a62c46;background:#fff;box-shadow:0 7px 21px #18334c0d}
 .premium-v2 .brand-partners .brand-partner-mark{background:#fff;border:1px solid #d9e0e5;border-radius:10px}
 .premium-v2 .brand-partners .brand-partner-copy a{display:inline-flex;align-items:center;min-height:44px;line-height:1.4;text-underline-offset:3px}
-/* Avoid a long animated scroll on arrival at this deep homepage link. */
+/* Links that open deep homepage sections should land without a long animated scroll. */
 @media screen{
- html:has(body.premium-v2 #votum-proof-title:target){scroll-behavior:auto}
+ html:has(body.premium-v2 :is(#votum-proof-title,#grupy-facebook):target){scroll-behavior:auto}
 }
 .premium-v2 #votum-proof-title{scroll-margin-top:calc(var(--network-brand-height,84px) + 20px)}
 @media screen and (min-width:961px){

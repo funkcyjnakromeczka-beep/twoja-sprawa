@@ -18,7 +18,7 @@ class Node{
   return [];
  }
 }
-function setup(query,{clipboard=true,share,clipboardError}={}){
+function setup(query,{clipboard=true,share,clipboardError,writeClipboard}={}){
  const keys=["szkody","swiadczenie","skd","renty","franki","przesyl"];
  const buttons=keys.map(key=>{const b=new Node("button");b.dataset.planService=key;return b;});
  const dom={};
@@ -26,7 +26,7 @@ function setup(query,{clipboard=true,share,clipboardError}={}){
  const root={querySelector:key=>dom[key],querySelectorAll:sel=>sel==="[data-plan-service]"?buttons:[]};
  let printCount=0;const copies=[],shared=[];
  const navigator={};
- if(clipboard)navigator.clipboard={writeText:async value=>{if(clipboardError)throw clipboardError;copies.push(value);}};
+ if(clipboard)navigator.clipboard={writeText:writeClipboard|| (async value=>{if(clipboardError)throw clipboardError;copies.push(value);})};
  if(share)navigator.share=async payload=>{shared.push(payload);if(share!=="ok")throw {name:share};};
  const window={location:{search:query,origin:"https://twoja-sprawa.pages.dev"},print:()=>printCount++,navigator};
  runInNewContext(source,{document:{querySelector:sel=>sel==="[data-plan-root]"?root:null,createElement:tag=>new Node(tag)},window,URL,URLSearchParams,Set,Object});
@@ -272,3 +272,26 @@ assert.ok(detailCSS.includes(".plan-skd-mail-hint[hidden]{display:none!important
 assert.ok(detailCSS.includes("button[data-plan-reset]"),"Reset styling must not rely on positional selectors");
 assert.ok(!detailCSS.includes("button:nth-child(2)"),"Action ordering must not break reset styles");
 console.log("OK: sześć usług, eksport listy, udostępnienie, ręczny fallback, drukowanie, reset, prywatność, UTM.");
+
+let rejectPending,writes=0;
+const delayed=setup("?usluga=szkody",{writeClipboard:()=>{
+ writes++;
+ return new Promise((resolve,reject)=>{rejectPending=reject;});
+}});
+const lookup=name=>delayed.dom["[data-plan-"+name+"]"];
+const oldCopy=lookup("share").events.click();
+await lookup("share").events.click();
+assert.equal(writes,1,"Do not start a duplicate copy while one is pending");
+delayed.click("renty");
+rejectPending(new Error("denied"));
+await oldCopy;
+assert.equal(lookup("share-fallback").hidden,true);
+assert.equal(lookup("share-text").value,"","Do not expose an old list under the new topic");
+assert.equal(lookup("share-status").textContent,"");
+const latest=lookup("share").events.click();
+rejectPending(new Error("denied"));
+await latest;
+assert.match(lookup("share-text").value,/Renta powypadkowa/);
+lookup("share-text").events.keydown({key:"Escape",preventDefault(){}});
+assert.equal(lookup("share-fallback").hidden,true);
+assert.equal(lookup("share").focused,true);

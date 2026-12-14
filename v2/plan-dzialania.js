@@ -173,7 +173,9 @@ let key="",stage="";
 // State lives only in this page instance: no browser storage, URL or network writes.
 const topicProgress=new Map();
 const rememberedStages=new Map();
+let activeShare=null;
 const resetShare=()=>{
+ activeShare=null;
  if(shareStatus)shareStatus.textContent="";
  if(shareFallback)shareFallback.hidden=true;
  if(shareText)shareText.value="";
@@ -192,36 +194,47 @@ const getPlanText=({includeGuide=true}={})=>{
   "Materiał informacyjny. Każda sprawa wymaga indywidualnej analizy."].join("\n");
 };
 const sharePlan=async()=>{
- if(!key||!shareButton||shareButton.disabled)return;
+ if(!key||!shareButton||shareButton.disabled||activeShare)return;
  const data=DATA[key],content=getPlanText();
  if(!content)return;
  resetShare();
- if(typeof window.navigator?.share==="function"){
-  try{
-   await window.navigator.share({title:"Plan pierwszych kroków — "+data.title,text:getPlanText({includeGuide:false}),url:guideUrl(data).href});
-   if(shareStatus)shareStatus.textContent="Uruchomiono udostępnianie planu.";
-   return;
-  }catch(error){
-   if(error?.name==="AbortError"){
-    if(shareStatus)shareStatus.textContent="Anulowano udostępnianie.";
+ const request={};
+ activeShare=request;
+ const stillCurrent=()=>activeShare===request;
+ try{
+  if(typeof window.navigator?.share==="function"){
+   try{
+    await window.navigator.share({title:"Plan pierwszych kroków — "+data.title,text:getPlanText({includeGuide:false}),url:guideUrl(data).href});
+    if(stillCurrent()&&shareStatus)shareStatus.textContent="Uruchomiono udostępnianie planu.";
     return;
+   }catch(error){
+    if(!stillCurrent())return;
+    if(error?.name==="AbortError"){
+     if(shareStatus)shareStatus.textContent="Anulowano udostępnianie.";
+     return;
+    }
    }
   }
+  if(typeof window.navigator?.clipboard?.writeText==="function"){
+   try{
+    await window.navigator.clipboard.writeText(content);
+    if(stillCurrent()&&shareStatus)shareStatus.textContent="Lista skopiowana. Możesz wkleić ją do wiadomości.";
+    return;
+   }catch{ /* Keep the current checklist available for manual copying. */ }
+  }
+  if(!stillCurrent())return;
+  if(shareFallback&&shareText){
+   shareText.value=content;
+   shareFallback.hidden=false;
+   if(document.activeElement===shareButton||document.activeElement===document.body){
+    shareText.focus();
+    shareText.select();
+   }
+   if(shareStatus)shareStatus.textContent="Automatyczne kopiowanie niedostępne. Skopiuj listę ręcznie.";
+  }else if(shareStatus)shareStatus.textContent="Nie udało się skopiować. Możesz wydrukować listę.";
+ }finally{
+  if(stillCurrent())activeShare=null;
  }
- if(typeof window.navigator?.clipboard?.writeText==="function"){
-  try{
-   await window.navigator.clipboard.writeText(content);
-   if(shareStatus)shareStatus.textContent="Lista skopiowana. Możesz wkleić ją do wiadomości.";
-   return;
-  }catch{ /* Keep the complete checklist available for manual copying. */ }
- }
- if(shareFallback&&shareText){
-  shareText.value=content;
-  shareFallback.hidden=false;
-  shareText.focus();
-  shareText.select();
-  if(shareStatus)shareStatus.textContent="Automatyczne kopiowanie niedostępne. Skopiuj zaznaczony tekst ręcznie.";
- }else if(shareStatus)shareStatus.textContent="Nie udało się skopiować. Możesz wydrukować listę.";
 };
 
 const resetProgress=()=>{
@@ -282,6 +295,7 @@ const render=()=>{
   checkbox.addEventListener("change",()=>{
    if(checkbox.checked)marks.add(markKey);else marks.delete(markKey);
    resetProgress();
+   resetShare();
   });
   const text=document.createElement("span");text.textContent=description;
   label.append(checkbox,text);item.append(label);checklist.append(item);
@@ -325,6 +339,12 @@ stageSelect.addEventListener("change",()=>{
 });
 printButton.addEventListener("click",()=>window.print());
 shareButton?.addEventListener("click",sharePlan);
+shareText?.addEventListener("keydown",event=>{
+ if(event.key!=="Escape"||!shareFallback||shareFallback.hidden)return;
+ event.preventDefault();
+ resetShare();
+ shareButton?.focus();
+});
 resetButton.addEventListener("click",()=>{
  topicProgress.clear();rememberedStages.clear();
  key="";stage="";stageSelect.value="";render();

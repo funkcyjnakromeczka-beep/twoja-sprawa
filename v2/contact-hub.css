@@ -148,3 +148,14 @@
  .premium-subpage.theme-contact .contact-call-topic{font-size:.79rem}
 }
 @media print{.premium-subpage.theme-contact .contact-direct-call{display:none}}
+
+/* The existing email link remains available when this enhancement is unavailable. */
+.premium-subpage.theme-contact .contact-email-copy{position:relative;display:flex;flex-wrap:wrap;gap:6px 9px;align-items:center;width:100%;margin-bottom:6px}
+.premium-subpage.theme-contact .contact-email-copy button{max-width:100%;min-height:44px;padding:8px 11px;border:1px solid #d5dacd;border-radius:8px;background:rgba(255,255,255,.09);color:#fff;font:750 .86rem/1.35 system-ui,sans-serif;cursor:pointer}
+.premium-subpage.theme-contact .contact-email-copy button:hover{background:rgba(255,255,255,.17)}
+.premium-subpage.theme-contact .contact-email-copy :is(button,input):focus-visible{outline:3px solid #fff;outline-offset:3px}
+.premium-subpage.theme-contact .contact-email-status{color:#fff;font-size:.81rem}
+.premium-subpage.theme-contact .contact-email-status:empty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.premium-subpage.theme-contact .contact-email-copy input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid #aac2c6;border-radius:8px;background:white;color:#193d4c;font:inherit;font-size:.83rem}
+.premium-subpage.theme-contact .contact-email-copy input[hidden]{display:none!important}
+@media print{.premium-subpage.theme-contact .contact-email-copy{display:none!important}}

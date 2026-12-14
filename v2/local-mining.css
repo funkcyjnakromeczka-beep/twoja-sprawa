@@ -376,6 +376,9 @@
 .local-mining-page #miejscowosci .local-place-list li{overflow-wrap:anywhere}
 .local-mining-page #miejscowosci .local-place-list li[hidden],.local-mining-page .local-place-filter[hidden]{display:none!important}
 .local-mining-page .local-place-filter{margin-top:12px}
+.local-mining-page #wykaz-miejscowosci{scroll-margin-top:calc(var(--network-brand-height,84px) + 18px)}
+.local-mining-page .local-place-other:not([hidden]){display:inline-flex;align-items:center;min-height:44px;color:#174e68;font-weight:750;text-underline-offset:3px}
+.local-mining-page .local-place-other:focus-visible{outline:3px solid #416f87;outline-offset:3px}
 .local-mining-page .local-place-filter label{display:block;color:#193e4f;font-weight:750;margin-bottom:6px}
 .local-mining-page .local-place-filter input{box-sizing:border-box;width:min(100%,380px);min-height:44px;padding:8px 11px;border:1px solid #8da7b4;border-radius:8px;background:#fff;color:#17384e;font:inherit;font-size:16px}
 .local-mining-page .local-place-filter input:focus-visible{outline:3px solid #416f87;outline-offset:3px}

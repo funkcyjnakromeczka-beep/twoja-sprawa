@@ -5,6 +5,7 @@
  const list=document.querySelector("[data-local-places]");
  const input=filter?.querySelector("input");
  const status=filter?.querySelector("[data-local-place-status]");
+ const other=filter?.querySelector("[data-local-place-other]");
  if(!input||!status||!list)return;
  const normal=value=>value.toLocaleLowerCase("pl-PL").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ł","l").trim().replace(/\s+/g," ");
  const values=[...list.querySelectorAll("li")].map(li=>[li,normal(li.textContent)]);
@@ -17,10 +18,18 @@
    li.hidden=!match;
    if(match)count++;
   }
+  if(other)other.hidden=count!==0;
   status.textContent=count===0?"Nie znaleziono takiej nazwy w wykazie.":"Wyniki: "+count+" z "+values.length;
  };
  input.addEventListener("input",refresh);
  window.addEventListener("pageshow",refresh);
- refresh();
+ const reveal=()=>{
+  if(window.location.hash==="#wykaz-miejscowosci"){
+   const details=filter.closest("details");
+   if(details)details.open=true;
+  }
+ };
+ window.addEventListener("hashchange",reveal);
+ refresh();reveal();
  filter.hidden=false;
 })();

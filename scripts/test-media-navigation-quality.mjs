@@ -68,6 +68,11 @@ const spot=home.match(/<article class="home-campaign-spot"[\s\S]*?<\/article>/)?
 assert.match(spot,/href="https:\/\/www\.facebook\.com\/reel\/1473666784308518\/"[^>]*rel="noopener noreferrer"/);
 assert.match(spot,/src="\/v2\/assets\/twoja-spot-home\.webp"[^>]*loading="lazy"/);
 assert.match(spot,/href="#uslugi"/);
+const transcript=spot.match(/<details class="home-spot-transcript"><summary>Przeczytaj treść spotu<\/summary>([\s\S]*?)<\/details>/)?.[1];
+assert.ok(transcript,"Spot must have a native text alternative");
+assert.equal((transcript.match(/<p>/g)||[]).length,6);
+assert.match(transcript,/href="tel:\+48500171531"/);
+assert.match(transcript,/href="tel:\+48796441345"/);
 assert.doesNotMatch(spot,/<iframe|<video|autoplay/i);
 const poster=await readFile("v2/assets/twoja-spot-home.webp");
 assert.ok(poster.length<20000);

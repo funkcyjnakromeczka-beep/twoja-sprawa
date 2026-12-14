@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {classifyQuestion} from "../v2/chat-intent.mjs";
+import {classifyQuestion,interpretQuestion} from "../v2/chat-intent.mjs";
 const known=[
  ["Pęka mi ściana koło okna, co z tym zrobić?","szkody",0],
  ["Na osiedlu kopalnia zaproponowała ugodę","szkody",3],
@@ -23,3 +23,19 @@ for(const phrase of ["","jak gotować makaron","interpretuj moje wyniki krwi","J
 for(const phrase of ["Mój PESEL to 01234567890","Mój numer to 123 456 789","x@example.com"]){
  assert.deepEqual(classifyQuestion(phrase),{kind:"private"});
 }
+
+for(const [phrase,topic,action] of [
+ ["A jakie dokumenty?","swiadczenie","guide"],
+ ["Pokaż formularz","skd","form"],
+ ["do kogo zadzwonić","szkody","phone"],
+ ["Poproszę wersję do wydruku","franki","brochure"]
+]){
+ assert.deepEqual(interpretQuestion(phrase,topic),{kind:"action",action,topic});
+}
+assert.deepEqual(interpretQuestion("Pokaż formularz"),{kind:"needs-topic"});
+assert.deepEqual(interpretQuestion("Pokaż formularz","niedozwolony"),{kind:"needs-topic"});
+assert.deepEqual(interpretQuestion("Pokaż formularz, mój telefon 012345678","skd"),{kind:"private"});
+assert.deepEqual(interpretQuestion("A co z odwołaniem?","swiadczenie"),{kind:"known",topic:"swiadczenie",stage:4});
+assert.deepEqual(interpretQuestion("co z ugodą?","szkody"),{kind:"known",topic:"szkody",stage:3});
+assert.deepEqual(interpretQuestion("co z ugodą?","franki"),{kind:"known",topic:"franki",stage:2});
+assert.equal(interpretQuestion("Jak wysłać formularz SKD i sprawdzić WZON","szkody").kind,"unknown");

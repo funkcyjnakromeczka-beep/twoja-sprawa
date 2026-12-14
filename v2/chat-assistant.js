@@ -178,6 +178,8 @@
     return releasePath(address.pathname)+address.search+address.hash;
   };
   const choose=(topic,interactive=false,initialStage=-1)=>{
+    if(!panel.hidden)agentTopic=topic.key;
+    clearAgentAction();
     reply.hidden=false;
     for(const b of buttons.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.topic===topic.key));
     reply.replaceChildren();
@@ -228,12 +230,9 @@
     const caution=mk("small","chat-caution",stageTransfer?"Wybrany etap może zostać zaznaczony w formularzu. Sam wybór niczego nie wysyła. Wskazówki nie gwarantują wyniku.":"Otrzymujesz jedynie ogólne wskazówki. Wybór sytuacji nie wysyła zgłoszenia ani dokumentów i nie gwarantuje wyniku.");
     const topicActions=[changeTopic];
     if(questionState){
-      const another=mk("button","chat-change-topic","Zadaj kolejne pytanie");
+      const another=mk("button","chat-question-submit chat-next-question","Zadaj kolejne pytanie");
       another.type="button";
-      another.addEventListener("click",()=>{
-        questionState.input.focus({preventScroll:true});
-        questionState.input.scrollIntoView({block:"center",behavior:"auto"});
-      });
+      another.addEventListener("click",putQuestionInFocus);
       topicActions.push(another);
     }
     if(topic.stages[initialStage]){
@@ -269,12 +268,60 @@
     buttons.append(btn);
   }
   const defaultActions=[phone,contact,emailAction].map(link=>[link,link.getAttribute("href"),link.textContent]);
-  let questionState,questionLoading=false;
+  let questionState,questionLoading=false,agentTopic="";
+  const putQuestionInFocus=()=>{
+    questionState.input.focus({preventScroll:true});
+    questionState.input.scrollIntoView({block:"center",behavior:"auto"});
+  };
+  const clearAgentAction=()=>{
+    if(!questionState)return;
+    questionState.action.replaceChildren();
+    questionState.action.hidden=true;
+  };
+  const resetChoice=()=>{
+    agentTopic="";
+    reply.hidden=true;
+    for(const [link,href,text] of defaultActions){
+      link.href=href;link.textContent=text;link.removeAttribute("aria-label");
+    }
+    for(const button of buttons.querySelectorAll("button"))button.setAttribute("aria-pressed","false");
+    label.hidden=false;
+    buttons.hidden=false;
+  };
   const clearQuestionMode=()=>{
     if(!questionState)return;
     questionState.input.value="";
     questionState.status.textContent="";
     questionState.examples.open=false;
+    if(agentTopic)resetChoice();
+    clearAgentAction();
+  };
+  const showAgentAction=(action,topic)=>{
+    const choice={
+      guide:["Lista kroków i dokumentów",".chat-reply-checklist"],
+      form:["Formularz dla wybranego tematu",".chat-reply-contact"],
+      phone:["Kontakt z przedstawicielem","phone"],
+      brochure:["Broszura do wydruku",".chat-reply-brochure"]
+    }[action];
+    if(!choice)return false;
+    const source=choice[1]==="phone"?phone:reply.querySelector(choice[1]);
+    const href=source?.getAttribute("href");
+    if(!href)return false;
+    const result=questionState.action;
+    const title=mk("h3","chat-reply-title",choice[0]);
+    title.setAttribute("tabindex","-1");
+    const detail=mk("p","chat-agent-action-detail",topic.name+(action==="form"?". Otwarcie nie wysyła zgłoszenia.":"."));
+    const link=mk("a","chat-agent-link",source.textContent);
+    link.href=href;
+    const again=mk("button","chat-question-submit chat-next-question","Zadaj kolejne pytanie");
+    again.type="button";
+    again.addEventListener("click",putQuestionInFocus);
+    result.replaceChildren(title,detail,link,again);
+    reply.hidden=true;
+    result.hidden=false;
+    title.focus({preventScroll:true});
+    title.scrollIntoView({block:"start",behavior:"auto"});
+    return true;
   };
   const loadQuestionMode=()=>{
     if(questionState||questionLoading||!script?.src)return;
@@ -288,7 +335,7 @@
       sheet.addEventListener("error",reject,{once:true});
     });
     document.head.append(sheet);
-    Promise.all([import(new URL("chat-intent.mjs",scriptUrl).href),readyStyles]).then(([{classifyQuestion}])=>{
+    Promise.all([import(new URL("chat-intent.mjs",scriptUrl).href),readyStyles]).then(([{interpretQuestion}])=>{
       const box=mk("form","chat-question-form");
       const questionLabel=mk("label","chat-question-label","Zadaj pytanie");
       questionLabel.htmlFor="ts-chat-question";
@@ -313,27 +360,33 @@
       const exampleButtons=mk("div","chat-question-example-buttons");
       examples.append(mk("summary","","Przykładowe pytania"),exampleButtons);
       box.append(questionLabel,row,hint,examples,status);
+      const action=mk("section","chat-agent-action");
+      action.hidden=true;
+      action.setAttribute("aria-label","Następny krok");
       const ask=question=>{
-        const match=classifyQuestion(question.trim());
-        const topic=match.kind==="known"?topics.find(item=>item.key===match.topic):null;
-        if(!topic){
+        const match=interpretQuestion(question.trim(),agentTopic);
+        const topic=match.topic?topics.find(item=>item.key===match.topic):null;
+        clearAgentAction();
+        if(match.kind==="action"&&topic&&showAgentAction(match.action,topic)){
+          field.value="";
+          examples.open=false;
+          status.textContent="";
+          return;
+        }
+        if(match.kind!=="known"||!topic){
           status.textContent=match.kind==="private"
             ?"Usuń dane osobowe i wpisz tylko ogólne pytanie."
-            :"Nie udało się rozpoznać jednego tematu. Wpisz krótsze pytanie albo wybierz usługę z listy.";
+            :match.kind==="needs-topic"
+             ?"Najpierw wybierz temat albo opisz ogólnie, czego dotyczy sprawa."
+             :"Nie udało się rozpoznać jednego tematu. Wpisz krótsze pytanie albo wybierz usługę z listy.";
           if(match.kind==="private")field.value="";
-          reply.hidden=true;
-          for(const [link,href,text] of defaultActions){
-            link.href=href;link.textContent=text;link.removeAttribute("aria-label");
-          }
-          for(const button of buttons.querySelectorAll("button"))button.setAttribute("aria-pressed","false");
-          label.hidden=false;
-          buttons.hidden=false;
+          resetChoice();
           field.focus({preventScroll:true});
           return;
         }
         field.value="";
         examples.open=false;
-        status.textContent="Dopasowano temat: "+topic.name+".";
+        status.textContent="Dopasowano temat: "+topic.name+". Możesz dopytać o dokumenty, formularz lub telefon.";
         choose(topic,true,match.stage);
       };
       for(const question of ["Pęka ściana przy oknie","Mam decyzję WZON","Jakie dokumenty do SKD?"]){
@@ -344,8 +397,8 @@
       }
       box.addEventListener("submit",event=>{event.preventDefault();ask(field.value);});
       intro.textContent="Bezpłatna pomoc automatyczna, nie rozmowa z doradcą. Zadaj pytanie albo wybierz temat.";
-      intro.after(box);
-      questionState={input:field,status,examples};
+      intro.after(box,action);
+      questionState={input:field,status,examples,action};
     }).catch(()=>{
       sheet.remove();
     }).finally(()=>{questionLoading=false;});

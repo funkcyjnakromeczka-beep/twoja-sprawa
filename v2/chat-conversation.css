@@ -16,3 +16,8 @@
 .chat-assistant .chat-question-examples :is(summary,button):focus-visible{outline:2px solid #9a2940;outline-offset:2px}
 .chat-assistant .chat-first-step{margin:8px 0 10px;padding:10px 12px;border:1px solid #aebfc6;border-inline-start:4px solid #287273;border-radius:8px;background:#eef7f6;color:#17364a}
 .chat-assistant .chat-first-step .chat-stage-answer{margin:3px 0 0;padding:0;border:0;background:none;color:inherit}
+.chat-assistant .chat-agent-action{margin:8px 0 12px;padding:12px;border:1px solid #aebfc6;border-inline-start:4px solid #287273;border-radius:8px;background:#eef7f6;color:#17364a}
+.chat-assistant .chat-agent-action[hidden]{display:none}
+.chat-assistant .chat-agent-action-detail{margin:5px 0 8px;line-height:1.55}
+.chat-assistant .chat-agent-link{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:8px 12px;margin:0 6px 6px 0;color:#fff;background:#153f53;border-radius:8px;font-weight:750;text-align:start;line-height:1.4}
+.chat-assistant .chat-agent-link:focus-visible{outline:2px solid #9a2940;outline-offset:2px}

@@ -8,14 +8,16 @@
  if(printLog){
   const values=[];
   const root=document.documentElement;
-  const clear=()=>{
-   root.removeAttribute("data-mining-log-printing");
+  const clearValues=()=>{
+   root.removeAttribute("data-mining-log-print-values");
    for(const node of values.splice(0))node.remove();
   };
-  window.addEventListener("afterprint",clear);
-  printLog.hidden=false;
-  printLog.addEventListener("click",()=>{
-   clear();
+  const clear=()=>{
+   root.removeAttribute("data-mining-log-printing");
+   clearValues();
+  };
+  const prepareValues=()=>{
+   clearValues();
    for(const field of log.querySelectorAll("input,textarea")){
     const value=document.createElement("span");
     value.className="mining-log-print-value";
@@ -23,6 +25,12 @@
     field.after(value);
     values.push(value);
    }
+   root.setAttribute("data-mining-log-print-values","");
+  };
+  window.addEventListener("beforeprint",prepareValues);
+  window.addEventListener("afterprint",clear);
+  printLog.hidden=false;
+  printLog.addEventListener("click",()=>{
    root.setAttribute("data-mining-log-printing","");
    try{window.print();}catch{clear();}
   });

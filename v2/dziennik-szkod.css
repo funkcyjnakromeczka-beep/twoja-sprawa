@@ -73,10 +73,10 @@
  [data-mining-log-printing] .guide-article>:not(.mining-log){display:none!important}
  [data-mining-log-printing] .guide-article{margin:0;padding:0;width:100%;max-width:none}
  [data-mining-log-printing] .mining-log{break-before:auto;margin:0;padding:0;border:0}
- [data-mining-log-printing] .mining-log :is(input,textarea){display:none!important}
- [data-mining-log-printing] .mining-log-print-value{display:block;min-width:0;min-height:1.55em;padding-block:2px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400;border-bottom:1px solid #888}
- [data-mining-log-printing] .mining-log td .mining-log-print-value{border:0}
- [data-mining-log-printing] .mining-log tr{break-inside:avoid}
+ [data-mining-log-print-values] .mining-log :is(input,textarea){display:none!important}
+ [data-mining-log-print-values] .mining-log-print-value{display:block;min-width:0;min-height:1.55em;padding-block:2px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400;border-bottom:1px solid #888}
+ [data-mining-log-print-values] .mining-log td .mining-log-print-value{border:0}
+ [data-mining-log-print-values] .mining-log tr{break-inside:avoid}
 }
 
 /* Screen-only companion to the printable checklist. */

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /** Browser-free chatbot -> form handoff test. No network or personal data. */
 import assert from "node:assert/strict";
+import "./test-chat-intent.mjs";
 import {readFile} from "node:fs/promises";
 import {runInNewContext} from "node:vm";
 const source=await readFile("v2/chat-assistant.js","utf8");

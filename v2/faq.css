@@ -56,7 +56,8 @@
 
 /* Anchor links from search results remain visible below the sticky brand bar. */
 .faq-page .faq-card{scroll-margin-top:calc(var(--network-brand-height,70px) + 20px)}
-.faq-page .faq-card:target{border-color:#9c7943}
+.faq-page .faq-answer[id]{scroll-margin-top:calc(var(--network-brand-height,70px) + 56px)}
+.faq-page .faq-card:has(.faq-answer:target){border-color:#9c7943}
 .faq-page .faq-card summary:focus-visible{outline-offset:-3px}
 
 /* Weryfikacja źródła urzędowego, czytelna również przy wąskim ekranie. */

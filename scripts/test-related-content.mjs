@@ -81,7 +81,7 @@ for(const path of PAGE_PATHS){
  assert.equal(contact,action.route,path+" wrong contact link");
  assert.equal(answer,action.faq,path+" wrong FAQ link");
  const id=answer.split("#")[1];
- assert.ok(faq.includes('data-faq-category="'+group+'" id="'+id+'"'),path+" FAQ category or anchor mismatch");
+ assert.ok([...faq.matchAll(/<article class="faq-card" data-faq-category="([^"]+)">[\s\S]*?<\/article>/g)].some(match=>match[1]===group&&match[0].includes('class="faq-answer" id="'+id+'"')),path+" FAQ category or anchor mismatch");
  const contactURL=new URL(contact.replaceAll("&amp;","&"),"https://twoja-sprawa.pages.dev");
  assert.equal(contactURL.hash,"#formularz");
  assert.ok(!contactURL.searchParams.has("utm_source")&&!contactURL.searchParams.has("q"));

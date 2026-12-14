@@ -64,7 +64,8 @@
  // Udostępnianie pojedynczych odpowiedzi bez konta, cookies i zewnętrznego API.
  // W odnośniku pomijamy parametry UTM oraz pozostałe dane z aktualnego URL.
  for(const card of cards){
-  if(!/^pytanie-[0-9]+-[a-z0-9-]+$/.test(card.id))continue;
+  const id=card.querySelector(".faq-answer")?.id;
+  if(!/^pytanie-[0-9]+-[a-z0-9-]+$/.test(id||""))continue;
   const details=card.querySelector("details");
   if(!details)continue;
   const share= document.createElement("button");
@@ -78,7 +79,7 @@
   share.addEventListener("click",async()=>{
    const title=card.querySelector("summary")?.textContent?.trim()||"Pytanie — Twoja Sprawa";
    const link=new URL(window.location.pathname,window.location.origin);
-   link.hash=card.id;
+   link.hash=id;
    const url=link.href;
    feedback.replaceChildren();
    try{
@@ -108,8 +109,8 @@
  const revealLinkedQuestion=(initial=false)=>{
   const hash=(window.location.hash||"").slice(1);
   if(!/^pytanie-[0-9]+-[a-z0-9-]+$/.test(hash))return;
-  const card=cards.find(item=>item.id===hash);
-  if(!card)return;
+  const card=document.getElementById(hash)?.closest(".faq-card");
+  if(!card||!root.contains(card))return;
   if(card.hidden){search.value="";choose(card.dataset.faqCategory);}
   const details=card.querySelector?.("details");
   if(!details)return;

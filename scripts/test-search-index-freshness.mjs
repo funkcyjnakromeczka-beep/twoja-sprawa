@@ -29,10 +29,10 @@ for(const entry of faq){
  const pattern='<article class="faq-card" data-faq-category=';
  const anchor='id="'+id+'"';
  assert.ok(html.includes(anchor),"FAQ deep-link disappeared: "+id);
- const start=html.indexOf(anchor);
+ const start=html.lastIndexOf(pattern,html.indexOf(anchor));
  const snippet=html.slice(start,start+1400);
  const question=snippet.match(/<summary>([^<]+)<\/summary>/)?.[1];
- const answer=snippet.match(/<div class="faq-answer"><p>([^<]+)<\/p>/)?.[1];
+ const answer=snippet.match(/<div class="faq-answer" id="pytanie-[^"]+"><p>([^<]+)<\/p>/)?.[1];
  assert.equal(entry.title,question,"FAQ question stale: "+id);
  assert.equal(entry.description,answer?.slice(0,250),"FAQ answer stale: "+id);
 }

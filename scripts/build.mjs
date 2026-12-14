@@ -180,7 +180,7 @@ const structured = (route,canonical,title,markup) => {
   if(publishedArticleRoutes.has(route))page.mainEntity={"@id":canonical+"#article"};
 
   if(route==="/faq.html"){
-    const visible=[...markup.matchAll(/<article class="faq-card"[^>]*>[\s\S]*?<summary>([^<]+)<\/summary><div class="faq-answer"><p>([^<]+)<\/p>/g)];
+    const visible=[...markup.matchAll(/<article class="faq-card"[^>]*>[\s\S]*?<summary>([^<]+)<\/summary><div class="faq-answer" id="pytanie-[^"]+"><p>([^<]+)<\/p>/g)];
     const cardCount=(markup.match(/<article class="faq-card"/g)||[]).length;
     if(!cardCount||visible.length!==cardCount)throw new Error("FAQ structured data out of sync: "+visible.length+" parsed answers / "+cardCount+" visible cards");
     page["@type"]="FAQPage";

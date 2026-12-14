@@ -3,11 +3,14 @@
  "use strict";
  const root=document.getElementById("faq-list");
  if(!root)return;
- const cards=[...root.querySelectorAll(".faq-card[id^='pytanie-']")];
+ const cards=[...root.querySelectorAll(".faq-card")];
  for(const card of cards){
   // Współistnieje ze starszym i nowszym faq.js — nigdy nie dubluje przycisków.
   if(card.querySelector(".faq-share-tools"))continue;
-  if(!/^pytanie-[0-9]+-[a-z0-9-]+$/.test(card.id))continue;
+  const id=card.querySelector(".faq-answer")?.id;
+  if(!/^pytanie-[0-9]+-[a-z0-9-]+$/.test(id||""))continue;
+  const details=card.querySelector("details");
+  if(!details)continue;
   const panel=document.createElement("div");
   panel.className="faq-share-tools";
   const action=document.createElement("button");
@@ -19,11 +22,11 @@
   feedback.setAttribute("role","status");
   feedback.setAttribute("aria-live","polite");
   panel.append(action,feedback);
-  card.append(panel);
+  details.append(panel);
   action.addEventListener("click",async()=>{
    // Adres bazowy bez UTM, numerów telefonu ani zapytań z wyszukiwarki.
    const link=new URL(window.location.pathname,window.location.origin);
-   link.hash=card.id;
+   link.hash=id;
    const url=link.href;
    const title=card.querySelector("summary")?.textContent?.trim()||"Twoja Sprawa — odpowiedź";
    feedback.replaceChildren();

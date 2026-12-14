@@ -30,16 +30,21 @@ const cards=[
 cards[0].textContent+=" Około 3 min czytania.";
 cards[0].querySelector=()=>({textContent:"Około 3 min czytania."});
 const input=new Node(),status=new Node(),empty=new Node(),reset=new Node(),clearPhrase=new Node();
+const searchControls=new Node(),staticHint=new Node();
+searchControls.hidden=true;
 const fullSearch=[new Node(),new Node()];
 const expand=new Node(),emptyContact=new Node();
 const filters=["all","szkody","swiadczenie","skd","renty"].map(k=>new Node(k,{hubFilter:k}));
 const quickTopics=["pęknięcia","ugoda","decyzja WZON","renta","dokumenty SKD","słup"].map(q=>new Node(q,{hubQuickQuery:q}));
 const hub={
- querySelector:selector=>({"#hub-search":input,"[data-hub-count]":status,"#hub-empty":empty,"[data-hub-reset]":reset,"[data-hub-clear-phrase]":clearPhrase,"[data-hub-expand]":expand,"[data-hub-empty-contact]":emptyContact})[selector]||null,
+ querySelector:selector=>({"[data-hub-search-controls]":searchControls,"[data-hub-static-hint]":staticHint,"#hub-search":input,"[data-hub-count]":status,"#hub-empty":empty,"[data-hub-reset]":reset,"[data-hub-clear-phrase]":clearPhrase,"[data-hub-expand]":expand,"[data-hub-empty-contact]":emptyContact})[selector]||null,
  querySelectorAll:selector=>selector==="[data-hub-filter]"?filters:selector==="[data-hub-category]"?cards:selector==="[data-hub-full-search]"?fullSearch:selector==="[data-hub-quick-query]"?quickTopics:[]
 };
 runInNewContext(js,{document:{querySelector:sel=>sel==="[data-knowledge-hub]"?hub:null},String,URLSearchParams});
 assert.equal(status.textContent,"Widoczne: 4 artykuły");
+assert.equal(searchControls.hidden,false);
+assert.equal(staticHint.hidden,true);
+assert.ok(html.includes("data-hub-search-controls hidden"));
 assert.equal(cards.filter(x=>!x.hidden).length,4);
 // Suggested topics narrow the article list, without routing users to a form.
 let prevented=false;
@@ -157,7 +162,7 @@ assert.ok(html.includes('class="hub-search-hint"'),"Guide search aliases must be
 const quickMarkup=html.match(/<div class="hub-quick-topics"[\s\S]*?<\/div>/)?.[0]||"";
 assert.equal((quickMarkup.match(/data-hub-quick-query=/g)||[]).length,6,"Six popular-topic links must exist");
 assert.equal((quickMarkup.match(/href="\/v2\/wiedza\//g)||[]).length,6,"Each suggested topic must work without JS");
-assert.ok(quickMarkup.includes('aria-label="Wyszukaj popularny temat w poradnikach"'));
+assert.ok(quickMarkup.includes('aria-label="Popularne tematy poradników"'));
 assert.ok((await readFile("v2/knowledge-hub.css","utf8")).includes(".hub-quick-topics a:focus-visible"),
  "Quick links need visible keyboard focus");
 

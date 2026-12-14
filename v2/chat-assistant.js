@@ -230,7 +230,7 @@
     const caution=mk("small","chat-caution",stageTransfer?"Wybrany etap może zostać zaznaczony w formularzu. Sam wybór niczego nie wysyła. Wskazówki nie gwarantują wyniku.":"Otrzymujesz jedynie ogólne wskazówki. Wybór sytuacji nie wysyła zgłoszenia ani dokumentów i nie gwarantuje wyniku.");
     const topicActions=[changeTopic];
     if(questionState){
-      const another=mk("button","chat-change-topic","Zadaj kolejne pytanie");
+      const another=mk("button","chat-question-submit chat-next-question","Zadaj kolejne pytanie");
       another.type="button";
       another.addEventListener("click",putQuestionInFocus);
       topicActions.push(another);
@@ -313,7 +313,7 @@
     const detail=mk("p","chat-agent-action-detail",topic.name+(action==="form"?". Otwarcie nie wysyła zgłoszenia.":"."));
     const link=mk("a","chat-agent-link",source.textContent);
     link.href=href;
-    const again=mk("button","chat-change-topic","Zadaj kolejne pytanie");
+    const again=mk("button","chat-question-submit chat-next-question","Zadaj kolejne pytanie");
     again.type="button";
     again.addEventListener("click",putQuestionInFocus);
     result.replaceChildren(title,detail,link,again);

@@ -153,3 +153,11 @@
 .plan-page .plan-guide-fallback a{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 14px;border:1px solid #9db8bd;border-radius:10px;background:#f3f8f8;color:#193e4f;text-decoration:none;font-weight:750}
 .plan-page .plan-guide-fallback a:hover{text-decoration:underline}
 .plan-page .plan-guide-fallback a:focus-visible{outline:3px solid #935326;outline-offset:3px}
+
+/* The floating guide must not cover the link reached by keyboard. */
+@media screen and (max-width:650px){
+ html:has(body.plan-page .chat-assistant:not(.is-open)){
+  scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom));
+ }
+ .plan-page:has(.chat-assistant) > footer{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+}

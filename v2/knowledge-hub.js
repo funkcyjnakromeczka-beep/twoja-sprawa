@@ -4,6 +4,8 @@
  const hub=document.querySelector("[data-knowledge-hub]");
  if(!hub)return;
  const input=hub.querySelector("#hub-search");
+ const searchControls=hub.querySelector("[data-hub-search-controls]");
+ const staticHint=hub.querySelector("[data-hub-static-hint]");
  const count=hub.querySelector("[data-hub-count]");
  const empty=hub.querySelector("#hub-empty");
  const clearPhrase=hub.querySelector("[data-hub-clear-phrase]");
@@ -104,4 +106,6 @@
   update();input.focus();
  });
  update();
+ if(searchControls)searchControls.hidden=false;
+ if(staticHint)staticHint.hidden=true;
 })();

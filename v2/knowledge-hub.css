@@ -11,6 +11,9 @@
 .knowledge-hub .hub-topline{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
 .knowledge-hub .hub-topline h2{font:700 clamp(1.5rem,3vw,2.2rem)/1.2 Georgia,serif;margin:0;color:#143646}
 .knowledge-hub .hub-result-count{font-size:.9rem;color:#506773;margin:0}
+.knowledge-hub :is(.hub-search-controls,.hub-static-hint)[hidden]{display:none!important}
+.knowledge-hub .hub-static-hint{margin:0 0 16px;color:#405f6b;line-height:1.55}
+@media print{.knowledge-hub :is(.hub-search-controls,.hub-static-hint){display:none!important}}
 .knowledge-hub .hub-search-label{display:block;margin-bottom:9px;font-weight:750;font-size:.95rem;color:#214553}
 .knowledge-hub #hub-search{width:100%;min-height:54px;padding:14px 17px;background:#fff;color:#123343;border:1px solid #adc3c7;border-radius:12px;box-shadow:0 3px 10px rgba(15,57,74,.05);font:500 1rem/1.4 system-ui,sans-serif}
 .knowledge-hub #hub-search:focus-visible{outline:3px solid #cfa76a;outline-offset:3px}

@@ -62,3 +62,19 @@
  .mining-log-mobile-label{display:block;margin-bottom:5px;color:#234257;font-size:.81rem;font-weight:750;line-height:1.35}
  .mining-log td input{min-height:44px;font-size:1rem}
 }
+
+/* A dedicated print leaves the on-screen journal and normal printing intact. */
+.mining-log-print-action:has(button[hidden]),.mining-log-print-value{display:none}
+.mining-log-print-action .btn{min-height:44px;white-space:normal}
+@media print{
+ .mining-log-print-action{display:none!important}
+ [data-mining-log-printing] body>:not(main),
+ [data-mining-log-printing] main>:not(.guide-article),
+ [data-mining-log-printing] .guide-article>:not(.mining-log){display:none!important}
+ [data-mining-log-printing] .guide-article{margin:0;padding:0;width:100%;max-width:none}
+ [data-mining-log-printing] .mining-log{break-before:auto;margin:0;padding:0;border:0}
+ [data-mining-log-printing] .mining-log :is(input,textarea){display:none!important}
+ [data-mining-log-printing] .mining-log-print-value{display:block;min-width:0;min-height:1.55em;padding-block:2px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400;border-bottom:1px solid #888}
+ [data-mining-log-printing] .mining-log td .mining-log-print-value{border:0}
+ [data-mining-log-printing] .mining-log tr{break-inside:avoid}
+}

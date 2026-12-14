@@ -123,3 +123,12 @@ for(const city of ["lubin","polkowice"]){
  assert.equal((html.match(/class="local-damage-icon" aria-hidden="true"><svg/g)||[]).length,3);
 }
 assert.ok(css.includes(".local-damage-icon svg"));
+
+assert.match(printTool, /<button[^>]*type="button"[^>]*data-mining-log-print hidden>/,
+ "The dedicated print action must be hidden until JavaScript enables it");
+const logPrintCss=await readFile("v2/dziennik-szkod.css","utf8");
+const guideTools=await readFile("v2/guide-tools.js","utf8");
+assert.ok(logPrintCss.includes('[data-mining-log-printing] .guide-article>:not(.mining-log)'));
+assert.ok(logPrintCss.includes("white-space:pre-wrap;overflow-wrap:anywhere"));
+assert.ok(guideTools.includes('value.textContent=field.value')&&guideTools.includes('addEventListener("afterprint",clear)'),
+ "Render full local field values as text for printing, then discard print copies");

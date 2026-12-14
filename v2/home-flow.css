@@ -1143,6 +1143,11 @@
 .home-spot-transcript a{color:#173b55;text-underline-offset:3px;white-space:nowrap}
 @media print{.home-campaign-spot{break-inside:avoid}}
 
+/* Keep keyboard-focused homepage links above the fixed contact dock. */
+@media(max-width:650px){
+ html:has(body.premium-v2 .mobile-contact-bar:not([hidden])){scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+
 /* GENTLE-MOTION-20261123 — smaller, faster scroll reveal and calm CTA feedback.
    Transform/opacity only: no layout shifts, timers, image requests or third-party JS. */
 @media screen and (prefers-reduced-motion:no-preference){

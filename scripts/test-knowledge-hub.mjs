@@ -33,11 +33,11 @@ const input=new Node(),status=new Node(),empty=new Node(),reset=new Node(),clear
 const searchControls=new Node(),staticHint=new Node();
 searchControls.hidden=true;
 const fullSearch=[new Node(),new Node()];
-const expand=new Node(),emptyContact=new Node();
+const expand=new Node(),emptyContact=new Node(),emptyMessage=new Node();
 const filters=["all","szkody","swiadczenie","skd","renty"].map(k=>new Node(k,{hubFilter:k}));
 const quickTopics=["pęknięcia","ugoda","decyzja WZON","renta","dokumenty SKD","słup"].map(q=>new Node(q,{hubQuickQuery:q}));
 const hub={
- querySelector:selector=>({"[data-hub-search-controls]":searchControls,"[data-hub-static-hint]":staticHint,"#hub-search":input,"[data-hub-count]":status,"#hub-empty":empty,"[data-hub-reset]":reset,"[data-hub-clear-phrase]":clearPhrase,"[data-hub-expand]":expand,"[data-hub-empty-contact]":emptyContact})[selector]||null,
+ querySelector:selector=>({"[data-hub-search-controls]":searchControls,"[data-hub-static-hint]":staticHint,"#hub-search":input,"[data-hub-count]":status,"#hub-empty":empty,"[data-hub-reset]":reset,"[data-hub-clear-phrase]":clearPhrase,"[data-hub-expand]":expand,"[data-hub-empty-contact]":emptyContact,"[data-hub-empty-message]":emptyMessage})[selector]||null,
  querySelectorAll:selector=>selector==="[data-hub-filter]"?filters:selector==="[data-hub-category]"?cards:selector==="[data-hub-full-search]"?fullSearch:selector==="[data-hub-quick-query]"?quickTopics:[]
 };
 runInNewContext(js,{document:{querySelector:sel=>sel==="[data-knowledge-hub]"?hub:null},String,URLSearchParams});
@@ -103,7 +103,7 @@ for(const link of fullSearch){
  assert.equal(new URLSearchParams(target.hash.slice(1)).get("szukaj"),"NIE MA");
 }
 assert.equal(reset.hidden,false);
-assert.equal(expand.hidden,false);
+assert.equal(expand.hidden,true,"No guaranteed expansion when the whole library has no matches");
 assert.equal(emptyContact.hidden,false);
 assert.equal(emptyContact.href,"/v2/kontakt.html?usluga=szkody#formularz");
 assert.ok(emptyContact.textContent.includes("Wojciechem"));
@@ -122,10 +122,13 @@ for(const link of fullSearch){
  assert.equal(target.hash,"","Cleared phrase must not persist in handoff");
 }
 
-input.value="WZON";input.events.input();
+input.value="Jak przygotować kwestionariusz WZON?";input.events.input();
 assert.equal(empty.hidden,false);
+assert.equal(expand.hidden,false,"An inflected match in another category should reveal widening");
+assert.equal(emptyContact.hidden,true,"Do not point at the previous category adviser when useful articles exist");
+assert.ok(emptyMessage.textContent.includes("w innych tematach"));
 expand.events.click();
-assert.equal(input.value,"WZON");
+assert.equal(input.value,"Jak przygotować kwestionariusz WZON?");
 assert.equal(cards[1].hidden,false);
 assert.equal(cards[1].focused,true,"Widening search moves focus to the first result");
 assert.equal(cards[1].revealed,true);
@@ -138,7 +141,8 @@ input.value="nieznany xyz";input.events.input();
 assert.equal(emptyContact.hidden,false);
 assert.equal(emptyContact.href,"/v2/kontakt.html?usluga=swiadczenie#formularz");
 assert.ok(emptyContact.textContent.includes("Pauliną"));
-expand.events.click();
+assert.equal(expand.hidden,true);
+filters[0].events.click();
 assert.equal(emptyContact.hidden,true,"No adviser guessing with all topics selected");
 assert.equal(input.value,"nieznany xyz");
 reset.events.click();

@@ -226,7 +226,23 @@
     const brochure=mk("a","chat-reply-brochure","Broszura A4 do wydruku");brochure.href=releasePath(new URL(base+"plan-dzialania.html",window.location.origin).pathname)+"?broszura="+encodeURIComponent(brochureSlug)+"#broszura";
     links.append(form,details,checklist,brochure);
     const caution=mk("small","chat-caution",stageTransfer?"Wybrany etap może zostać zaznaczony w formularzu. Sam wybór niczego nie wysyła. Wskazówki nie gwarantują wyniku.":"Otrzymujesz jedynie ogólne wskazówki. Wybór sytuacji nie wysyła zgłoszenia ani dokumentów i nie gwarantuje wyniku.");
-    reply.append(heading,changeTopic,advisor,summary,prompt,stages,answer,links,caution);
+    const topicActions=[changeTopic];
+    if(questionState){
+      const another=mk("button","chat-change-topic","Zadaj kolejne pytanie");
+      another.type="button";
+      another.addEventListener("click",()=>{
+        questionState.input.focus({preventScroll:true});
+        questionState.input.scrollIntoView({block:"center",behavior:"auto"});
+      });
+      topicActions.push(another);
+    }
+    if(topic.stages[initialStage]){
+      const firstStep=mk("div","chat-first-step");
+      firstStep.append(mk("strong","","Pierwszy krok"),answer);
+      reply.append(heading,firstStep,...topicActions,advisor,summary,prompt,stages,links,caution);
+    }else{
+      reply.append(heading,...topicActions,advisor,summary,prompt,stages,answer,links,caution);
+    }
     phone.href="tel:"+topic.tel;phone.textContent="☎ Zadzwoń: "+topic.phone;
     contact.href=destination(topic);contact.textContent="✉ Zostaw kontakt";
     // Bezpośredni e-mail do właściwej osoby — również gdy formularz Web3Forms nie działa.
@@ -258,6 +274,7 @@
     if(!questionState)return;
     questionState.input.value="";
     questionState.status.textContent="";
+    questionState.examples.open=false;
   };
   const loadQuestionMode=()=>{
     if(questionState||questionLoading||!script?.src)return;
@@ -266,8 +283,12 @@
     const sheet=mk("link");
     sheet.rel="stylesheet";
     sheet.href=new URL("chat-conversation.css",scriptUrl).href;
+    const readyStyles=new Promise((resolve,reject)=>{
+      sheet.addEventListener("load",resolve,{once:true});
+      sheet.addEventListener("error",reject,{once:true});
+    });
     document.head.append(sheet);
-    import(new URL("chat-intent.mjs",scriptUrl).href).then(({classifyQuestion})=>{
+    Promise.all([import(new URL("chat-intent.mjs",scriptUrl).href),readyStyles]).then(([{classifyQuestion}])=>{
       const box=mk("form","chat-question-form");
       const questionLabel=mk("label","chat-question-label","Zadaj pytanie");
       questionLabel.htmlFor="ts-chat-question";
@@ -288,10 +309,12 @@
       status.setAttribute("role","status");
       const row=mk("div","chat-question-row");
       row.append(field,submit);
-      box.append(questionLabel,row,hint,status);
-      box.addEventListener("submit",event=>{
-        event.preventDefault();
-        const match=classifyQuestion(field.value.trim());
+      const examples=mk("details","chat-question-examples");
+      const exampleButtons=mk("div","chat-question-example-buttons");
+      examples.append(mk("summary","","Przykładowe pytania"),exampleButtons);
+      box.append(questionLabel,row,hint,examples,status);
+      const ask=question=>{
+        const match=classifyQuestion(question.trim());
         const topic=match.kind==="known"?topics.find(item=>item.key===match.topic):null;
         if(!topic){
           status.textContent=match.kind==="private"
@@ -309,12 +332,20 @@
           return;
         }
         field.value="";
+        examples.open=false;
         status.textContent="Dopasowano temat: "+topic.name+".";
         choose(topic,true,match.stage);
-      });
+      };
+      for(const question of ["Pęka ściana przy oknie","Mam decyzję WZON","Jakie dokumenty do SKD?"]){
+        const button=mk("button","",question);
+        button.type="button";
+        button.addEventListener("click",()=>ask(question));
+        exampleButtons.append(button);
+      }
+      box.addEventListener("submit",event=>{event.preventDefault();ask(field.value);});
       intro.textContent="Bezpłatna pomoc automatyczna, nie rozmowa z doradcą. Zadaj pytanie albo wybierz temat.";
       intro.after(box);
-      questionState={input:field,status};
+      questionState={input:field,status,examples};
     }).catch(()=>{
       sheet.remove();
     }).finally(()=>{questionLoading=false;});

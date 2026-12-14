@@ -9,3 +9,10 @@
 .chat-assistant .chat-question-status:empty{height:0}
 @media(min-width:300px) and (max-width:390px){.chat-assistant .chat-question-row{flex-wrap:wrap}.chat-assistant .chat-question-input{flex-basis:100%}.chat-assistant .chat-question-submit{width:100%}}
 @media print{.chat-assistant .chat-question-form{display:none!important}}
+.chat-assistant .chat-question-examples summary{cursor:pointer;min-height:44px;align-content:center;color:#174458;font-weight:750}
+.chat-assistant .chat-question-example-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.chat-assistant .chat-question-example-buttons button{padding:7px 10px;min-height:44px;border:1px solid #718a97;border-radius:8px;background:#fff;color:#17364a;font:inherit;font-weight:650;line-height:1.3;text-align:start;cursor:pointer}
+.chat-assistant .chat-question-example-buttons button:hover{background:#e4eff4}
+.chat-assistant .chat-question-examples :is(summary,button):focus-visible{outline:2px solid #9a2940;outline-offset:2px}
+.chat-assistant .chat-first-step{margin:8px 0 10px;padding:10px 12px;border:1px solid #aebfc6;border-inline-start:4px solid #287273;border-radius:8px;background:#eef7f6;color:#17364a}
+.chat-assistant .chat-first-step .chat-stage-answer{margin:3px 0 0;padding:0;border:0;background:none;color:inherit}

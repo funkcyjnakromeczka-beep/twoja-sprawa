@@ -39,3 +39,18 @@ assert.deepEqual(interpretQuestion("A co z odwołaniem?","swiadczenie"),{kind:"k
 assert.deepEqual(interpretQuestion("co z ugodą?","szkody"),{kind:"known",topic:"szkody",stage:3});
 assert.deepEqual(interpretQuestion("co z ugodą?","franki"),{kind:"known",topic:"franki",stage:2});
 assert.equal(interpretQuestion("Jak wysłać formularz SKD i sprawdzić WZON","szkody").kind,"unknown");
+
+for(const [phrase,topic,stage] of [
+ ["Drzwi zaczęły się zacinać po wstrząsie","szkody",-1],
+ ["Okno nie domyka się od wstrząsu","szkody",-1],
+ ["Nie dam rady wejść na piętro bez pomocy","swiadczenie",0],
+ ["Córka musi mi robić większe zakupy","swiadczenie",0],
+ ["Przysłali mi papier z WZON i mało punktów","swiadczenie",4],
+ ["Bank doliczył prowizję do pożyczki","skd",0],
+ ["Zamknąłem kredyt frankowy kilka lat temu","franki",1]
+]) {
+ assert.deepEqual(interpretQuestion(phrase),{kind:"known",topic,stage});
+}
+for(const phrase of ["Jadę robić zakupy spożywcze","Jak wyregulować zacinające się drzwi","Okno w samochodzie zacięło się"]){
+ assert.deepEqual(interpretQuestion(phrase),{kind:"unknown"});
+}

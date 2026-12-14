@@ -62,7 +62,7 @@ window.TwojaSprawaSearchPages1=[
     "title": "Lista kontrolna szkody górniczej — co przygotować?",
     "description": "Praktyczna lista: jak udokumentować pęknięcia ścian, elewacji i uszkodzenia kostki, przygotować zgłoszenie szkody górniczej i uporządkować korespondencję.",
     "category": "szkody",
-    "keywords": "Widzisz pęknięcia lub nierówną kostkę? Uporządkuj informacje o szkodzie. v2 poradniki checklista szkody gorniczej html Checklista Szkody Gorniczej"
+    "keywords": "Widzisz pęknięcia lub nierówną kostkę? Uporządkuj informacje o szkodzie. v2 poradniki checklista szkody gorniczej html Checklista Szkody Gorniczej Pęka ściana przy oknie. Jak sfotografować pęknięcie przy oknie? Jak zrobić zdjęcie rysy? Dziennik obserwacji uszkodzeń."
   },
   {
     "id": "page:v2/poradniki/renta-powypadkowa-dokumenty.html",

@@ -76,6 +76,20 @@ assert.equal(engine.search("zupełnie nieistniejące xxyzzq xxxpq", "all",10).le
 assert.ok(engine.search("Świadczenie wspierające","swiadczenie",10).some(x=>!x.similar),"Literal search should retain its original strict behavior");
 console.log("SEARCH_NATURAL_POLISH_OK: six natural client questions find domain content, no-result state and strict lookup preserved.");
 
+// Reader vocabulary should find the existing photo example and diary.
+for (const query of [
+ "Pęka ściana przy oknie",
+ "Jak sfotografować pęknięcie przy oknie?",
+ "jak zrobić zdjęcie rysy",
+ "dziennik obserwacji uszkodzeń"
+]) {
+ for (const category of ["all","szkody"]) {
+  const match=engine.search(query,category,1)[0];
+  assert.equal(match?.href,"/v2/poradniki/checklista-szkody-gorniczej.html",query+" should find the checklist");
+  assert.ok(!match?.similar,query+" should be indexed using the reader's words");
+ }
+}
+
 // User-facing search examples must lead to actual results, not empty states.
 // These six pathways are deliberately independent of the category filters.
 const liveExamples=[

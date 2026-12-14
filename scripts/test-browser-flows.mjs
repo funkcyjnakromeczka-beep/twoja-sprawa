@@ -823,6 +823,15 @@ try{
    "tel:"+number,"Mobile call link points to wrong adviser on "+path);
   assert.equal(await cta.locator("a.mobile-service-lead").getAttribute("href"),
    "#formularz","Mobile lead link misses the form on "+path);
+  await cta.locator("a.mobile-service-lead").press("Enter");
+  await page.waitForURL(url=>url.hash==="#formularz");
+  await page.waitForFunction(()=>{
+   const form=document.getElementById("formularz");
+   const bar=document.querySelector(".network-brand-bar");
+   return form&&bar&&form.getBoundingClientRect().top>=bar.getBoundingClientRect().bottom+8;
+  },null,{timeout:8000});
+  assert.equal(await page.evaluate(()=>document.activeElement?.id),"formularz",
+   "Mobile lead shortcut should keep focus at the visible contact form "+path);
  }
  assert.equal(errors.length,0,"Browser errors after mobile navigation: "+errors.join("; "));
  console.log("PASS: mobile sticky call buttons point to Wojciech and Paulina as intended.");

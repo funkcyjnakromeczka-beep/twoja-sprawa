@@ -984,6 +984,11 @@
 
 
 /* SERVICE-DIRECTORY-20261122 — group secondary services without competing with primary cards. */
+@media screen and (min-width:961px){
+ body.premium-v2 main>#uslugi{scroll-margin-top:calc(var(--network-brand-height,84px) + 145px)}
+ body.premium-v2 #uslugi #pozostale-uslugi{scroll-margin-top:calc(var(--network-brand-height,84px) + 210px)}
+}
+
 @media screen{
  .premium-v2 #uslugi #pozostale-uslugi{scroll-margin-top:calc(var(--network-brand-height,84px) + 20px)}
  .premium-v2 #uslugi .service-extra>summary{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:64px;border-radius:12px;background:#18384e;border-color:#8299ad;color:#fff!important}

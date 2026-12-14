@@ -3,6 +3,31 @@
  "use strict";
  const article=document.querySelector(".guide-article");
  if(!article)return;
+ const log=article.querySelector("#dziennik-szkody");
+ const printLog=log?.querySelector("[data-mining-log-print]");
+ if(printLog){
+  const values=[];
+  const root=document.documentElement;
+  const clear=()=>{
+   root.removeAttribute("data-mining-log-printing");
+   for(const node of values.splice(0))node.remove();
+  };
+  window.addEventListener("afterprint",clear);
+  printLog.hidden=false;
+  printLog.addEventListener("click",()=>{
+   clear();
+   for(const field of log.querySelectorAll("input,textarea")){
+    const value=document.createElement("span");
+    value.className="mining-log-print-value";
+    value.textContent=field.value;
+    field.after(value);
+    values.push(value);
+   }
+   root.setAttribute("data-mining-log-printing","");
+   try{window.print();}catch{clear();}
+  });
+ }
+
  const controls=document.createElement("div");
  controls.className="guide-tools";
  controls.setAttribute("role","group");

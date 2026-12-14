@@ -112,6 +112,15 @@
       ]
     }
   ];
+  const stageResources={
+    "szkody:sciany":["Zobacz, jak sfotografować pęknięcie","poradniki/checklista-szkody-gorniczej.html#mining-video-title"],
+    "szkody:kostka":["Otwórz dziennik obserwacji uszkodzeń","poradniki/checklista-szkody-gorniczej.html#dziennik-szkody"],
+    "szkody:ugoda":["Co sprawdzić w ugodzie z kopalnią","wiedza/ugoda-z-kopalnia-co-sprawdzic.html#lista-kontrolna-title"],
+    "szkody:odmowa":["Co sprawdzić po odmowie kopalni","wiedza/ugoda-z-kopalnia-co-sprawdzic.html#odmowa-kopalni-title"],
+    "swiadczenie:wniosek":["Jak przygotować notatki dla WZON","wiedza/swiadczenie-wspierajace-dokumenty.html#przygotowanie-przed-ocena-title"],
+    "swiadczenie:decyzja":["Co zrobić po decyzji WZON","wiedza/swiadczenie-wspierajace-2026-wzon-zus.html#decyzja-wzon-title"],
+    "swiadczenie:odwolanie":["Zobacz ścieżki po decyzji WZON","wiedza/swiadczenie-wspierajace-2026-wzon-zus.html#sciezka-po-decyzji-title"]
+  };
   const root=document.createElement("aside");
   root.className="chat-assistant";
   root.setAttribute("aria-label","Automatyczny przewodnik po usługach Twoja Sprawa");
@@ -197,6 +206,8 @@
     const stages=mk("div","chat-stage-choices");
     const answer=mk("p","chat-stage-answer","Wybierz sytuację, aby zobaczyć ogólną wskazówkę.");
     answer.setAttribute("role","status");
+    const material=mk("a","chat-stage-guide");
+    material.hidden=true;
     const stageTransfer=topic.key==="szkody"||topic.key==="swiadczenie";
     const stageActions=[];
     for(const [question,text,stageCode,damageCode] of topic.stages){
@@ -205,6 +216,16 @@
       const applyStage=(move)=>{
         for(const item of stages.querySelectorAll("button"))item.setAttribute("aria-pressed",String(item===btn));
         answer.textContent=text;
+        const guide=stageResources[topic.key+":"+(damageCode||stageCode||"")];
+        if(guide){
+          const address=new URL(base+guide[1],window.location.origin);
+          material.href=releasePath(address.pathname)+address.hash;
+          material.textContent=guide[0];
+        }else{
+          material.removeAttribute?.("href");
+          material.textContent="";
+        }
+        material.hidden=!guide;
         form.href=destination(topic,stageCode,damageCode);
         form.textContent=stageTransfer?"Przejdź do formularza z wybranym etapem ↗":"Przejdź do formularza kontaktowego ↗";
         contact.href=destination(topic,stageCode,damageCode);
@@ -252,10 +273,10 @@
     }
     if(topic.stages[initialStage]){
       const firstStep=mk("div","chat-first-step");
-      firstStep.append(mk("strong","","Pierwszy krok"),answer);
+      firstStep.append(mk("strong","","Pierwszy krok"),answer,material);
       reply.append(heading,firstStep,...quickActions,...topicActions,advisor,summary,prompt,stages,links,caution);
     }else{
-      reply.append(heading,...quickActions,...topicActions,advisor,summary,prompt,stages,answer,links,caution);
+      reply.append(heading,...quickActions,...topicActions,advisor,summary,prompt,stages,answer,material,links,caution);
     }
     phone.href="tel:"+topic.tel;phone.textContent="☎ Zadzwoń: "+topic.phone;
     contact.href=destination(topic);contact.textContent="✉ Zostaw kontakt";

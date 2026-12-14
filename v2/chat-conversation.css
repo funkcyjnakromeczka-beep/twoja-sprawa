@@ -33,3 +33,7 @@
 .chat-assistant .chat-stage-guide-links[hidden]{display:none}
 .chat-assistant .chat-stage-guide-new-tab{display:inline-flex;align-items:center;min-height:44px;max-width:100%;color:#23586b;font-weight:650;line-height:1.35;text-decoration:underline;text-underline-offset:3px}
 .chat-assistant .chat-stage-guide-new-tab:focus-visible{outline:2px solid #9a2940;outline-offset:2px}
+.chat-assistant .chat-question-context{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 0 7px;border-bottom:1px solid #c1d3d9;color:#17364a;font-size:.81rem;font-weight:700}
+.chat-assistant .chat-question-context[hidden]{display:none}
+.chat-assistant .chat-question-context button{min-height:44px;padding:6px 9px;border:1px solid #718a97;border-radius:8px;background:#fff;color:#17364a;font:inherit;cursor:pointer}
+.chat-assistant .chat-question-context button:focus-visible{outline:2px solid #9a2940;outline-offset:2px}

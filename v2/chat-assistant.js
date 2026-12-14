@@ -200,6 +200,7 @@
   };
   const choose=(topic,interactive=false,initialStage=-1)=>{
     if(!panel.hidden)agentTopic=topic.key;
+    syncQuestionTopic();
     clearAgentAction();
     reply.hidden=false;
     for(const b of buttons.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.topic===topic.key));
@@ -339,9 +340,18 @@
     questionState.action.replaceChildren();
     questionState.action.hidden=true;
   };
+  const syncQuestionTopic=()=>{
+    if(!questionState)return;
+    const topic=topics.find(item=>item.key===agentTopic);
+    questionState.context.hidden=!topic;
+    questionState.contextLabel.textContent=topic?"Bieżący temat: "+topic.name:"";
+    questionState.input.setAttribute("aria-describedby",topic?"ts-chat-context ts-chat-privacy":"ts-chat-privacy");
+  };
   const resetChoice=()=>{
     agentTopic="";
+    syncQuestionTopic();
     reply.hidden=true;
+    reply.replaceChildren();
     for(const [link,href,text] of defaultActions){
       link.href=href;link.textContent=text;link.removeAttribute("aria-label");
     }
@@ -429,7 +439,19 @@
       const examples=mk("details","chat-question-examples");
       const exampleButtons=mk("div","chat-question-example-buttons");
       examples.append(mk("summary","","Przykładowe pytania"),exampleButtons);
-      box.append(questionLabel,row,hint,examples,status);
+      const context=mk("div","chat-question-context");
+      context.hidden=true;
+      const contextLabel=mk("span","");
+      contextLabel.id="ts-chat-context";
+      const reset=mk("button","","Zacznij od nowa");
+      reset.type="button";
+      reset.addEventListener("click",()=>{
+        clearQuestionMode();
+        status.textContent="Poprzedni temat został wyczyszczony. Możesz zadać nowe pytanie.";
+        putQuestionInFocus();
+      });
+      context.append(contextLabel,reset);
+      box.append(context,questionLabel,row,hint,examples,status);
       const action=mk("section","chat-agent-action");
       action.hidden=true;
       action.setAttribute("aria-label","Następny krok");
@@ -468,7 +490,8 @@
       box.addEventListener("submit",event=>{event.preventDefault();ask(field.value);});
       intro.textContent="Bezpłatna pomoc automatyczna, nie rozmowa z doradcą. Zadaj pytanie albo wybierz temat.";
       intro.after(box,action);
-      questionState={input:field,status,examples,action};
+      questionState={input:field,status,examples,action,context,contextLabel};
+      syncQuestionTopic();
     }).catch(()=>{
       sheet.remove();
     }).finally(()=>{questionLoading=false;});

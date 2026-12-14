@@ -370,3 +370,14 @@
  .local-mining-page .local-area-switch>a{flex:1 1 100%;justify-content:center;text-align:center}
 }
 @media print{.local-mining-page .local-area-switch{display:none!important}}
+
+/* Names are a native readable list, whether or not filtering is available. */
+.local-mining-page #miejscowosci .local-place-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));column-gap:20px;row-gap:6px;margin:12px 0;padding-inline-start:22px;line-height:1.55}
+.local-mining-page #miejscowosci .local-place-list li{overflow-wrap:anywhere}
+.local-mining-page #miejscowosci .local-place-list li[hidden],.local-mining-page .local-place-filter[hidden]{display:none!important}
+.local-mining-page .local-place-filter{margin-top:12px}
+.local-mining-page .local-place-filter label{display:block;color:#193e4f;font-weight:750;margin-bottom:6px}
+.local-mining-page .local-place-filter input{box-sizing:border-box;width:min(100%,380px);min-height:44px;padding:8px 11px;border:1px solid #8da7b4;border-radius:8px;background:#fff;color:#17384e;font:inherit;font-size:16px}
+.local-mining-page .local-place-filter input:focus-visible{outline:3px solid #416f87;outline-offset:3px}
+.local-mining-page .local-place-filter [role="status"]{margin:5px 0;color:#415e6c;font-size:.88rem}
+@media print{.local-mining-page .local-place-filter{display:none!important}}

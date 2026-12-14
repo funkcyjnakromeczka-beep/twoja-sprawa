@@ -160,6 +160,17 @@
   for(const tab of tabs)tab.setAttribute("aria-pressed",String(tab.dataset.searchCategory===category));
  };
  const restart=()=>{visibleLimit=pageSize;render();};
+ // Fixed public examples still have usable URLs for opening in another tab.
+ for(const link of host.querySelectorAll('.search-hints a[href^="?q="]')){
+  const sample=new URLSearchParams(link.getAttribute("href")).get("q");
+  if(!sample)continue;
+  link.addEventListener("click",event=>{
+   if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||(event.button!==undefined&&event.button!==0))return;
+   event.preventDefault();
+   category="all";input.value=sample.slice(0,120);restart();
+   (results.firstElementChild||input).focus();
+  });
+ }
  input.addEventListener("input",restart);
  clearPhrase?.addEventListener("click",()=>{
   input.value="";

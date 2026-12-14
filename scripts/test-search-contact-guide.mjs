@@ -25,6 +25,7 @@ class MockNode{
  setAttribute(name,value){this.attributes[name]=value;}
  replaceChildren(...items){this.children=[...items];}
  append(...items){this.children.push(...items);}
+ getAttribute(name){return this.attributes[name]??null;}
  get firstElementChild(){return this.children[0]||null;}
  focus(){this.focused=true;}
 }
@@ -47,7 +48,9 @@ const selectorMap={
 };
 const host=new MockNode();
 host.querySelector=selector=>selectorMap[selector]||null;
-host.querySelectorAll=selector=>selector==="[data-search-category]"?tabs:[];
+const popular=new MockNode();popular.setAttribute("href","?q=renta+specjalna");
+host.querySelectorAll=selector=>selector==="[data-search-category]"?tabs:
+ selector.startsWith(".search-hints")?[popular]:[];
 const normalize=value=>String(value||"").toLocaleLowerCase("pl-PL").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ł","l").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
 const many=Array.from({length:32},(_,i)=>({id:"page:fixture-"+i,category:"szkody",href:"/v2/lokalnie/example"+i+".html",title:"Materiał "+i,description:"Opis artykułu"}));
 const engine={
@@ -66,6 +69,18 @@ assert.equal(suggestion.hidden,true,"Suggestion must not appear before any query
 assert.equal(direct.hidden,true,"Adviser shortcuts must not appear before a query");
 assert.equal(everywhere.hidden,true,"Scope-expansion button must not appear before a query");
 assert.equal(contact.href,"/kontakt");
+tabs.find(x=>x.dataset.searchCategory==="szkody").events.click();
+input.value="poprzednia fraza";input.events.input();
+popular.events.click({ctrlKey:true,preventDefault(){throw Error("Modified click must remain a native link");}});
+assert.equal(input.value,"poprzednia fraza");
+let intercepted=false;
+popular.events.click({button:0,preventDefault(){intercepted=true;}});
+assert.equal(intercepted,true);
+assert.equal(input.value,"renta specjalna");
+assert.equal(tabs[0].attributes["aria-pressed"],"true");
+assert.equal(results.firstElementChild.focused,true);
+assert.equal(window.location.search,"","Popular topic should not change the page address");
+reset.events.click();
 
 const check=(phrase,contactPath,topic,recipient="",phone="")=>{
  input.value=phrase;input.events.input();

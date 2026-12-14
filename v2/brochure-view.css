@@ -17,6 +17,12 @@
 .ts-brochure-actions .ts-brochure-share:hover{background:#f5e5cc;color:#2b2a2b!important}
 .ts-brochure-share-feedback{flex:0 0 100%;margin:0;color:#23445c;font-size:.88rem;line-height:1.5;overflow-wrap:anywhere}
 .ts-brochure-share-feedback:empty{display:none}
+.ts-brochure-share-manual{flex:0 0 100%;min-width:0;color:#23445c}
+.ts-brochure-share-manual[hidden]{display:none}
+.ts-brochure-share-manual label{display:block;margin-bottom:5px;font-weight:700}
+.ts-brochure-share-manual input{box-sizing:border-box;width:100%;min-height:44px;padding:8px 10px;border:1px solid #72899a;border-radius:8px;background:#fff;color:#18384e;font:inherit;font-size:16px}
+.ts-brochure-share-manual input:focus-visible{outline:3px solid #416f87;outline-offset:2px}
+
 .ts-brochure-actions :is(button,a):focus-visible{outline:3px solid #d4a75d;outline-offset:3px}
 .ts-brochure-spread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px auto;width:100%;min-height:600px;box-shadow:0 15px 43px rgba(17,39,47,.12);border:1px solid #e5ded1;background:#f8f6f0}
 .ts-brochure-spread .ts-brochure-panel{box-sizing:border-box;padding:28px;min-width:0;position:relative;background:#f8f6f0;overflow-wrap:anywhere}

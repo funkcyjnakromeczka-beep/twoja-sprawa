@@ -6,6 +6,7 @@
  const input=hub.querySelector("#hub-search");
  const count=hub.querySelector("[data-hub-count]");
  const empty=hub.querySelector("#hub-empty");
+ const clearPhrase=hub.querySelector("[data-hub-clear-phrase]");
  const clear=hub.querySelector("[data-hub-reset]");
  const expand=hub.querySelector("[data-hub-expand]");
  const contact=hub.querySelector("[data-hub-empty-contact]");
@@ -56,6 +57,7 @@
    const handoff=phrase?"#"+new URLSearchParams({szukaj:phrase}).toString():"";
    link.href="/szukaj"+(params.size?"?"+params.toString():"")+handoff;
   }
+  if(clearPhrase)clearPhrase.hidden=input.value==="";
   if(clear)clear.hidden=!input.value.trim()&&category==="all";
   for(const link of quickTopics){
    const active=category==="all"&&normalize(link.dataset.hubQuickQuery)===normalize(input.value.trim());
@@ -93,6 +95,9 @@
   update();focusResults();
  });
  input.addEventListener("input",update);
+ if(clearPhrase)clearPhrase.addEventListener("click",()=>{
+  input.value="";update();input.focus();
+ });
  if(clear)clear.addEventListener("click",()=>{
   input.value="";category="all";
   for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.hubFilter==="all"));

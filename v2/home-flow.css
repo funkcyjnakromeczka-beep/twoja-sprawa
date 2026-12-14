@@ -1136,6 +1136,11 @@
 .home-spot-actions .home-spot-play:hover{background:#24526f}
 .home-spot-actions>a:focus-visible{outline:3px solid #9a2940;outline-offset:3px}
 @media(max-width:520px){.home-campaign-spot{grid-template-columns:1fr;gap:13px}.home-campaign-spot>img{width:104px;margin-inline:auto}.home-spot-actions{align-items:flex-start}}
+.home-spot-transcript{margin-top:11px;border-top:1px solid #aebfca}
+.home-spot-transcript>summary{min-height:44px;box-sizing:border-box;padding:11px 3px;color:#173b55;font-weight:750;line-height:1.45;cursor:pointer}
+.home-spot-transcript>summary:focus-visible,.home-spot-transcript a:focus-visible{outline:3px solid #9a2940;outline-offset:2px}
+.home-campaign-spot .home-spot-transcript-body p{margin:0 0 8px;overflow-wrap:anywhere}
+.home-spot-transcript a{color:#173b55;text-underline-offset:3px;white-space:nowrap}
 @media print{.home-campaign-spot{break-inside:avoid}}
 
 /* GENTLE-MOTION-20261123 — smaller, faster scroll reveal and calm CTA feedback.

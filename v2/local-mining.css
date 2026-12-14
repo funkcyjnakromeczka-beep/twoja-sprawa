@@ -383,4 +383,10 @@
 .local-mining-page .local-place-filter input{box-sizing:border-box;width:min(100%,380px);min-height:44px;padding:8px 11px;border:1px solid #8da7b4;border-radius:8px;background:#fff;color:#17384e;font:inherit;font-size:16px}
 .local-mining-page .local-place-filter input:focus-visible{outline:3px solid #416f87;outline-offset:3px}
 .local-mining-page .local-place-filter [role="status"]{margin:5px 0;color:#415e6c;font-size:.88rem}
+.local-place-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.local-place-controls input{flex:1 1 11rem;min-width:0;max-width:380px}
+.local-place-controls input::-webkit-search-cancel-button{appearance:none}
+.local-place-reset{min-height:44px;padding:8px 12px;border:1px solid #8da7b4;border-radius:8px;background:#fff;color:#174e68;font:inherit;font-weight:700;cursor:pointer}
+.local-place-reset[hidden]{display:none}
+.local-place-reset:focus-visible{outline:3px solid #416f87;outline-offset:3px}
 @media print{.local-mining-page .local-place-filter{display:none!important}}

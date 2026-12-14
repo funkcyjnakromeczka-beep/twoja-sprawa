@@ -228,6 +228,7 @@
  .ts-brochure-quick-nav a:first-child{background:#15384d;color:#fff!important;border-color:#15384d}
  .ts-brochure-quick-nav a:focus-visible{outline:3px solid #b42e50;outline-offset:3px}
  .plan-page :is(#broszura,#broszura-dokumenty,#broszura-zasady,#broszura-kontakt,#plan-setup-title){scroll-margin-top:calc(var(--network-brand-height,84px) + 18px)}
+ .plan-page :is(#broszura-dokumenty,#broszura-zasady,#broszura-kontakt):focus-visible{outline:3px solid #a62c46;outline-offset:-3px}
 }
 @media screen and (max-width:700px){.ts-brochure-quick-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-page .plan-mode-links{grid-template-columns:minmax(0,1fr)}}
 @media screen and (max-width:350px){.ts-brochure-quick-nav{grid-template-columns:minmax(0,1fr)}}

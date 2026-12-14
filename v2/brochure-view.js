@@ -87,6 +87,7 @@
  const make=(tag,cls,content)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e;};
  const front=make("div","ts-brochure-spread ts-brochure-front");
  const rules=make("article","ts-brochure-panel ts-brochure-rules");rules.setAttribute("id","broszura-zasady");
+ rules.tabIndex=-1;rules.setAttribute("aria-label","Cztery zasady");
  rules.append(make("span","ts-brochure-overline","ZANIM ZACZNIESZ"),make("h3","", "Cztery zasady"));
  d.rules.forEach(([head,body],i)=>{
   const row=make("div","ts-brochure-rule");
@@ -96,6 +97,7 @@
  });
  rules.append(make("p","ts-brochure-signature","TWOJA SPRAWA  •  SuccessTree"));
  const contacts=make("article","ts-brochure-panel ts-brochure-contact");contacts.setAttribute("id","broszura-kontakt");
+ contacts.tabIndex=-1;contacts.setAttribute("aria-label","Dane kontaktowe");
  contacts.append(make("span","ts-brochure-overline","JAK PRZEKAZAĆ MATERIAŁY"),make("h3","", "Prześlij to, co już masz"),make("p","ts-brochure-intro",d.transfer),make("span","ts-brochure-overline","TWÓJ KONTAKT"),make("h4","ts-brochure-advisor",d.advisor.name),make("p","ts-brochure-agent","Przedstawiciel współpracujący z VOTUM • "+d.advisor.agent));
  const details=[["TELEFON",d.advisor.phone,"tel:"+d.advisor.dial],["E-MAIL",d.advisor.email,"mailto:"+d.advisor.email],["STRONA WWW","twoja-sprawa.pages.dev","https://twoja-sprawa.pages.dev/"]];
  if(d.social)details.push(["KANAŁ SPOŁECZNOŚCIOWY",d.social,"https://"+d.social]);
@@ -119,6 +121,7 @@
  bottom.append(make("strong","","Nie musisz mieć wszystkiego."),make("p","","Wystarczy zacząć od tego, co już posiadasz."),make("small","","Twoja Sprawa — SuccessTree, niezależna działalność współpracująca z VOTUM. Materiał informacyjny."));
  cover.append(coverTop,emblem,bottom);front.append(rules,contacts,cover);
  const back=make("div","ts-brochure-spread ts-brochure-back");back.setAttribute("id","broszura-dokumenty");
+ back.tabIndex=-1;back.setAttribute("role","region");back.setAttribute("aria-label","Lista dokumentów");
  d.panels.forEach(([kicker,title,groups,note],i)=>{
   const panel=make("article","ts-brochure-panel ts-brochure-document");
   panel.append(make("span","ts-brochure-overline",String(i+1)+"  •  "+kicker),make("h3","",title));

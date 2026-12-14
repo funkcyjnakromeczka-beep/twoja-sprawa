@@ -106,6 +106,9 @@
 .faq-page .query-field-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);display:flex;color:#365f76;pointer-events:none}
 .faq-page #faq-search{box-sizing:border-box;padding-left:53px;font-size:16px;min-height:58px;border-radius:12px;border-color:#819daa}
 .faq-page #faq-search:focus-visible{outline:3px solid #416f87;outline-offset:3px}
+.faq-page .faq-search-controls[hidden],.faq-page .faq-static-hint[hidden]{display:none!important}
+.faq-page .faq-static-hint{margin:0 0 16px;color:#405f6b;line-height:1.55}
+@media print{.faq-page .faq-search-controls,.faq-page .faq-static-hint{display:none!important}}
 .faq-page .query-filter-heading{margin:18px 0 8px;font-weight:750;font-size:.9rem;color:#274c60}
 .faq-page .faq-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px}
 .faq-page .faq-filters button{min-width:0;min-height:48px;border-radius:9px;text-align:left;white-space:normal;padding:10px 12px;overflow-wrap:anywhere}

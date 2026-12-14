@@ -4,6 +4,8 @@
  const root=document.querySelector("[data-faq-hub]");
  if(!root)return;
  const search=root.querySelector("#faq-search");
+ const searchControls=root.querySelector("[data-faq-search-controls]");
+ const staticHint=root.querySelector("[data-faq-static-hint]");
  const count=root.querySelector("[data-faq-count]");
  const empty=root.querySelector("[data-faq-empty]");
  const reset=root.querySelector("[data-faq-reset]");
@@ -54,6 +56,8 @@
  const known=filters.map(button=>button.dataset.faqFilter);
  if(requested!=="all"&&known.includes(requested))choose(requested);
  else refresh();
+ if(searchControls)searchControls.hidden=false;
+ if(staticHint)staticHint.hidden=true;
  // Udostępnianie pojedynczych odpowiedzi bez konta, cookies i zewnętrznego API.
  // W odnośniku pomijamy parametry UTM oraz pozostałe dane z aktualnego URL.
  for(const card of cards){

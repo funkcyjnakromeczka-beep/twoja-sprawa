@@ -10,7 +10,18 @@
  const normal=value=>value.toLocaleLowerCase("pl-PL").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ł","l").trim().replace(/\s+/g," ");
  const values=[...list.querySelectorAll("li")].map(li=>[li,normal(li.textContent)]);
  if(!values.length)return;
+ const reset=document.createElement("button");
+ reset.type="button";
+ reset.className="local-place-reset";
+ reset.textContent="Wyczyść";
+ reset.setAttribute("aria-label","Wyczyść wyszukiwanie miejscowości");
+ reset.setAttribute("aria-controls",list.id);
+ const controls=document.createElement("div");
+ controls.className="local-place-controls";
+ input.before(controls);
+ controls.append(input,reset);
  const refresh=()=>{
+  reset.hidden=input.value==="";
   const text=normal(input.value);
   let count=0;
   for(const [li,name] of values){
@@ -21,6 +32,11 @@
   if(other)other.hidden=count!==0;
   status.textContent=count===0?"Nie znaleziono takiej nazwy w wykazie.":"Wyniki: "+count+" z "+values.length;
  };
+ reset.addEventListener("click",()=>{
+  input.value="";
+  input.focus({preventScroll:true});
+  refresh();
+ });
  input.addEventListener("input",refresh);
  window.addEventListener("pageshow",refresh);
  const reveal=()=>{

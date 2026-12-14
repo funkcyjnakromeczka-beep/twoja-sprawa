@@ -1,4 +1,4 @@
-/* Twoja Sprawa — bezpłatny przewodnik po usługach, bez gromadzenia danych i bez pozorowania rozmowy AI. */
+/* Twoja Sprawa — przewodnik; opcjonalne dopasowanie pytań odbywa się w przeglądarce. */
 (() => {
   "use strict";
   const script=document.currentScript;
@@ -117,7 +117,7 @@
   root.setAttribute("aria-label","Automatyczny przewodnik po usługach Twoja Sprawa");
   const toggle=document.createElement("button");
   toggle.type="button";toggle.className="chat-toggle";
-  toggle.textContent="Pomoc w wyborze";
+  toggle.textContent="Zapytaj o pomoc";
   toggle.setAttribute("aria-expanded","false");
   toggle.setAttribute("aria-controls","ts-help-panel");
   const panel=document.createElement("div");
@@ -157,6 +157,8 @@
     if(typeof window.CustomEvent==="function"&&typeof document.dispatchEvent==="function"){
       document.dispatchEvent(new window.CustomEvent("twoja-sprawa:chat-visibility",{detail:{open}}));
     }
+    if(open)loadQuestionMode();
+    else clearQuestionMode();
     if(focus){if(open)close.focus();else toggle.focus();}
     else if(!open&&hadFocusInside)toggle.focus({preventScroll:true});
   };
@@ -175,7 +177,8 @@
     if(topic.key==="szkody"&&["sciany","kostka"].includes(damageCode))address.searchParams.set("uszkodzenie",damageCode);
     return releasePath(address.pathname)+address.search+address.hash;
   };
-  const choose=(topic,interactive=false)=>{
+  const choose=(topic,interactive=false,initialStage=-1)=>{
+    reply.hidden=false;
     for(const b of buttons.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.topic===topic.key));
     reply.replaceChildren();
     const heading=mk("h3","chat-reply-title",topic.name);heading.setAttribute("tabindex","-1");
@@ -193,18 +196,21 @@
     const answer=mk("p","chat-stage-answer","Wybierz sytuację, aby zobaczyć ogólną wskazówkę.");
     answer.setAttribute("role","status");
     const stageTransfer=topic.key==="szkody"||topic.key==="swiadczenie";
+    const stageActions=[];
     for(const [question,text,stageCode,damageCode] of topic.stages){
       const btn=mk("button","chat-stage-choice",question);btn.type="button";
       btn.setAttribute("aria-pressed","false");
-      btn.addEventListener("click",()=>{
+      const applyStage=(move)=>{
         for(const item of stages.querySelectorAll("button"))item.setAttribute("aria-pressed",String(item===btn));
         answer.textContent=text;
         form.href=destination(topic,stageCode,damageCode);
         form.textContent=stageTransfer?"Przejdź do formularza z wybranym etapem ↗":"Przejdź do formularza kontaktowego ↗";
         contact.href=destination(topic,stageCode,damageCode);
         contact.textContent=stageTransfer?"✉ Zostaw kontakt — etap wybrany":"✉ Zostaw kontakt";
-        answer.scrollIntoView({block:"nearest",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-      });
+        if(move)answer.scrollIntoView({block:"nearest",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+      };
+      stageActions.push(applyStage);
+      btn.addEventListener("click",()=>applyStage(true));
       stages.append(btn);
     }
     const links=mk("div","chat-reply-links");
@@ -233,6 +239,7 @@
       +(skdEmailBody?"&body="+encodeURIComponent(skdEmailBody):"");
     emailAction.textContent=topic.key==="skd"?"✉ Wyślij umowę e-mailem":"✉ Napisz e-mail";
     if(interactive){heading.focus({preventScroll:true});heading.scrollIntoView({block:"start",behavior:"auto"});}
+    stageActions[initialStage]?.(false);
     emailAction.setAttribute("aria-label",topic.key==="skd"?"Wyślij umowę e-mailem do Wojciecha — dołącz pełną umowę SKD":("Napisz e-mail do "+(["swiadczenie","renty"].includes(topic.key)?"Pauliny":"Wojciecha")+" w sprawie: "+topic.name));
   };
   for(const topic of topics){
@@ -245,6 +252,73 @@
     btn.addEventListener("click",()=>choose(topic,true));
     buttons.append(btn);
   }
+  const defaultActions=[phone,contact,emailAction].map(link=>[link,link.getAttribute("href"),link.textContent]);
+  let questionState,questionLoading=false;
+  const clearQuestionMode=()=>{
+    if(!questionState)return;
+    questionState.input.value="";
+    questionState.status.textContent="";
+  };
+  const loadQuestionMode=()=>{
+    if(questionState||questionLoading||!script?.src)return;
+    questionLoading=true;
+    const scriptUrl=new URL(script.src);
+    const sheet=mk("link");
+    sheet.rel="stylesheet";
+    sheet.href=new URL("chat-conversation.css",scriptUrl).href;
+    document.head.append(sheet);
+    import(new URL("chat-intent.mjs",scriptUrl).href).then(({classifyQuestion})=>{
+      const box=mk("form","chat-question-form");
+      const questionLabel=mk("label","chat-question-label","Zadaj pytanie");
+      questionLabel.htmlFor="ts-chat-question";
+      const field=mk("input","chat-question-input");
+      field.id="ts-chat-question";
+      field.type="text";
+      field.maxLength=240;
+      field.required=true;
+      field.autocomplete="off";
+      field.placeholder="Np. pęka ściana przy oknie";
+      field.enterKeyHint="send";
+      field.setAttribute("aria-describedby","ts-chat-privacy");
+      const submit=mk("button","chat-question-submit","Zapytaj");
+      submit.type="submit";
+      const hint=mk("small","chat-question-hint","Pomocnik AI dobiera odpowiedź z poradnika. Nie wysyła pytania na serwer. Nie wpisuj danych osobowych ani medycznych. To nie jest porada w indywidualnej sprawie.");
+      hint.id="ts-chat-privacy";
+      const status=mk("p","chat-question-status");
+      status.setAttribute("role","status");
+      const row=mk("div","chat-question-row");
+      row.append(field,submit);
+      box.append(questionLabel,row,hint,status);
+      box.addEventListener("submit",event=>{
+        event.preventDefault();
+        const match=classifyQuestion(field.value.trim());
+        const topic=match.kind==="known"?topics.find(item=>item.key===match.topic):null;
+        if(!topic){
+          status.textContent=match.kind==="private"
+            ?"Usuń dane osobowe i wpisz tylko ogólne pytanie."
+            :"Nie udało się rozpoznać jednego tematu. Wpisz krótsze pytanie albo wybierz usługę z listy.";
+          if(match.kind==="private")field.value="";
+          reply.hidden=true;
+          for(const [link,href,text] of defaultActions){
+            link.href=href;link.textContent=text;link.removeAttribute("aria-label");
+          }
+          for(const button of buttons.querySelectorAll("button"))button.setAttribute("aria-pressed","false");
+          label.hidden=false;
+          buttons.hidden=false;
+          field.focus({preventScroll:true});
+          return;
+        }
+        field.value="";
+        status.textContent="Dopasowano temat: "+topic.name+".";
+        choose(topic,true,match.stage);
+      });
+      intro.textContent="Bezpłatna pomoc automatyczna, nie rozmowa z doradcą. Zadaj pytanie albo wybierz temat.";
+      intro.after(box);
+      questionState={input:field,status};
+    }).catch(()=>{
+      sheet.remove();
+    }).finally(()=>{questionLoading=false;});
+  };
   const url=window.location.pathname;
   const chosenInForm=(new URLSearchParams(window.location.search).get("usluga")||"").toLowerCase();
   const chosenTopic=topics.find(t=>(t.alias||t.key)===chosenInForm);

@@ -159,3 +159,10 @@
 .search-page .query-clear:hover{background:#e2eef2}
 .search-page .query-clear:focus-visible{outline:3px solid #416f87;outline-offset:2px}
 @media print{.search-page .query-clear{display:none!important}}
+
+/* Move directly from a typed question to the first result, without navigating. */
+.search-page .search-jump-results{display:inline-flex;align-items:center;min-height:44px;margin:9px 0 0;padding:7px 12px;color:#173b48;background:#fff;border:1px solid #8ba9ae;border-radius:9px;cursor:pointer;font:750 .9rem/1.35 system-ui,sans-serif}
+.search-page .search-jump-results[hidden]{display:none}
+.search-page .search-jump-results:hover{background:#ffedd0;border-color:#b99862}
+.search-page .search-jump-results:focus-visible{outline:3px solid #aa7831;outline-offset:3px}
+.search-page .site-search-card{scroll-margin-top:calc(var(--network-brand-height,70px) + 18px)}

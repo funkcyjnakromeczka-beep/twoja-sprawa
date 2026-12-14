@@ -83,8 +83,8 @@
 @media screen{
  .guide-article .mining-video-example{padding:clamp(16px,3vw,24px);background:#eff6f5;border:1px solid #acc3c2;border-inline-start:5px solid #246264;border-radius:12px}
  .mining-video-example .mining-video-kicker{margin:0 0 6px;color:#245358;font-weight:750;font-size:.88rem}
- .mining-video-example h2{margin-block:0 .5em}
- .mining-video-example p{max-width:67ch}
+ .guide-article .mining-video-example h2{margin-block:0 .5em;color:#17374b}
+ .guide-article .mining-video-example p:not(.mining-video-kicker){max-width:67ch;color:#294c59}
  .mining-video-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
  .mining-video-actions a{display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;box-sizing:border-box;white-space:normal}
  .mining-video-actions a:not(.btn){color:#173e55;font-weight:700;text-underline-offset:3px}

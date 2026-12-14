@@ -43,22 +43,40 @@
   const section=Boolean(target&&article.contains(target)&&target.matches("h2,h3,h4,h5,h6,section[id]")&&!target.closest("#formularz,[data-contact-form]"));
   return {url:base+(section?"#"+id:""),section,heading:section?target:null};
  };
- const copyLink=async({url,section},feedback)=>{
+ const copyRequests=new WeakMap();
+ const copyLink=async(target,feedback,button,isCurrent)=>{
+  const {url,section}=target;
+  const request={};
+  copyRequests.set(feedback,request);
+  const stillCurrent=()=>copyRequests.get(feedback)===request&&isCurrent();
   feedback.replaceChildren();
   try{
    if(!navigator.clipboard?.writeText)throw new Error("unavailable");
    await navigator.clipboard.writeText(url);
+   if(!stillCurrent())return;
    feedback.textContent=section?"Skopiowano link do wybranej sekcji poradnika.":"Skopiowano link do poradnika.";
   }catch{
+   if(!stillCurrent())return;
    const label=document.createElement("label");
    label.textContent="Skopiuj link ręcznie:";
    const input=document.createElement("input");
    input.type="text";input.readOnly=true;input.value=url;input.setAttribute("aria-label",section?"Adres sekcji poradnika":"Adres poradnika");
+   input.addEventListener("keydown",event=>{
+    if(event.key!=="Escape")return;
+    event.stopPropagation();
+    feedback.replaceChildren();
+    button.focus({preventScroll:true});
+   });
    label.append(input);feedback.append(label);
-   input.focus();input.select();
+   if(document.activeElement===button||document.activeElement===document.body){
+    input.focus();input.select();
+   }
   }
  };
- const copy=make("Kopiuj link",()=>copyLink(shareTarget(),status));
+ const copy=make("Kopiuj link",()=>{
+  const target=shareTarget();
+  return copyLink(target,status,copy,()=>shareTarget().url===target.url);
+ });
  copy.setAttribute("aria-label","Kopiuj link do poradnika lub aktualnie wybranej sekcji");
  tools.append(status);
  article.prepend(tools);
@@ -91,7 +109,8 @@
  sectionTools.append(sectionStatus);
  let sectionTarget=null;
  sectionCopy.addEventListener("click",()=>{
-  if(sectionTarget)return copyLink(sectionTarget,sectionStatus);
+  const target=sectionTarget;
+  if(target)return copyLink(target,sectionStatus,sectionCopy,()=>sectionTarget===target);
  });
  const updateSectionShare=()=>{
   if(contents&&window.location.hash==="#"+contents.id)contents.parentElement.open=true;

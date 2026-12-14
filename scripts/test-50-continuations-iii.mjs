@@ -13,8 +13,8 @@ const contents=Object.fromEntries(await Promise.all(files.map(async p=>[p,await 
 const faq=contents["v2/faq.html"],js=contents["v2/faq.js"],css=contents["v2/faq.css"],home=contents["v2/index.html"];
 const library=contents["v2/wiedza/index.html"],mining=contents["v2/uslugi/szkody-gornicze.html"];
 const support=contents["v2/uslugi/swiadczenie-wspierajace.html"];
-const pattern=/<article class="faq-card" data-faq-category="([^"]+)" id="([^"]+)"><span class="faq-tag">([^<]+)<\/span><details><summary>([^<]+)<\/summary><div class="faq-answer"><p>([^<]+)<\/p>([\s\S]*?)<\/div><\/details><\/article>/g;
-const entries=[...faq.matchAll(pattern)].map(match=>({category:match[1],id:match[2],tag:match[3],question:match[4],answer:match[5],sources:match[6]}));
+const pattern=/<article class="faq-card" data-faq-category="([^"]+)"><span class="faq-tag">([^<]+)<\/span><details><summary>([^<]+)<\/summary><div class="faq-answer" id="([^"]+)"><p>([^<]+)<\/p>([\s\S]*?)<\/div><\/details><\/article>/g;
+const entries=[...faq.matchAll(pattern)].map(match=>({category:match[1],id:match[4],tag:match[2],question:match[3],answer:match[5],sources:match[6]}));
 assert.equal(entries.length,29,"Expected 29 real FAQ entries");
 assert.equal(new Set(entries.map(item=>item.id)).size,29,"Question anchors must be unique across reordered categories");
 const allowed=new Set(["szkody","swiadczenie","renty","skd","przesyl","franki","kontakt"]);

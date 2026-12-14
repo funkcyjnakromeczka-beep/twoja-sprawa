@@ -603,11 +603,20 @@ try{
    " href="+await previewFaqLink.getAttribute("href").catch(()=>"(page changed)")+
    " cause="+String(error.message).slice(0,210));
  }
- if(!await searchPage.locator('[id^="pytanie-1-"] details[open]').count())throw Error("Linked FAQ answer did not expand automatically");
- const linkedFaq=searchPage.locator('[id^="pytanie-1-"]');
- await searchPage.waitForFunction(()=>document.activeElement?.matches('[id^="pytanie-1-"] summary'));
+ const linkedAnswer=searchPage.locator('.faq-answer[id^="pytanie-1-"]');
+ await linkedAnswer.waitFor({state:"visible"});
+ const linkedFaq=searchPage.locator('.faq-card:has(.faq-answer[id^="pytanie-1-"])');
+ await searchPage.waitForFunction(()=>document.activeElement?.matches('.faq-card:has(.faq-answer[id^="pytanie-1-"]) summary'));
  if(!await linkedFaq.getByRole("button",{name:"Udostępnij odpowiedź"}).isVisible())throw Error("Open FAQ missing its share action");
  if(await searchPage.locator('.faq-card details:not([open]) .faq-share-button:visible').count())throw Error("Closed FAQ answers must not show sharing actions");
+
+ const nativeFaq=await browser.newPage({viewport:{width:390,height:844},javaScriptEnabled:false});
+ await nativeFaq.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+ try{
+  await nativeFaq.goto(searchPage.url(),{waitUntil:"domcontentloaded"});
+  await nativeFaq.locator('details[open] .faq-answer[id^="pytanie-1-"]').waitFor({state:"visible"});
+  if(await nativeFaq.locator(".faq-card details[open]").count()!==1)throw Error("Direct FAQ link must open only its answer without scripts");
+ }finally{await nativeFaq.close();}
 
  await searchPage.goto(origin+"/szukaj.html",{waitUntil:"domcontentloaded"});
  await searchPage.locator("#site-search-input").fill("WZON");

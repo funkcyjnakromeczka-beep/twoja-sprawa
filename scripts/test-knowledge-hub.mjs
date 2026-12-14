@@ -29,13 +29,13 @@ const cards=[
 ];
 cards[0].textContent+=" Około 3 min czytania.";
 cards[0].querySelector=()=>({textContent:"Około 3 min czytania."});
-const input=new Node(),status=new Node(),empty=new Node(),reset=new Node();
+const input=new Node(),status=new Node(),empty=new Node(),reset=new Node(),clearPhrase=new Node();
 const fullSearch=[new Node(),new Node()];
 const expand=new Node(),emptyContact=new Node();
 const filters=["all","szkody","swiadczenie","skd","renty"].map(k=>new Node(k,{hubFilter:k}));
 const quickTopics=["pęknięcia","ugoda","decyzja WZON","renta","dokumenty SKD","słup"].map(q=>new Node(q,{hubQuickQuery:q}));
 const hub={
- querySelector:selector=>({"#hub-search":input,"[data-hub-count]":status,"#hub-empty":empty,"[data-hub-reset]":reset,"[data-hub-expand]":expand,"[data-hub-empty-contact]":emptyContact})[selector]||null,
+ querySelector:selector=>({"#hub-search":input,"[data-hub-count]":status,"#hub-empty":empty,"[data-hub-reset]":reset,"[data-hub-clear-phrase]":clearPhrase,"[data-hub-expand]":expand,"[data-hub-empty-contact]":emptyContact})[selector]||null,
  querySelectorAll:selector=>selector==="[data-hub-filter]"?filters:selector==="[data-hub-category]"?cards:selector==="[data-hub-full-search]"?fullSearch:selector==="[data-hub-quick-query]"?quickTopics:[]
 };
 runInNewContext(js,{document:{querySelector:sel=>sel==="[data-knowledge-hub]"?hub:null},String,URLSearchParams});
@@ -102,6 +102,21 @@ assert.equal(expand.hidden,false);
 assert.equal(emptyContact.hidden,false);
 assert.equal(emptyContact.href,"/v2/kontakt.html?usluga=szkody#formularz");
 assert.ok(emptyContact.textContent.includes("Wojciechem"));
+assert.equal(clearPhrase.hidden,false);
+input.focused=false;
+clearPhrase.events.click();
+assert.equal(input.value,"");
+assert.equal(input.focused,true,"Clearing the phrase returns to search");
+assert.equal(clearPhrase.hidden,true);
+assert.equal(reset.hidden,false,"Full reset remains available with a selected category");
+assert.equal(filters[1].attrs["aria-pressed"],"true","Clearing the phrase preserves category");
+assert.equal(status.textContent,"Widoczne: 1 artykuł");
+for(const link of fullSearch){
+ const target=new URL(link.href,"https://twoja-sprawa.pages.dev");
+ assert.equal(target.searchParams.get("temat"),"szkody");
+ assert.equal(target.hash,"","Cleared phrase must not persist in handoff");
+}
+
 input.value="WZON";input.events.input();
 assert.equal(empty.hidden,false);
 expand.events.click();

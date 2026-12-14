@@ -142,3 +142,8 @@ console.log("PRIORITY_SEO_METADATA_OK: 6 focused titles, aligned OpenGraph & 2 a
 
 
 
+
+const searchMarkup=await readFile("v2/szukaj.html","utf8");
+assert.match(searchMarkup, /data-search-jump-results aria-controls="search-results" hidden/);
+assert.match(siteSearch, /jump\.hidden=!phrase\|\|matched\.length===0/);
+assert.match(siteSearch, /event\.key!=="Enter"\|\|event\.isComposing/);

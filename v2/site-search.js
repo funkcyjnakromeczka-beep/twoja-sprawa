@@ -19,6 +19,7 @@
  const reset=host.querySelector("[data-search-reset]");
  const clearPhrase=host.querySelector("[data-search-clear-phrase]");
  const more=host.querySelector("[data-search-more]");
+ const jump=host.querySelector("[data-search-jump-results]");
  const tabs=[...host.querySelectorAll("[data-search-category]")];
  if(!input||!results||!counter||!empty||!reset||!tabs.length)return;
  const contactByTopic={
@@ -157,6 +158,7 @@
   if(searchEverywhere)searchEverywhere.hidden=!widerMatches;
   reset.hidden=!phrase&&category==="all";
   if(clearPhrase)clearPhrase.hidden=input.value.length===0;
+  if(jump)jump.hidden=!phrase||matched.length===0;
   for(const tab of tabs)tab.setAttribute("aria-pressed",String(tab.dataset.searchCategory===category));
  };
  const restart=()=>{visibleLimit=pageSize;render();};
@@ -171,7 +173,20 @@
    (results.firstElementChild||input).focus();
   });
  }
+ const focusResults=()=>{
+  if(!input.value.trim()||!results.firstElementChild)return false;
+  const first=results.firstElementChild;
+  first.focus({preventScroll:true});
+  first.scrollIntoView({block:"start",behavior:"instant"});
+  return true;
+ };
+ jump?.addEventListener("click",focusResults);
  input.addEventListener("input",restart);
+ input.addEventListener("keydown",event=>{
+  if(event.defaultPrevented||event.key!=="Enter"||event.isComposing||event.keyCode===229||
+     event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  if(focusResults())event.preventDefault();
+ });
  clearPhrase?.addEventListener("click",()=>{
   input.value="";
   restart();

@@ -102,3 +102,13 @@ change.events.click();
 const replyTitle=visit(result,n=>n.className==="chat-reply-title");
 assert.equal(replyTitle.attrs.tabindex,"-1");
 assert.ok(source.includes("choose(topic,true)")&&source.includes("heading.focus({preventScroll:true})"));
+
+// Specific stage references must land on real editorial anchors.
+const stageResources=source.match(/const stageResources=\{([\s\S]*?)\n  \};/);
+assert.ok(stageResources,"Missing stage guide link catalog");
+const resources=Array.from(stageResources[1].matchAll(/"([^"]+\.html)#([^"]+)"/g));
+assert.equal(resources.length,7);
+for(const [,path,anchor] of resources){
+ const html=await readFile("v2/"+path,"utf8");
+ assert.ok(html.includes('id="'+anchor+'"'),"Stage guide anchor not found: "+path+"#"+anchor);
+}

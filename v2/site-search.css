@@ -166,3 +166,4 @@
 .search-page .search-jump-results:hover{background:#ffedd0;border-color:#b99862}
 .search-page .search-jump-results:focus-visible{outline:3px solid #aa7831;outline-offset:3px}
 .search-page .site-search-card{scroll-margin-top:calc(var(--network-brand-height,70px) + 18px)}
+.search-page #zapytaj{scroll-margin-top:calc(var(--network-brand-height,70px) + 18px)}

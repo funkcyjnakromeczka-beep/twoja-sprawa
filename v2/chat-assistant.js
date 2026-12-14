@@ -157,6 +157,8 @@
   panel.append(header,content,actions);
   root.append(toggle,panel);
   document.body.append(root);
+  const directEntry=document.getElementById("zapytaj");
+  let returnTo=toggle;
   const setOpen=(open,focus=true)=>{
     const hadFocusInside=panel.contains(document.activeElement);
     panel.hidden=!open;root.classList.toggle("is-open",open);
@@ -168,8 +170,18 @@
     }
     if(open)loadQuestionMode();
     else clearQuestionMode();
-    if(focus){if(open)close.focus();else toggle.focus();}
-    else if(!open&&hadFocusInside)toggle.focus({preventScroll:true});
+    if(focus){if(open)close.focus();else returnTo.focus();}
+    else if(!open&&hadFocusInside)returnTo.focus({preventScroll:true});
+    if(!open){
+      if(directEntry&&window.location.hash==="#zapytaj"){
+        try{
+          const address=new URL(window.location.href);
+          address.hash="";
+          window.history.replaceState(window.history.state,"",address.href);
+        }catch{}
+      }
+      returnTo=toggle;
+    }
   };
   toggle.addEventListener("click",()=>setOpen(panel.hidden));
   close.addEventListener("click",()=>setOpen(false));
@@ -481,6 +493,24 @@
   const videoArea=document.getElementById("filmy");
   // The homepage hero already contains two prominent service paths and a mobile
   // contact bar. Hide the idle chat bubble there to avoid blocking the cards.
+  if(directEntry){
+    directEntry.href="#zapytaj";
+    directEntry.setAttribute("aria-controls",panel.id);
+    const openFromLink=()=>{returnTo=directEntry;setOpen(true);};
+    directEntry.addEventListener("click",event=>{
+      if(event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||event.button!==0)return;
+      event.preventDefault();
+      openFromLink();
+    });
+    const checkHash=()=>{if(window.location.hash==="#zapytaj")openFromLink();};
+    window.addEventListener("hashchange",checkHash);
+    if(window.location.hash==="#zapytaj"&&document.readyState!=="complete"){
+      // Initial native fragment focus runs after deferred scripts; open after it.
+      window.addEventListener("load",()=>window.requestAnimationFrame(checkHash),{once:true});
+    }else{
+      checkHash();
+    }
+  }
   const homeHero=document.querySelector?.("body.premium-v2 .hero-glamour");
   if(homeHero)root.classList.toggle("is-hero-area",true);
   for(const [target,className] of [[contactArea,"is-contact-area"],[videoArea,"is-video-area"],[homeHero,"is-hero-area"]]){

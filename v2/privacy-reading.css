@@ -1,0 +1,7 @@
+/* Privacy information: readable links, including long addresses on narrow screens. */
+.privacy-page main{overflow-wrap:anywhere}
+.privacy-page .privacy-toc h2{color:#18384e;font:800 1.15rem/1.35 system-ui,sans-serif;margin:0}
+.privacy-page .privacy-toc{scroll-margin-top:calc(var(--network-brand-height,76px) + 18px)}
+.privacy-page .privacy-toc:focus-visible{outline:2px solid #936322;outline-offset:3px}
+.privacy-page .privacy-toc li>a{min-height:44px}
+@media(max-width:360px){.privacy-page header nav{flex-wrap:wrap;justify-content:center;gap:8px 13px}}

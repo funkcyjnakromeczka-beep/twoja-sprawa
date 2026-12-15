@@ -458,7 +458,14 @@
       action.hidden=true;
       action.setAttribute("aria-label","Następny krok");
       const ask=question=>{
-        const match=interpretQuestion(question.trim(),agentTopic);
+        const phrase=question.trim();
+        if(!phrase){
+          field.value="";
+          status.textContent="Wpisz pytanie albo wybierz przykładowe.";
+          field.focus({preventScroll:true});
+          return;
+        }
+        const match=interpretQuestion(phrase,agentTopic);
         const topic=match.topic?topics.find(item=>item.key===match.topic):null;
         clearAgentAction();
         if(match.kind==="action"&&topic&&showAgentAction(match.action,topic)){

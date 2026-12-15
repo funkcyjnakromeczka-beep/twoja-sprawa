@@ -37,3 +37,8 @@
 .chat-assistant .chat-question-context[hidden]{display:none}
 .chat-assistant .chat-question-context button{min-height:44px;padding:6px 9px;border:1px solid #718a97;border-radius:8px;background:#fff;color:#17364a;font:inherit;cursor:pointer}
 .chat-assistant .chat-question-context button:focus-visible{outline:2px solid #9a2940;outline-offset:2px}
+
+/* Keep the matched first step readable on short phones without covering the toggle. */
+@media screen and (max-width:480px) and (max-height:700px){
+ .search-page .chat-assistant .chat-panel{max-height:calc(100dvh - 92px)}
+}

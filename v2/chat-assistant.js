@@ -491,7 +491,10 @@
         status.textContent="Dopasowano temat: "+topic.name+". Możesz dopytać o dokumenty, formularz lub telefon.";
         choose(topic,true,match.stage);
       };
-      for(const question of ["Pęka ściana przy oknie","Mam decyzję WZON","Jakie dokumenty do SKD?"]){
+      for(const question of [
+        "Pęka ściana przy oknie","Mam decyzję WZON","Jakie dokumenty do SKD?",
+        "Chcę podwyższyć rentę powypadkową","Spłaciłem kredyt CHF","Na działce stoi słup"
+      ]){
         const button=mk("button","",question);
         button.type="button";
         button.addEventListener("click",()=>ask(question));

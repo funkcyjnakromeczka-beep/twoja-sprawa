@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 
 const facebookMining="https://www.facebook.com/szkodygornicze.pomoc/";
-const tiktokMining="https://www.tiktok.com/@w.o.votum";
+const tiktokMining="https://www.tiktok.com/@szkodygornicze.wojciech";
 const facebookGroup="https://www.facebook.com/groups/4385749378342889/";
 const miningGroup="https://www.facebook.com/groups/1023966800026919/";
 const supportGroup="https://www.facebook.com/groups/twojasprawa.swiadczenia.renty";

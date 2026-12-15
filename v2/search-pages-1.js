@@ -86,7 +86,7 @@ window.TwojaSprawaSearchPages1=[
     "title": "Słupy i linie na działce — lista kontrolna właściciela",
     "description": "Jak przygotować informacje o urządzeniach przesyłowych na działce przed analizą służebności przesyłu.",
     "category": "przesyl",
-    "keywords": "Słupy i linie na działce — lista kontrolna właściciela v2 poradniki sluzebnosc przesylu dzialka html Sluzebnosc Przesylu Dzialka"
+    "keywords": "Słupy i linie na działce — lista kontrolna właściciela v2 poradniki sluzebnosc przesylu dzialka html Sluzebnosc Przesylu Dzialka kabel nad moją działką przewody nad moją działką słup na posesji słup na moim gruncie"
   },
   {
     "id": "page:v2/poradniki/swiadczenie-wspierajace-pierwsze-kroki.html",

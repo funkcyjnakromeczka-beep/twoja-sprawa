@@ -316,13 +316,15 @@ assert.equal((segment.match(/<span class="project-symbol" aria-hidden="true"><sv
 assert.ok(css.includes(".hero-action-row>a:focus-visible")&&css.includes(".primary-card .project-symbol svg"));
 
 // Compact native section navigation on all six service pages. No script required.
-for(const [slug,guide,label,person] of [["szkody-gornicze","/v2/wiedza/drobne-pekniecia-szkody-gornicze.html","Dokumentacja szkody","Wojciech"],["swiadczenie-wspierajace","/v2/wiedza/swiadczenie-wspierajace-2026-wzon-zus.html","Poradnik WZON i ZUS","Paulina"],["kredyty-pln","/v2/wiedza/kredyt-pln-dokumenty-skd.html","Dokumenty do SKD","Wojciech"],["renty-powypadkowe","/v2/wiedza/renta-powypadkowa-dokumenty.html","Dokumenty do renty","Paulina"],["kredyty-frankowe","/v2/poradniki/frankowicze-lista-kontrolna.html","Dokumenty kredytu CHF","Wojciech"],["sluzebnosc-przesylu","/v2/wiedza/sluzebnosc-przesylu-slup-na-dzialce.html","Poradnik właściciela","Wojciech"]]){
+for(const [slug,guide,label,person] of [["szkody-gornicze","/v2/wiedza/drobne-pekniecia-szkody-gornicze.html","Dokumentacja szkody","Wojciech"],["swiadczenie-wspierajace","/v2/wiedza/swiadczenie-wspierajace-2026-wzon-zus.html","Poradnik WZON i ZUS","Paulina"],["kredyty-pln","/v2/wiedza/kredyt-pln-dokumenty-skd.html#tresc-lista-dokumentow-na-poczatek","Dokumenty do SKD","Wojciech"],["renty-powypadkowe","/v2/wiedza/renta-powypadkowa-dokumenty.html","Dokumenty do renty","Paulina"],["kredyty-frankowe","/v2/poradniki/frankowicze-lista-kontrolna.html","Dokumenty kredytu CHF","Wojciech"],["sluzebnosc-przesylu","/v2/wiedza/sluzebnosc-przesylu-slup-na-dzialce.html","Poradnik właściciela","Wojciech"]]){
  const source=await readFile("v2/uslugi/"+slug+".html","utf8");
  const navigation=source.match(/<nav class="service-section-nav wrap"[\s\S]*?<\/nav>/)?.[0]||"";
  assert.ok(navigation.includes('aria-label="Szybka nawigacja po usłudze"'));
  assert.equal((navigation.match(/<a href="/g)||[]).length,6,"Service navigation includes six verified reading, brochure and contact links");
  assert.ok(navigation.includes('href="'+guide+'"')&&navigation.includes("Opiekun: "+person));
- await access(guide.slice(1));
+ const [guideFile,guideAnchor]=guide.slice(1).split("#");
+ await access(guideFile);
+ if(guideAnchor)assert.ok((await readFile(guideFile,"utf8")).includes('id="'+guideAnchor+'"'),"Missing guide navigation target: "+guide);
  for(const [,id] of navigation.matchAll(/href="#([^"]+)"/g))assert.ok(source.includes('id="'+id+'"'),"Missing service navigation target: "+slug+"#"+id);
 }
 const navCSS=await readFile("v2/seo-answers.css","utf8");

@@ -90,6 +90,20 @@ for (const query of [
  }
 }
 
+// Everyday support questions should find the existing self-assessment guide.
+for (const query of [
+ "pomoc przy schodach",
+ "chodzenie o kuli",
+ "pomoc przy ubieraniu",
+ "pomoc przy zakupach"
+]) {
+ for (const category of ["all","swiadczenie"]) {
+  const match=engine.search(query,category,1)[0];
+  assert.equal(match?.href,"/v2/wiedza/swiadczenie-wspierajace-dokumenty.html",query+" should find the self-assessment guide");
+  assert.ok(!match?.similar,query+" should be indexed using the reader's words");
+ }
+}
+
 // User-facing search examples must lead to actual results, not empty states.
 // These six pathways are deliberately independent of the category filters.
 const liveExamples=[

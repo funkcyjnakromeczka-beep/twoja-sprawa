@@ -110,7 +110,7 @@ window.TwojaSprawaSearchPages2=[
     "title": "Świadczenie wspierające: kwestionariusz samooceny WZON",
     "description": "Jak opisać codzienne funkcjonowanie przed oceną WZON? Sprawdź, jak przygotować własne notatki, kwestionariusz samooceny i dokumenty.",
     "category": "swiadczenie",
-    "keywords": "Świadczenie wspierające — jak przygotować informacje do oceny potrzeby wsparcia? v2 wiedza swiadczenie wspierajace dokumenty html Swiadczenie Wspierajace Dokumenty"
+    "keywords": "Świadczenie wspierające — jak przygotować informacje do oceny potrzeby wsparcia? v2 wiedza swiadczenie wspierajace dokumenty html Swiadczenie Wspierajace Dokumenty Pomoc przy schodach, chodzenie o kuli, pomoc przy ubieraniu i zakupach."
   },
   {
     "id": "page:v2/wiedza/swiadczenie-wspierajace-wzon-zus.html",

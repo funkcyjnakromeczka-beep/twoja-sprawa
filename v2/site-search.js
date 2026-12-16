@@ -11,6 +11,7 @@
  const emptyTitle=host.querySelector("[data-search-empty-title]");
  const emptyDescription=host.querySelector("[data-search-empty-description]");
  const emptyContact=host.querySelector("[data-search-contact]");
+ const emptyChat=host.querySelector("[data-search-chat]");
  const emptySuggestion=host.querySelector("[data-search-suggestion]");
  const emptyDirect=host.querySelector("[data-search-direct]");
  const emptyPhone=host.querySelector("[data-search-direct-phone]");
@@ -156,10 +157,14 @@
   // A query under a narrow filter may have relevant results elsewhere.
   // Offer a one-tap scope change while retaining the visitor's exact phrase.
   if(searchEverywhere)searchEverywhere.hidden=!widerMatches;
+  syncEmptyChat();
   reset.hidden=!phrase&&category==="all";
   if(clearPhrase)clearPhrase.hidden=input.value.length===0;
   if(jump)jump.hidden=!phrase||matched.length===0;
   for(const tab of tabs)tab.setAttribute("aria-pressed",String(tab.dataset.searchCategory===category));
+ };
+ const syncEmptyChat=()=>{
+  if(emptyChat)emptyChat.hidden=empty.hidden||searchEverywhere?.hidden===false||document.getElementById("zapytaj")?.getAttribute("href")!=="#zapytaj";
  };
  const restart=()=>{visibleLimit=pageSize;render();};
  // Fixed public examples still have usable URLs for opening in another tab.
@@ -209,6 +214,8 @@
   category="all";input.value="";restart();input.focus();
  });
  render();
+ // The deferred chat assistant is initialized after the search script.
+ window.addEventListener("DOMContentLoaded",syncEmptyChat,{once:true});
  // Reveal interactive controls only after the local search engine
  // successfully populated results; otherwise show the static service links.
  host.dataset.searchReady="true";

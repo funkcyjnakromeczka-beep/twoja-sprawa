@@ -75,7 +75,14 @@
   feedback.className="faq-share-feedback";feedback.setAttribute("role","status");
   feedback.setAttribute("aria-live","polite");
   const holder=document.createElement("div");holder.className="faq-share-tools";
-  holder.append(share,feedback);details.append(holder);
+  const back=document.createElement("button");
+  back.type="button";back.className="faq-share-button";
+  back.textContent="Wróć do wyszukiwania pytań";
+  back.addEventListener("click",()=>{
+   search.focus({preventScroll:true});
+   search.scrollIntoView({block:"center",behavior:"instant"});
+  });
+  holder.append(share,back,feedback);details.append(holder);
   let pending=null;
   details.addEventListener("toggle",()=>{
    if(!details.open){

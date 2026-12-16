@@ -18,10 +18,9 @@
  status.className="article-reading-message";
  status.setAttribute("role","status");
  status.setAttribute("aria-live","polite");
- const grow=make("A+ Większy tekst",()=>{
+ const grow=make("Większy tekst",()=>{
   const expanded=article.classList.toggle("reading-large");
   grow.setAttribute("aria-pressed",String(expanded));
-  grow.textContent=expanded?"A− Zwykły tekst":"A+ Większy tekst";
   status.textContent=expanded?"Powiększono tekst poradnika.":"Przywrócono zwykłą wielkość tekstu.";
  });
  grow.setAttribute("aria-pressed","false");

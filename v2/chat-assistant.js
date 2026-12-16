@@ -164,6 +164,7 @@
     const hadFocusInside=panel.contains(document.activeElement);
     panel.hidden=!open;root.classList.toggle("is-open",open);
     toggle.setAttribute("aria-expanded",String(open));
+    directEntry?.setAttribute("aria-expanded",String(open));
     // Keep homepage call shortcuts from covering the open guide on older
     // mobile browsers without CSS :has(). No analytics or user data sent.
     if(typeof window.CustomEvent==="function"&&typeof document.dispatchEvent==="function"){
@@ -547,6 +548,7 @@
   if(directEntry){
     directEntry.href="#zapytaj";
     directEntry.setAttribute("aria-controls",panel.id);
+    directEntry.setAttribute("aria-expanded",String(!panel.hidden));
     const openFromLink=()=>{returnTo=directEntry;setOpen(true);};
     directEntry.addEventListener("click",event=>{
       if(event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||event.button!==0)return;

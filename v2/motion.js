@@ -14,6 +14,9 @@ const nav=document.querySelector('.main-nav');const trigger=document.querySelect
   };
   setMenu(false);
   trigger.addEventListener("click",()=>setMenu(!isMenuOpen()));
+  document.addEventListener("focusin",event=>{
+    if(isMenuOpen()&&!nav.contains(event.target)&&!trigger.contains(event.target))setMenu(false);
+  });
   nav.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false);});
   document.addEventListener("pointerdown",e=>{
     if(!nav.contains(e.target)&&!trigger.contains(e.target))setMenu(false);

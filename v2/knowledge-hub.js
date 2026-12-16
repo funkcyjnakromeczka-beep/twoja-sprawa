@@ -104,7 +104,15 @@
   for(const button of buttons)button.setAttribute("aria-pressed",String(button.dataset.hubFilter==="all"));
   update();focusResults();
  });
+ input.setAttribute("enterkeyhint","search");
  input.addEventListener("input",update);
+ input.addEventListener("keydown",event=>{
+  if(event.defaultPrevented||event.key!=="Enter"||event.isComposing||event.keyCode===229||
+     event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!normalize(input.value))return;
+  event.preventDefault();
+  update();
+  focusResults();
+ });
  if(clearPhrase)clearPhrase.addEventListener("click",()=>{
   input.value="";update();input.focus();
  });

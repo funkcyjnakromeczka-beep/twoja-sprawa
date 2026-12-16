@@ -22,10 +22,10 @@
  controls.append(input,reset);
  const refresh=()=>{
   reset.hidden=input.value==="";
-  const text=normal(input.value);
+  const terms=normal(input.value).split(/[\s\u2010-\u2014-]+/u).filter(Boolean);
   let count=0;
   for(const [li,name] of values){
-   const match=name.includes(text);
+   const match=terms.every(term=>name.includes(term));
    li.hidden=!match;
    if(match)count++;
   }

@@ -58,9 +58,18 @@
  }
  pageUrl.search="";
  pageUrl.hash="";
- const shareData={title:heading?.textContent?.trim()||document.title,url:pageUrl.href};
+ const publicSections=new Set(["checklist-title","mining-video-title","mining-log-title"]);
+ const shareDetails=()=>{
+  const selected=window.location.hash.slice(1);
+  const target=publicSections.has(selected)?document.getElementById(selected):null;
+  const section=target&&article.contains(target);
+  return {
+   title:(section?target.textContent:heading?.textContent)?.trim()||document.title,
+   url:pageUrl.href+(section?"#"+selected:"")
+  };
+ };
  const nativeShare=typeof navigator.share==="function"&&
-  (typeof navigator.canShare!=="function"||navigator.canShare(shareData));
+  (typeof navigator.canShare!=="function"||navigator.canShare(shareDetails()));
  shareButton.textContent=nativeShare?"Udostępnij poradnik":"Kopiuj link do poradnika";
  const message=document.createElement("span");
  message.className="guide-copy-status";
@@ -72,7 +81,7 @@
  const input=document.createElement("input");
  input.type="text";
  input.readOnly=true;
- input.value=shareData.url;
+ input.value=pageUrl.href;
  fallback.append(input);
  input.addEventListener("keydown",event=>{
   if(event.key!=="Escape")return;
@@ -85,6 +94,8 @@
   if(sharing)return;
   sharing=true;
   const startingFocus=document.activeElement;
+  const shareData=shareDetails();
+  input.value=shareData.url;
   fallback.hidden=true;
   message.textContent="";
   try{

@@ -215,7 +215,7 @@
  });
  render();
  // The deferred chat assistant is initialized after the search script.
- window.addEventListener("DOMContentLoaded",syncEmptyChat,{once:true});
+ if(emptyChat)window.addEventListener("DOMContentLoaded",syncEmptyChat,{once:true});
  // Reveal interactive controls only after the local search engine
  // successfully populated results; otherwise show the static service links.
  host.dataset.searchReady="true";

@@ -33,10 +33,17 @@
   if(other)other.hidden=count!==0;
   status.textContent=count===0?"Nie znaleziono takiej nazwy w wykazie.":"Wyniki: "+count+" z "+values.length;
  };
- reset.addEventListener("click",()=>{
+ const clearPlace=()=>{
   input.value="";
   input.focus({preventScroll:true});
   refresh();
+ };
+ reset.addEventListener("click",clearPlace);
+ input.addEventListener("keydown",event=>{
+  if(event.defaultPrevented||event.key!=="Escape"||event.isComposing||event.keyCode===229||
+     event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!input.value)return;
+  event.preventDefault();
+  clearPlace();
  });
  input.addEventListener("input",refresh);
  window.addEventListener("pageshow",refresh);

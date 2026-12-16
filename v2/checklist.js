@@ -6,6 +6,8 @@
   const progress=root.querySelector("[data-checklist-progress]");
   const progressLine=progress?.closest(".checklist-progress");
   if(!checks.length||!progressLine)continue;
+  // Announce the full sentence, not only the changing numbers.
+  progressLine.setAttribute("aria-atomic","true");
   const meter=document.createElement("progress");
   meter.className="checklist-meter";
   meter.max=checks.length;

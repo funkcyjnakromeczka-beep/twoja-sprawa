@@ -193,14 +193,15 @@
   input.focus();
  };
  input.addEventListener("keydown",event=>{
-  if(event.defaultPrevented||event.isComposing||event.keyCode===229||
+  if(event.defaultPrevented||event.key!=="Enter"||event.isComposing||event.keyCode===229||
      event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-  if(event.key==="Escape"&&input.value.length){
-   event.preventDefault();
-   clearSearchPhrase();
-   return;
-  }
-  if(event.key==="Enter"&&focusResults())event.preventDefault();
+  if(focusResults())event.preventDefault();
+ });
+ input.addEventListener("keydown",event=>{
+  if(event.defaultPrevented||event.key!=="Escape"||event.isComposing||event.keyCode===229||
+     event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!input.value.length)return;
+  event.preventDefault();
+  clearSearchPhrase();
  });
  clearPhrase?.addEventListener("click",clearSearchPhrase);
  more?.addEventListener("click",()=>{

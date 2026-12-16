@@ -186,7 +186,12 @@
   };
   toggle.addEventListener("click",()=>setOpen(panel.hidden));
   close.addEventListener("click",()=>setOpen(false));
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden)setOpen(false);});
+  root.addEventListener("keydown",event=>{
+    if(event.key!=="Escape"||panel.hidden||event.defaultPrevented||event.isComposing)return;
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false);
+  });
   document.addEventListener("pointerdown",e=>{if(!panel.hidden&&!root.contains(e.target))setOpen(false,false);});
   const mk=(tag,className,text)=>{
     const el=document.createElement(tag);if(className)el.className=className;

@@ -22,7 +22,8 @@
  controls.append(input,reset);
  const refresh=()=>{
   reset.hidden=input.value==="";
-  const terms=normal(input.value).split(/[\s\u2010-\u2014-]+/u).filter(Boolean);
+  const placeQuery=normal(input.value).replace(/^(?:(?:wies|solectwo|miejscowosc)(?:[\s:,.\u2010-\u2014-]+|$))+/u,"");
+  const terms=placeQuery.split(/[\s\u2010-\u2014-]+/u).filter(Boolean);
   let count=0;
   for(const [li,name] of values){
    const match=terms.every(term=>name.includes(term));

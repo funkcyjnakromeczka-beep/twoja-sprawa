@@ -44,7 +44,13 @@
  };
  filters.forEach(button=>button.addEventListener("click",()=>choose(button.dataset.faqFilter)));
  search.addEventListener("input",refresh);
- clearPhrase?.addEventListener("click",()=>{search.value="";refresh();search.focus();});
+ const clearSearchPhrase=()=>{search.value="";refresh();search.focus();};
+ clearPhrase?.addEventListener("click",clearSearchPhrase);
+ search.addEventListener("keydown",event=>{
+  if(event.key!=="Escape"||event.isComposing||!search.value)return;
+  event.preventDefault();
+  clearSearchPhrase();
+ });
  printButton?.addEventListener("click",()=>window.print());
  searchEverywhere?.addEventListener("click",()=>{
   choose("all");

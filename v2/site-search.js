@@ -187,16 +187,22 @@
  };
  jump?.addEventListener("click",focusResults);
  input.addEventListener("input",restart);
- input.addEventListener("keydown",event=>{
-  if(event.defaultPrevented||event.key!=="Enter"||event.isComposing||event.keyCode===229||
-     event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-  if(focusResults())event.preventDefault();
- });
- clearPhrase?.addEventListener("click",()=>{
+ const clearSearchPhrase=()=>{
   input.value="";
   restart();
   input.focus();
+ };
+ input.addEventListener("keydown",event=>{
+  if(event.defaultPrevented||event.isComposing||event.keyCode===229||
+     event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  if(event.key==="Escape"&&input.value.length){
+   event.preventDefault();
+   clearSearchPhrase();
+   return;
+  }
+  if(event.key==="Enter"&&focusResults())event.preventDefault();
  });
+ clearPhrase?.addEventListener("click",clearSearchPhrase);
  more?.addEventListener("click",()=>{
   const appendFrom=visibleLimit;
   visibleLimit+=pageSize;

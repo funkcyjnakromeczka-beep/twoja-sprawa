@@ -192,7 +192,9 @@
     event.stopPropagation();
     setOpen(false);
   });
-  document.addEventListener("pointerdown",e=>{if(!panel.hidden&&!root.contains(e.target))setOpen(false,false);});
+  document.addEventListener("pointerdown",event=>{
+    if(!panel.hidden&&!root.contains(event.target)&&!directEntry?.contains(event.target))setOpen(false,false);
+  });
   const mk=(tag,className,text)=>{
     const el=document.createElement(tag);if(className)el.className=className;
     if(text)el.textContent=text;return el;

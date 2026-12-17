@@ -142,6 +142,15 @@ for(const anchor of ["checklist-title","support-warning"]){
 }
 assert.ok(firstSteps.indexOf(firstStepsNav)<firstSteps.indexOf('id="checklist-title"'));
 
+const miningChecklist=await readFile("v2/poradniki/checklista-szkody-gorniczej.html","utf8");
+const miningNav=miningChecklist.match(/<nav class="actions" aria-label="Narzędzia do dokumentowania szkody">([\s\S]*?)<\/nav>/)?.[1];
+assert.ok(miningNav,"Mining shortcuts must work without JavaScript");
+for(const anchor of ["checklist-title","mining-log-title"]){
+ assert.ok(miningNav.includes('href="#'+anchor+'"'));
+ assert.equal(miningChecklist.split('id="'+anchor+'"').length,2,"Unique destination required");
+}
+assert.ok(miningChecklist.indexOf(miningNav)<miningChecklist.indexOf('id="checklist-title"'));
+
 // Share only intentional public section anchors, even when the current address
 // carries search parameters or a visitor-generated fragment.
 const {runInNewContext}=await import("node:vm");

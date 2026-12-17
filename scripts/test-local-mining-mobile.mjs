@@ -133,6 +133,15 @@ assert.ok(logPrintCss.includes("white-space:pre-wrap;overflow-wrap:anywhere"));
 assert.ok(guideTools.includes('value.textContent=field.value')&&guideTools.includes('addEventListener("afterprint",clear)'),
  "Render full local field values as text for printing, then discard print copies");
 
+const firstSteps=await readFile("v2/poradniki/swiadczenie-wspierajace-pierwsze-kroki.html","utf8");
+const firstStepsNav=firstSteps.match(/<nav class="actions" aria-label="Wybierz etap sprawy">([\s\S]*?)<\/nav>/)?.[1];
+assert.ok(firstStepsNav,"The two early guide paths must work without JavaScript");
+for(const anchor of ["checklist-title","support-warning"]){
+ assert.ok(firstStepsNav.includes('href="#'+anchor+'"'));
+ assert.equal(firstSteps.split('id="'+anchor+'"').length,2,"Unique destination required");
+}
+assert.ok(firstSteps.indexOf(firstStepsNav)<firstSteps.indexOf('id="checklist-title"'));
+
 // Share only intentional public section anchors, even when the current address
 // carries search parameters or a visitor-generated fragment.
 const {runInNewContext}=await import("node:vm");
@@ -142,6 +151,7 @@ for (const [file,anchor] of [
  ["renta-powypadkowa-dokumenty","rent-guide-update-title"],
  ["sluzebnosc-przesylu-dzialka","przesyl-etap-title"],
  ["swiadczenie-wspierajace-pierwsze-kroki","support-checklist"],
+ ["swiadczenie-wspierajace-pierwsze-kroki","support-warning"],
  ["checklista-szkody-gorniczej","mining-log-title"]
 ]){
  const source=await readFile("v2/poradniki/"+file+".html","utf8");

@@ -32,8 +32,11 @@ for(const [phrase,topic,action] of [
 ]){
  assert.deepEqual(interpretQuestion(phrase,topic),{kind:"action",action,topic});
 }
-assert.deepEqual(interpretQuestion("Pokaż formularz"),{kind:"needs-topic"});
-assert.deepEqual(interpretQuestion("Pokaż formularz","niedozwolony"),{kind:"needs-topic"});
+for(const [phrase,action] of [["Pokaż formularz","form"],["Telefon","phone"],["Jakie dokumenty?","guide"],["Poproszę PDF","brochure"]]){
+ for(const topic of ["","niedozwolony"]){
+  assert.deepEqual(interpretQuestion(phrase,topic),{kind:"needs-topic",action});
+ }
+}
 assert.deepEqual(interpretQuestion("Pokaż formularz, mój telefon 012345678","skd"),{kind:"private"});
 assert.deepEqual(interpretQuestion("A co z odwołaniem?","swiadczenie"),{kind:"known",topic:"swiadczenie",stage:4});
 assert.deepEqual(interpretQuestion("co z ugodą?","szkody"),{kind:"known",topic:"szkody",stage:3});

@@ -24,7 +24,7 @@ const find=(parent,check)=>{
 };
 function run(query){
  const root=new Node("details"),result=new Node("div");
- root.result=result;root.buttons=["szkody","swiadczenie","renty","skd","przesyl"].map(k=>{
+ root.result=result;root.buttons=["szkody","swiadczenie","renty","skd","franki","przesyl"].map(k=>{
   const button=new Node("button");button.dataset.navigator=k;return button;
  });
  const document={querySelector:selector=>selector==="#dobierz-pomoc"?root:null,createElement:tag=>new Node(tag)};
@@ -76,13 +76,23 @@ assert.equal(link.pathname,"/v2/kampanie/swiadczenie-wspierajace");
 assert.equal(link.searchParams.get("etap"),"odwolanie");
 assert.equal(p.phone.href,"tel:+48500171531");
 assert.equal(new URL(p.plan.href,"https://twoja-sprawa.pages.dev").searchParams.get("etap"),"odwolanie");
-for(const [key,path] of [["przesyl","przesyl"]]){
+for(const [key,codes] of [
+ ["przesyl",["urzadzenia","dokumenty","propozycja","odmowa"]],
+ ["franki",["aktywny","splacony","ugoda","postepowanie"]]
+]){
  const choice=result.select(key);
- const u=new URL(choice.form.href,"https://twoja-sprawa.pages.dev");
- assert.equal(u.pathname,"/v2/kontakt");
- assert.equal(u.searchParams.get("usluga"),path);
- assert.equal(u.searchParams.get("lead_path"),"navigator");
- assert.equal(u.searchParams.get("etap"),null);
+ assert.equal(choice.phone.href,"tel:+48796441345");
+ for(const code of [null,...codes,""]){
+  if(code!==null)choice.stage(code).events.click();
+  for(const [link,path] of [[choice.form,"/v2/kontakt"],[choice.plan,"/v2/plan-dzialania"]]){
+   const u=new URL(link.href,"https://twoja-sprawa.pages.dev");
+   assert.equal(u.pathname,path);
+   assert.equal(u.searchParams.get("usluga"),key);
+   assert.equal(u.searchParams.get("etap"),code||null);
+   assert.equal(u.searchParams.get("utm_campaign"),"grupa_lubin");
+   if(link===choice.form)assert.equal(u.searchParams.get("lead_path"),"navigator");
+  }
+ }
 }
 const rents=result.select("renty");
 assert.ok(rents.stage("podwyzszenie"),"Rent stage selection missing");
@@ -113,4 +123,4 @@ assert.equal(url.searchParams.get("utm_source"),"strona");
 assert.equal(url.searchParams.get("utm_medium"),"wybor_na_stronie");
 assert.equal(url.searchParams.get("utm_campaign"),"wybor_uslugi");
 assert.equal(url.searchParams.get("utm_content"),null);
-console.log("OK: etapy szkód, świadczeń, rent i SKD; poprawne telefony, źródło broszura oraz bezpieczne UTM.");
+console.log("OK: etapy sześciu usług, poprawne telefony i oznaczenia kampanii.");

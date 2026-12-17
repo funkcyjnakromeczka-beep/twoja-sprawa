@@ -66,12 +66,24 @@
   franki:{
    title:"Pomoc frankowiczom — kredyty CHF",short:"Aktywny lub spłacony kredyt frankowy",
    desc:"Umowy kredytów CHF można sprawdzić pod kątem zasad przeliczania, rozliczeń oraz ewentualnych ugód. Zakres roszczeń ustala się indywidualnie.",
-   service:"kredyty-frankowe.html",phone:"796 441 345",tel:"+48796441345"
+   service:"kredyty-frankowe.html",phone:"796 441 345",tel:"+48796441345",
+   stages:[
+    ["Nadal spłacam kredyt CHF","aktywny","Przygotuj umowę, aneksy, aktualny harmonogram i historię spłat."],
+    ["Kredyt CHF został spłacony","splacony","Przygotuj dokument potwierdzający całkowitą spłatę oraz historię rozliczeń z bankiem."],
+    ["Bank proponuje ugodę","ugoda","Zachowaj pełną propozycję banku i wyliczenia. Przed podpisaniem warto omówić skutki ugody."],
+    ["Moja sprawa jest już prowadzona","postepowanie","Przygotuj ostatnie pisma i zanotuj, kto prowadzi sprawę oraz jakie terminy wskazano w korespondencji."]
+   ]
   },
   przesyl:{
    title:"Służebność przesyłu",short:"Urządzenia na działce",
    desc:"Przygotuj podstawowe informacje o działce i urządzeniach oraz posiadane dokumenty dotyczące korzystania z gruntu.",
-   service:"sluzebnosc-przesylu.html",phone:"796 441 345",tel:"+48796441345"
+   service:"sluzebnosc-przesylu.html",phone:"796 441 345",tel:"+48796441345",
+   stages:[
+    ["Na działce jest słup, linia lub rurociąg","urzadzenia","Zanotuj numer działki i rodzaj instalacji. Przygotuj posiadane zdjęcia lub mapę."],
+    ["Chcę sprawdzić dokumenty działki","dokumenty","Zbierz umowy, decyzje, dokumenty nabycia działki i informacje z księgi wieczystej."],
+    ["Operator proponuje umowę","propozycja","Przygotuj pełny projekt umowy, mapę i proponowane warunki korzystania z gruntu."],
+    ["Operator odmówił lub kwestionuje roszczenia","odmowa","Zachowaj swoje zgłoszenie, odpowiedź operatora oraz potwierdzenia ich doręczenia."]
+   ]
   }
  };
  const sourceAllowed=new Set(["facebook","instagram","tiktok","google","chatgpt.com","perplexity.ai","claude.ai","gemini.google.com","copilot.microsoft.com","grok.com","ulotka","plakat","qr","polecenie","organiczne","strona","inne","broszura"]);

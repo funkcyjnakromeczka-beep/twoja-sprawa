@@ -668,13 +668,17 @@ try{
    assert.equal(await destinationPage.locator(".contact-advisor-copy-address").textContent(),
     "paulina.chandrala@votum-ds.pl","Support form points to wrong adviser");
 
-   // Real browser regression for the two paths added to the navigator.
+   // Regression checks for both dedicated landing pages and the shared form.
    // The form is inspected without entering private data or triggering Web3Forms.
    const newStageCases=[
     ["renty","podwyzszenie","/kampanie/renty-powypadkowe","Renty powypadkowe",
      "Mam rentę i chcę sprawdzić jej podwyższenie","paulina.chandrala@votum-ds.pl"],
     ["skd","splacony","/kampanie/skd","Kredyt w PLN / SKD",
-     "Kredyt konsumencki został już spłacony","wojciech.obieglo@votum-ds.pl"]
+     "Kredyt konsumencki został już spłacony","wojciech.obieglo@votum-ds.pl"],
+    ["franki","ugoda","/kontakt","Kredyty frankowe CHF",
+     "Bank proponuje ugodę dotyczącą kredytu CHF","wojciech.obieglo@votum-ds.pl"],
+    ["przesyl","propozycja","/kontakt","Służebność przesyłu",
+     "Operator przedstawił propozycję umowy","wojciech.obieglo@votum-ds.pl"]
    ];
    for(const [key,stageCode,target,serviceName,stageName,advisorMail] of newStageCases){
     await guided.locator('#dobierz-pomoc [data-navigator="'+key+'"]').click();
@@ -700,7 +704,7 @@ try{
     assert.equal(await destinationPage.locator(".contact-advisor-copy-address").textContent(),
      advisorMail,"Wrong adviser for navigator stage: "+key);
    }
-   console.log("NAVIGATOR_CAMPAIGN_HANDOFF_OK: support, rent and SKD stages preselect correct forms and advisers.");
+   console.log("NAVIGATOR_CAMPAIGN_HANDOFF_OK: service stages preselect correct forms and advisers.");
   }finally{await destinationPage.close();}
 
 
@@ -757,6 +761,74 @@ try{
   console.log("PASS: six guide and assistant lead paths, adviser routing, UTM and stage links.");
  }finally{await guided.close();}
 
+ // A short question should use the visible service, including on first open
+ // before the optional question module has loaded. Never open a tel: link.
+ const assistant=await browser.newPage({viewport:{width:320,height:640},reducedMotion:"reduce"});
+ try{
+  const unexpected=[];
+  await assistant.route("**/*",route=>{
+   if(route.request().method()==="GET")return route.continue();
+   unexpected.push(route.request().method());
+   return route.abort();
+  });
+  const field=assistant.locator("#ts-chat-question");
+  const open=async path=>{
+   await assistant.goto(origin+path,{waitUntil:"domcontentloaded",timeout:40000});
+   await assistant.locator(".chat-toggle").click({timeout:8000});
+   await field.waitFor({state:"visible",timeout:10000});
+  };
+  const ask=async phrase=>{await field.fill(phrase);await field.press("Enter");};
+  await open("/uslugi/swiadczenie-wspierajace");
+  assert.equal(await assistant.locator(".chat-agent-shortcuts button").count(),4);
+  const directPhone=assistant.locator(".chat-context-call");
+  assert.equal(await directPhone.getAttribute("href"),"tel:+48500171531");
+  assert.ok(await directPhone.evaluate(el=>{
+   const {left,right,top,bottom}=el.getBoundingClientRect();
+   return left>=0&&right<=innerWidth&&top>=0&&bottom<=innerHeight&&bottom-top>=44;
+  }),"Direct phone should be visible before scrolling on a small phone");
+  await ask("Telefon");
+  const next=assistant.locator(".chat-agent-link");
+  assert.equal(await next.getAttribute("href"),"tel:+48500171531");
+  assert.ok(await next.isVisible());
+  assert.ok(await assistant.locator(".chat-panel").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await assistant.keyboard.press("Escape");
+  await assistant.locator(".chat-toggle").click();
+  assert.equal(await field.inputValue(),"");
+  assert.equal(await next.count(),0);
+  await ask("Formularz");
+  assert.equal(new URL(await next.getAttribute("href"),origin).pathname,"/kampanie/swiadczenie-wspierajace");
+
+  await assistant.setViewportSize({width:390,height:844});
+  await open("/szukaj?utm_source=broszura");
+  await ask("Telefon");
+  await assistant.locator('.chat-choices [data-topic="renty"]').click();
+  assert.equal(await next.getAttribute("href"),"tel:+48500171531");
+  await assistant.locator(".chat-agent-back").click();
+  for(const [topic,code,description] of [
+   ["renty","podwyzszenie","Chcę sprawdzić podwyższenie renty"],
+   ["skd","wczesniejsza","Spłata nastąpiła przed terminem"],
+   ["franki","ugoda","Bank proponuje ugodę"],
+   ["przesyl","dokumenty","Chcę sprawdzić dokumenty lub umowę"]
+  ]){
+   if(topic!=="renty"){
+    await assistant.locator(".chat-change-topic").click();
+    await assistant.locator('.chat-choices [data-topic="'+topic+'"]').click();
+   }
+   await assistant.locator(".chat-stage-choice").filter({hasText:description}).click();
+   const href=await assistant.locator(".chat-reply-contact").getAttribute("href");
+   const address=new URL(href,origin);
+   assert.equal(address.searchParams.get("etap"),code);
+   assert.equal(address.searchParams.get("utm_source"),"broszura");
+   assert.equal(address.searchParams.get("lead_path"),"chatbot");
+   assert.equal(address.hash,"#formularz");
+   assert.ok(await assistant.locator(".chat-stage-guide").isVisible());
+   await ask("Formularz");
+   assert.equal(await next.getAttribute("href"),href);
+   await assistant.locator(".chat-agent-back").click();
+  }
+  assert.deepEqual(unexpected,[]);
+  console.log("CHAT_CONTEXT_OK: 320/390 px, service phone, reset, topic clarification and selected stages.");
+ }finally{await assistant.close();}
 
 
  // Real responsive navigation: the primary three links are easy to find at phone width.

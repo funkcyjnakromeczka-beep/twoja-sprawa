@@ -312,6 +312,9 @@
   };
   const updateGuidePlan=()=>{
    const service=guidePlanServices[select.value];
+   // Let the assistant use the current selection even after an in-page change.
+   // Expose only the public service code, never a field containing visitor input.
+   select.setAttribute("data-contact-topic",service||"");
    guidePlanLink.hidden=!service;
    if(!service){guidePlanLink.href="/v2/plan-dzialania.html";return;}
    const params=new URLSearchParams();

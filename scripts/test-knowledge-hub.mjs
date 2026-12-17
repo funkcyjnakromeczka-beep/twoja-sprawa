@@ -241,3 +241,24 @@ assert.equal((directory.match(/class="hub-topic-icon"/g)||[]).length,6);
 assert.equal((html.match(/class="hub-article-top"/g)||[]).length,11);
 assert.ok(pathCss.includes(".hub-jump-links a:focus-visible")&&pathCss.includes(".hub-article-top"));
 console.log("HUB_VISUAL_NAV_OK: 3 jump links, 6 topic icons, 11 article icons.");
+
+// Escape clears only the typed phrase and keeps the selected topic.
+reset.events.click();
+const miningFilter=filters.find(x=>x.dataset.hubFilter==="szkody");
+miningFilter.events.click();
+input.value="brak dopasowania";
+input.events.input();
+assert.ok(cards.every(x=>x.hidden));
+const shouldNotClear=()=>{throw Error("Escape consumed during composition or with modifiers");};
+input.events.keydown({key:"Escape",isComposing:true,preventDefault:shouldNotClear});
+input.events.keydown({key:"Escape",ctrlKey:true,preventDefault:shouldNotClear});
+assert.equal(input.value,"brak dopasowania");
+let escaped=false;
+input.focused=false;
+input.events.keydown({key:"Escape",preventDefault(){escaped=true;}});
+assert.equal(escaped,true);
+assert.equal(input.value,"");
+assert.equal(miningFilter.attrs["aria-pressed"],"true");
+assert.deepEqual(cards.map(x=>x.hidden),[false,true,true,true]);
+assert.equal(input.focused,false,"Do not move focus from the active input");
+input.events.keydown({key:"Escape",preventDefault(){throw Error("Empty Escape consumed");}});

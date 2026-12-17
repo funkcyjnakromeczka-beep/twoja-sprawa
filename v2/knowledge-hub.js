@@ -107,8 +107,15 @@
  input.setAttribute("enterkeyhint","search");
  input.addEventListener("input",update);
  input.addEventListener("keydown",event=>{
-  if(event.defaultPrevented||event.key!=="Enter"||event.isComposing||event.keyCode===229||
-     event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!normalize(input.value))return;
+  if(event.defaultPrevented||event.isComposing||event.keyCode===229||
+     event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  if(event.key==="Escape"&&input.value!==""){
+   event.preventDefault();
+   input.value="";
+   update();
+   return;
+  }
+  if(event.key!=="Enter"||!normalize(input.value))return;
   event.preventDefault();
   update();
   focusResults();

@@ -65,30 +65,44 @@
   "credit-stage-title","guide-ugoda","rent-guide-update-title",
   "przesyl-etap-title","support-checklist"
  ]);
- const shareDetails=()=>{
+ const currentSection=()=>{
   const selected=window.location.hash.slice(1);
   const target=publicSections.has(selected)?document.getElementById(selected):null;
-  const section=target&&article.contains(target);
+  return target&&article.contains(target)?target:null;
+ };
+ const shareDetails=(section=currentSection())=>{
   return {
-   title:(section?target.textContent:heading?.textContent)?.trim()||document.title,
-   url:pageUrl.href+(section?"#"+selected:"")
+   title:(section?.textContent??heading?.textContent)?.trim()||document.title,
+   url:pageUrl.href+(section?window.location.hash:"")
   };
  };
  const nativeShare=typeof navigator.share==="function"&&
   (typeof navigator.canShare!=="function"||navigator.canShare(shareDetails()));
- shareButton.textContent=nativeShare?"Udostępnij poradnik":"Kopiuj link do poradnika";
+
  const message=document.createElement("span");
  message.className="guide-copy-status";
  message.setAttribute("role","status");
  const fallback=document.createElement("label");
  fallback.className="guide-copy-fallback";
  fallback.hidden=true;
- fallback.textContent="Skopiuj adres poradnika:";
+ const fallbackText=document.createElement("span");
+ fallback.append(fallbackText);
  const input=document.createElement("input");
  input.type="text";
  input.readOnly=true;
  input.value=pageUrl.href;
  fallback.append(input);
+ const updateShareLabel=()=>{
+  const section=currentSection();
+  shareButton.textContent=nativeShare
+   ?(section?"Udostępnij sekcję":"Udostępnij poradnik")
+   :(section?"Kopiuj link do sekcji":"Kopiuj link do poradnika");
+  fallbackText.textContent=section?"Skopiuj adres sekcji:":"Skopiuj adres poradnika:";
+  input.value=shareDetails(section).url;
+  message.textContent="";
+ };
+ updateShareLabel();
+ window.addEventListener("hashchange",updateShareLabel);
  input.addEventListener("keydown",event=>{
   if(event.key!=="Escape")return;
   fallback.hidden=true;

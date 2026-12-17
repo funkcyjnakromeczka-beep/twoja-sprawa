@@ -122,7 +122,7 @@ export function interpretQuestion(input, activeTopic=""){
  const phrase=normalize(input).replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim().replace(/^(?:a |i |w takim razie |to )+/,"").replace(/ (?:prosze|dziekuje)$/,"");
  const active=Object.keys(examples).some(key=>key.startsWith(activeTopic+":"))?activeTopic:"";
  const matchedAction=followUpActions.find(([,pattern])=>pattern.test(phrase));
- if(matchedAction)return active?{kind:"action",action:matchedAction[0],topic:active}:{kind:"needs-topic"};
+ if(matchedAction)return active?{kind:"action",action:matchedAction[0],topic:active}:{kind:"needs-topic",action:matchedAction[0]};
  if(phrase.split(" ").length<=8){
   const contextual=(followUpStages[active]||[]).find(([pattern])=>pattern.test(phrase));
   if(contextual)return {kind:"known",topic:active,stage:contextual[1]};

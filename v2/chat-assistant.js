@@ -37,7 +37,7 @@
     return Object.prototype.hasOwnProperty.call(trusted,host)?trusted[host]:"";
   } catch { return ""; }
  })();
-  const allowedSources=new Set(["facebook","instagram","tiktok","google","chatgpt.com","perplexity.ai","claude.ai","gemini.google.com","copilot.microsoft.com","grok.com","ulotka","plakat","qr","polecenie","organiczne","strona","inne"]);
+  const allowedSources=new Set(["facebook","instagram","tiktok","google","chatgpt.com","perplexity.ai","claude.ai","gemini.google.com","copilot.microsoft.com","grok.com","ulotka","plakat","qr","polecenie","organiczne","strona","inne","broszura"]);
   const requestedSource=(incoming.get("utm_source")||"").toLowerCase().trim();
   const source=allowedSources.has(requestedSource)?requestedSource:(!requestedSource&&inferredAIReferrer?inferredAIReferrer:"strona");
   const validAttribution=value=>/^[a-z0-9_-]{1,40}$/.test(value);
@@ -79,8 +79,10 @@
       service:"kredyty-pln.html",checklist:"skd-kredyt-pln-lista-kontrolna.html",form:"kampanie/skd.html"+params,alias:"skd",
       intro:"Wyślij kopię umowy kredytowej na wojciech.obieglo@votum-ds.pl i pozostaw numer telefonu. Nie każdy kredyt podlega sankcji kredytu darmowego. Możesz dołączyć pełną umowę bez zasłaniania danych; przed wysłaniem sprawdź adres odbiorcy.",
       stages:[
-        ["Mam umowę kredytu","Zachowaj umowę, aneksy i harmonogram. Istotne mogą być rodzaj kredytu, koszty i daty."],
-        ["Kredyt został spłacony","Zachowaj umowę i potwierdzenia spłaty. Możliwości działania zależą od rodzaju umowy i obowiązujących terminów."]
+        ["Nadal spłacam kredyt","Zachowaj umowę, aneksy i harmonogram. Istotne mogą być rodzaj kredytu, koszty i daty.","splata"],
+        ["Kredyt został spłacony","Zachowaj umowę i potwierdzenia spłaty. Możliwości działania zależą od rodzaju umowy i obowiązujących terminów.","splacony"],
+        ["Spłata nastąpiła przed terminem","Przygotuj potwierdzenie daty spłaty i rozliczenie kosztów od kredytodawcy.","wczesniejsza"],
+        ["Kredytodawca odmówił uznania SKD","Zachowaj odpowiedź kredytodawcy, swoje oświadczenie i potwierdzenie jego doręczenia.","odmowa"]
       ]
     },
     {
@@ -88,8 +90,10 @@
       service:"renty-powypadkowe.html",checklist:"renta-powypadkowa-dokumenty.html",alias:"renty",
       intro:"Można przeanalizować wysokość renty wypłacanej przez ubezpieczyciela i zmiany potrzeb lub możliwości zarobkowych. Nie obiecujemy podwyższenia świadczenia.",
       stages:[
-        ["Mam już rentę","Przygotuj informacje o obecnej wysokości renty, wcześniejszych decyzjach i zmianach kosztów lub dochodów."],
-        ["Po wypadku straciłem dochody","Zapisz datę zdarzenia oraz ogólne informacje o skutkach dla możliwości pracy. Zakres dowodów ustalimy w rozmowie."]
+        ["Chcę sprawdzić podwyższenie renty","Przygotuj informacje o obecnej wysokości renty, wcześniejszych decyzjach i zmianach kosztów lub dochodów.","podwyzszenie"],
+        ["Nie otrzymuję jeszcze renty","Zapisz datę wypadku i zbierz korespondencję z ubezpieczycielem oraz informacje o utraconych dochodach i dodatkowych kosztach.","nowa"],
+        ["Ubezpieczyciel odmówił","Zachowaj odmowę wraz z uzasadnieniem i zanotuj datę otrzymania pisma.","odmowa"],
+        ["Mam propozycję ugody lub kapitalizacji","Przygotuj propozycję i ostatnią decyzję o wysokości renty. Przed podpisaniem warto omówić wpływ ugody na przyszłe wypłaty.","ugoda"]
       ]
     },
     {
@@ -97,9 +101,10 @@
       service:"kredyty-frankowe.html",checklist:"frankowicze-lista-kontrolna.html",alias:"franki",
       intro:"Wstępna analiza aktywnych i spłaconych kredytów indeksowanych lub denominowanych do CHF. Możliwości działania zależą od treści umowy i indywidualnych okoliczności.",
       stages:[
-        ["Nadal spłacam kredyt CHF","Zachowaj umowę, aneksy i harmonogram. Warto zebrać historię spłat i korespondencję z bankiem."],
-        ["Kredyt CHF został spłacony","Przygotuj dokumenty spłaty i umowę. Samo zakończenie kredytu nie przesądza o możliwości dochodzenia roszczeń."],
-        ["Bank proponuje ugodę","Przed podpisaniem poznaj skutki rozliczenia, saldo i ewentualne zrzeczenie się innych roszczeń."]
+        ["Nadal spłacam kredyt CHF","Zachowaj umowę, aneksy i harmonogram. Warto zebrać historię spłat i korespondencję z bankiem.","aktywny"],
+        ["Kredyt CHF został spłacony","Przygotuj dokumenty spłaty i umowę. Samo zakończenie kredytu nie przesądza o możliwości dochodzenia roszczeń.","splacony"],
+        ["Bank proponuje ugodę","Przed podpisaniem poznaj skutki rozliczenia, saldo i ewentualne zrzeczenie się innych roszczeń.","ugoda"],
+        ["Moja sprawa jest już prowadzona","Przygotuj najnowsze pisma i zanotuj, kto prowadzi sprawę oraz jakie terminy wskazano w korespondencji.","postepowanie"]
       ]
     },
     {
@@ -107,8 +112,10 @@
       service:"sluzebnosc-przesylu.html",checklist:"sluzebnosc-przesylu-dzialka.html",alias:"przesyl",
       intro:"Pomoc zaczyna się od sprawdzenia, z jakiej podstawy przedsiębiorca korzysta z nieruchomości. Obecność urządzeń nie oznacza automatycznie należnego wynagrodzenia.",
       stages:[
-        ["Na działce stoi słup lub przebiega linia","Zachowaj numer działki i zdjęcia urządzeń. Sprawdź, czy istnieją umowy albo wpisy w księdze wieczystej."],
-        ["Mam dokumenty lub umowę","Przygotuj informacje o rodzaju urządzeń i dostępnych dokumentach. Można przeanalizować ich znaczenie."]
+        ["Na działce stoi słup lub przebiega linia","Zachowaj numer działki i zdjęcia urządzeń. Sprawdź, czy istnieją umowy albo wpisy w księdze wieczystej.","urzadzenia"],
+        ["Chcę sprawdzić dokumenty lub umowę","Przygotuj informacje o rodzaju urządzeń i dostępnych dokumentach. Można przeanalizować ich znaczenie.","dokumenty"],
+        ["Operator przedstawił propozycję umowy","Zachowaj projekt umowy, mapę przebiegu instalacji oraz proponowane warunki korzystania z działki.","propozycja"],
+        ["Operator odmówił lub kwestionuje roszczenia","Zbierz swoje zgłoszenie, odpowiedź operatora oraz potwierdzenia doręczenia pism.","odmowa"]
       ]
     }
   ];
@@ -119,7 +126,22 @@
     "szkody:odmowa":["Co sprawdzić po odmowie kopalni","wiedza/ugoda-z-kopalnia-co-sprawdzic.html#odmowa-kopalni-title"],
     "swiadczenie:wniosek":["Jak przygotować notatki dla WZON","wiedza/swiadczenie-wspierajace-dokumenty.html#przygotowanie-przed-ocena-title"],
     "swiadczenie:decyzja":["Co zrobić po decyzji WZON","wiedza/swiadczenie-wspierajace-2026-wzon-zus.html#decyzja-wzon-title"],
-    "swiadczenie:odwolanie":["Zobacz ścieżki po decyzji WZON","wiedza/swiadczenie-wspierajace-2026-wzon-zus.html#sciezka-po-decyzji-title"]
+    "swiadczenie:odwolanie":["Zobacz ścieżki po decyzji WZON","wiedza/swiadczenie-wspierajace-2026-wzon-zus.html#sciezka-po-decyzji-title"],
+    "swiadczenie:oczekiwanie":["Co przygotować przed oceną WZON","wiedza/swiadczenie-wspierajace-dokumenty.html#przygotowanie-przed-ocena-title"],
+    "swiadczenie:zus":["Co sprawdzić przed kontaktem z ZUS","poradniki/swiadczenie-wspierajace-pierwsze-kroki.html#support-checklist"],
+    "szkody:zgloszona":["Dokumenty do rozmów z kopalnią","wiedza/ugoda-z-kopalnia-co-sprawdzic.html#dokumenty-ugoda"],
+    "skd:splata":["Lista dokumentów do analizy SKD","wiedza/kredyt-pln-dokumenty-skd.html#tresc-lista-dokumentow-na-poczatek"],
+    "skd:splacony":["Co sprawdzić po spłacie kredytu","poradniki/skd-kredyt-pln-lista-kontrolna.html#skd-guide-stage"],
+    "skd:wczesniejsza":["Jak odróżnić wcześniejszą spłatę od SKD","wiedza/kredyt-pln-dokumenty-skd.html#splata-skd-title"],
+    "skd:odmowa":["Co zachować po odmowie","poradniki/skd-kredyt-pln-lista-kontrolna.html#skd-guide-stage"],
+    "renty:nowa":["Jakie dokumenty zebrać po wypadku","wiedza/renta-powypadkowa-dokumenty.html#renta-dokumenty-wypadek"],
+    "renty:podwyzszenie":["Co sprawdzić przy podwyższeniu renty","wiedza/renta-powypadkowa-dokumenty.html#renta-podwyzszenie"],
+    "renty:odmowa":["Dokumenty po odmowie ubezpieczyciela","wiedza/renta-powypadkowa-dokumenty.html#renta-odmowa-ugoda"],
+    "renty:ugoda":["Co zachować przed rozmową o ugodzie","wiedza/renta-powypadkowa-dokumenty.html#renta-odmowa-ugoda"],
+    "franki:ugoda":["Co sprawdzić przed ugodą z bankiem","poradniki/frankowicze-lista-kontrolna.html#guide-ugoda"],
+    "franki:default":["Lista dokumentów kredytu CHF","poradniki/frankowicze-lista-kontrolna.html#checklist-title"],
+    "przesyl:dokumenty":["Jak sprawdzić dokumenty działki","wiedza/sluzebnosc-przesylu-slup-na-dzialce.html#dokumenty-dzialki"],
+    "przesyl:default":["Jak przygotować się do rozmowy o działce","poradniki/sluzebnosc-przesylu-dzialka.html#guide-list"]
   };
   const root=document.createElement("aside");
   root.className="chat-assistant";
@@ -148,12 +170,12 @@
   const reply=document.createElement("div");reply.className="chat-reply";reply.setAttribute("aria-live","polite");
   content.append(intro,label,buttons,reply);
   const actions=document.createElement("div");actions.className="chat-actions";
-  const phone=document.createElement("a");phone.href="tel:+48796441345";phone.textContent="☎ Zadzwoń: 796 441 345";
+  const phone=document.createElement("a");phone.href="tel:+48796441345";phone.textContent="☎ Wojciech · 796 441 345";
   const contact=document.createElement("a");contact.href=releasePath(new URL(base+"kontakt.html",window.location.origin).pathname)+"#formularz";contact.textContent="✉ Zostaw kontakt";
   const emailAction=document.createElement("a");
   emailAction.className="chat-email-action";
   emailAction.href="mailto:wojciech.obieglo@votum-ds.pl?subject="+encodeURIComponent("Zapytanie — Twoja Sprawa");
-  emailAction.textContent="✉ Napisz e-mail";
+  emailAction.textContent="✉ Napisz do Wojciecha";
   actions.append(phone,contact,emailAction);
   panel.append(header,content,actions);
   root.append(toggle,panel);
@@ -162,6 +184,7 @@
   let returnTo=toggle;
   const setOpen=(open,focus=true)=>{
     const hadFocusInside=panel.contains(document.activeElement);
+    const opening=open&&panel.hidden;
     panel.hidden=!open;root.classList.toggle("is-open",open);
     toggle.setAttribute("aria-expanded",String(open));
     directEntry?.setAttribute("aria-expanded",String(open));
@@ -170,8 +193,13 @@
     if(typeof window.CustomEvent==="function"&&typeof document.dispatchEvent==="function"){
       document.dispatchEvent(new window.CustomEvent("twoja-sprawa:chat-visibility",{detail:{open}}));
     }
-    if(open)loadQuestionMode();
-    else clearQuestionMode();
+    if(opening){
+      // Re-read the live service on each open, never a previous conversation.
+      const topic=pageTopic();
+      if(topic)choose(topic);
+      panel.scrollTop=0;
+      loadQuestionMode();
+    }else if(!open)clearQuestionMode();
     if(focus){if(open)close.focus();else returnTo.focus();}
     else if(!open&&hadFocusInside)returnTo.focus({preventScroll:true});
     if(!open){
@@ -200,15 +228,17 @@
     const el=document.createElement(tag);if(className)el.className=className;
     if(text)el.textContent=text;return el;
   };
+  const advisorName=topic=>["swiadczenie","renty"].includes(topic.key)?"Paulina":"Wojciech";
+  const callLabel=topic=>advisorName(topic)==="Paulina"?"Zadzwoń do Pauliny":"Zadzwoń do Wojciecha";
   const destination=(topic,stageCode="",damageCode="")=>{
     const target=topic.form ? base+topic.form+"#formularz" : base+"kontakt.html"+params+"&usluga="+encodeURIComponent(topic.alias||topic.key)+"#formularz";
     const address=new URL(target,window.location.origin);
-    if(stageCode && (topic.key==="szkody"||topic.key==="swiadczenie"))address.searchParams.set("etap",stageCode);
+    if(stageCode&&topic.stages.some(stage=>stage[2]===stageCode))address.searchParams.set("etap",stageCode);
     if(topic.key==="szkody"&&["sciany","kostka"].includes(damageCode))address.searchParams.set("uszkodzenie",damageCode);
     return releasePath(address.pathname)+address.search+address.hash;
   };
   const choose=(topic,interactive=false,initialStage=-1)=>{
-    if(!panel.hidden)agentTopic=topic.key;
+    agentTopic=topic.key;
     syncQuestionTopic();
     clearAgentAction();
     reply.hidden=false;
@@ -222,7 +252,7 @@
       selected?.focus({preventScroll:true});
       selected?.scrollIntoView({block:"center",behavior:"auto"});
     });
-    const advisor=mk("p","chat-advisor-note",["swiadczenie","renty"].includes(topic.key)?"Kontakt w tej sprawie: Paulina":"Kontakt w tej sprawie: Wojciech");
+    const advisor=mk("p","chat-advisor-note","Kontakt w tej sprawie — "+advisorName(topic));
     const summary=mk("p","chat-topic-intro",topic.intro);
     const prompt=mk("strong","chat-followup-title","2. Na jakim etapie jesteś?");
     const stages=mk("div","chat-stage-choices");
@@ -239,15 +269,18 @@
     alongside.rel="noopener noreferrer";
     alongside.setAttribute("aria-label","Otwórz poradnik w nowej karcie, pozostawiając czat tutaj");
     reference.append(material,alongside);
-    const stageTransfer=topic.key==="szkody"||topic.key==="swiadczenie";
+    // Broad questions about an agreement, for instance, say nothing about
+    // whether it is still being repaid. Only a button selects those stages.
+    const canPrefillFromQuestion=topic.key==="szkody"||topic.key==="swiadczenie";
     const stageActions=[];
     for(const [question,text,stageCode,damageCode] of topic.stages){
       const btn=mk("button","chat-stage-choice",question);btn.type="button";
       btn.setAttribute("aria-pressed","false");
       const applyStage=(move)=>{
-        for(const item of stages.querySelectorAll("button"))item.setAttribute("aria-pressed",String(item===btn));
+        const selected=move||canPrefillFromQuestion;
+        for(const item of stages.querySelectorAll("button"))item.setAttribute("aria-pressed",String(selected&&item===btn));
         answer.textContent=text;
-        const guide=stageResources[topic.key+":"+(damageCode||stageCode||"")];
+        const guide=stageResources[topic.key+":"+(damageCode||stageCode)]||stageResources[topic.key+":default"];
         if(guide){
           const address=new URL(base+guide[1],window.location.origin);
           const href=releasePath(address.pathname)+address.hash;
@@ -261,10 +294,11 @@
         }
         material.hidden=!guide;
         reference.hidden=!guide;
+        if(!selected)return;
         form.href=destination(topic,stageCode,damageCode);
-        form.textContent=stageTransfer?"Przejdź do formularza z wybranym etapem ↗":"Przejdź do formularza kontaktowego ↗";
-        contact.href=destination(topic,stageCode,damageCode);
-        contact.textContent=stageTransfer?"✉ Zostaw kontakt — etap wybrany":"✉ Zostaw kontakt";
+        form.textContent="Przejdź do formularza z wybranym etapem ↗";
+        contact.href=form.getAttribute("href");
+        contact.textContent="✉ Zostaw kontakt — etap wybrany";
         if(move)answer.scrollIntoView({block:"nearest",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
       };
       stageActions.push(applyStage);
@@ -283,40 +317,19 @@
     const brochureSlug={szkody:"szkody-gornicze",swiadczenie:"swiadczenie-wspierajace",skd:"skd",renty:"renty-powypadkowe",franki:"kredyty-frankowe",przesyl:"sluzebnosc-przesylu"}[topic.key];
     const brochure=mk("a","chat-reply-brochure","Broszura A4 do wydruku");brochure.href=releasePath(new URL(base+"plan-dzialania.html",window.location.origin).pathname)+"?broszura="+encodeURIComponent(brochureSlug)+"#broszura";
     links.append(form,details,checklist,brochure);
-    const caution=mk("small","chat-caution",stageTransfer?"Wybrany etap może zostać zaznaczony w formularzu. Sam wybór niczego nie wysyła. Wskazówki nie gwarantują wyniku.":"Otrzymujesz jedynie ogólne wskazówki. Wybór sytuacji nie wysyła zgłoszenia ani dokumentów i nie gwarantuje wyniku.");
-    const quickActions=[];
-    if(questionState){
-      const shortcuts=mk("div","chat-agent-shortcuts");
-      shortcuts.setAttribute("role","group");
-      shortcuts.setAttribute("aria-label","Skróty do następnego kroku");
-      for(const [action,labelText] of [
-        ["guide","Lista dokumentów"],["form","Formularz"],["phone","Telefon"],["brochure","Broszura A4"]
-      ]){
-        const button=mk("button","",labelText);
-        button.type="button";
-        button.addEventListener("click",()=>showAgentAction(action,topic,button));
-        shortcuts.append(button);
-      }
-      quickActions.push(shortcuts);
-    }
-    const topicActions=[changeTopic];
-    if(questionState){
-      const another=mk("button","chat-question-submit chat-next-question","Zadaj kolejne pytanie");
-      another.type="button";
-      another.addEventListener("click",putQuestionInFocus);
-      topicActions.push(another);
-    }
+    const caution=mk("small","chat-caution","Wybrany etap możesz zmienić w formularzu. Otwarcie formularza nie wysyła zgłoszenia. Wskazówki nie gwarantują wyniku.");
     if(topic.stages[initialStage]){
       const firstStep=mk("div","chat-first-step");
       firstStep.append(mk("strong","","Pierwszy krok"),answer,reference);
-      reply.append(heading,firstStep,...quickActions,...topicActions,advisor,summary,prompt,stages,links,caution);
+      reply.append(heading,firstStep,changeTopic,advisor,summary,prompt,stages,links,caution);
     }else{
-      reply.append(heading,...quickActions,...topicActions,advisor,summary,prompt,stages,answer,reference,links,caution);
+      reply.append(heading,changeTopic,advisor,summary,prompt,stages,answer,reference,links,caution);
     }
+    addShortcuts();
     phone.href="tel:"+topic.tel;phone.textContent="☎ Zadzwoń: "+topic.phone;
     contact.href=destination(topic);contact.textContent="✉ Zostaw kontakt";
     // Bezpośredni e-mail do właściwej osoby — również gdy formularz Web3Forms nie działa.
-    const advisorEmail=["swiadczenie","renty"].includes(topic.key)
+    const advisorEmail=advisorName(topic)==="Paulina"
       ?"paulina.chandrala@votum-ds.pl":"wojciech.obieglo@votum-ds.pl";
     const emailSubject=topic.key==="skd"?"Umowa kredytowa do analizy SKD":"Zapytanie Twoja Sprawa: "+topic.name;
     const skdEmailBody=topic.key==="skd"
@@ -326,7 +339,7 @@
     emailAction.textContent=topic.key==="skd"?"✉ Wyślij umowę e-mailem":"✉ Napisz e-mail";
     if(interactive){heading.focus({preventScroll:true});heading.scrollIntoView({block:"start",behavior:"auto"});}
     stageActions[initialStage]?.(false);
-    emailAction.setAttribute("aria-label",topic.key==="skd"?"Wyślij umowę e-mailem do Wojciecha — dołącz pełną umowę SKD":("Napisz e-mail do "+(["swiadczenie","renty"].includes(topic.key)?"Pauliny":"Wojciecha")+" w sprawie: "+topic.name));
+    emailAction.setAttribute("aria-label",topic.key==="skd"?"Wyślij umowę e-mailem do Wojciecha — dołącz pełną umowę SKD":("Napisz e-mail do "+(advisorName(topic)==="Paulina"?"Pauliny":"Wojciecha")+" w sprawie usługi „"+topic.name+"”"));
   };
   for(const topic of topics){
     const rank=topics.indexOf(topic);
@@ -335,11 +348,44 @@
     btn.setAttribute("aria-pressed","false");
     btn.title=topic.short;
     btn.append(mk("small","chat-choice-caption",topic.short));
-    btn.addEventListener("click",()=>choose(topic,true));
+    btn.addEventListener("click",()=>{
+      const action=pendingAction;
+      pendingAction="";
+      if(questionState){
+        questionState.input.value="";
+        questionState.status.textContent="";
+        questionState.examples.open=false;
+      }
+      choose(topic,!action);
+      if(action)showAgentAction(action,topic);
+    });
     buttons.append(btn);
   }
   const defaultActions=[phone,contact,emailAction].map(link=>[link,link.getAttribute("href"),link.textContent]);
-  let questionState,questionLoading=false,agentTopic="";
+  let questionState,questionLoading=false,agentTopic="",pendingAction="";
+  // The questions module can finish loading after a stage was clicked.
+  // Enhance the existing answer in place so the user's choice survives.
+  const addShortcuts=()=>{
+    if(!questionState||!agentTopic||reply.querySelector(".chat-agent-shortcuts"))return;
+    const topic=byKey(agentTopic);
+    const change=reply.querySelector(".chat-change-topic");
+    const shortcuts=mk("div","chat-agent-shortcuts");
+    shortcuts.setAttribute("role","group");
+    shortcuts.setAttribute("aria-label","Skróty do następnego kroku");
+    for(const [action,labelText] of [
+      ["guide","Lista dokumentów"],["form","Formularz"],["phone","Telefon"],["brochure","Broszura A4"]
+    ]){
+      const button=mk("button","",labelText);
+      button.type="button";
+      button.addEventListener("click",()=>showAgentAction(action,topic,button));
+      shortcuts.append(button);
+    }
+    const another=mk("button","chat-question-submit chat-next-question","Zadaj kolejne pytanie");
+    another.type="button";
+    another.addEventListener("click",putQuestionInFocus);
+    change.before(shortcuts);
+    change.after(another);
+  };
   const putQuestionInFocus=()=>{
     questionState.input.focus({preventScroll:true});
     questionState.input.scrollIntoView({block:"center",behavior:"auto"});
@@ -353,7 +399,17 @@
     if(!questionState)return;
     const topic=topics.find(item=>item.key===agentTopic);
     questionState.context.hidden=!topic;
-    questionState.contextLabel.textContent=topic?"Bieżący temat: "+topic.name:"";
+    questionState.contextLabel.textContent=topic?topic.name:"";
+    const call=questionState.contextCall;
+    if(topic){
+      call.href="tel:"+topic.tel;
+      call.textContent=advisorName(topic)+" · "+topic.phone;
+      call.setAttribute("aria-label",call.textContent+" — "+callLabel(topic));
+    }else{
+      call.removeAttribute("href");
+      call.removeAttribute("aria-label");
+      call.textContent="";
+    }
     questionState.input.setAttribute("aria-describedby",topic?"ts-chat-context ts-chat-privacy":"ts-chat-privacy");
   };
   const resetChoice=()=>{
@@ -369,18 +425,19 @@
     buttons.hidden=false;
   };
   const clearQuestionMode=()=>{
+    pendingAction="";
+    if(agentTopic)resetChoice();
     if(!questionState)return;
     questionState.input.value="";
     questionState.status.textContent="";
     questionState.examples.open=false;
-    if(agentTopic)resetChoice();
     clearAgentAction();
   };
   const showAgentAction=(action,topic,trigger=null)=>{
     const choice={
       guide:["Lista kroków i dokumentów",".chat-reply-checklist"],
       form:["Formularz dla wybranego tematu",".chat-reply-contact"],
-      phone:["Kontakt z przedstawicielem","phone"],
+      phone:[callLabel(topic),"phone"],
       brochure:["Broszura do wydruku",".chat-reply-brochure"]
     }[action];
     if(!choice)return false;
@@ -453,14 +510,16 @@
       context.hidden=true;
       const contextLabel=mk("span","");
       contextLabel.id="ts-chat-context";
-      const reset=mk("button","","Zacznij od nowa");
+      const contextCall=mk("a","chat-context-call");
+      const reset=mk("button","","Zmień");
+      reset.setAttribute("aria-label","Zmień temat i zacznij od nowa");
       reset.type="button";
       reset.addEventListener("click",()=>{
         clearQuestionMode();
         status.textContent="Poprzedni temat został wyczyszczony. Możesz zadać nowe pytanie.";
         putQuestionInFocus();
       });
-      context.append(contextLabel,reset);
+      context.append(contextLabel,contextCall,reset);
       box.append(context,questionLabel,row,hint,examples,status);
       const action=mk("section","chat-agent-action");
       action.hidden=true;
@@ -475,6 +534,7 @@
         }
         const match=interpretQuestion(phrase,agentTopic);
         const topic=match.topic?topics.find(item=>item.key===match.topic):null;
+        pendingAction="";
         clearAgentAction();
         if(match.kind==="action"&&topic&&showAgentAction(match.action,topic)){
           field.value="";
@@ -483,6 +543,17 @@
           return;
         }
         if(match.kind!=="known"||!topic){
+          if(match.kind==="needs-topic"&&match.action){
+            resetChoice();
+            pendingAction=match.action;
+            field.value="";
+            examples.open=false;
+            status.textContent="Wybierz temat, aby zobaczyć "+({guide:"listę dokumentów",phone:"właściwy numer telefonu",form:"formularz",brochure:"broszurę do wydruku"})[match.action]+".";
+            label.tabIndex=-1;
+            label.focus({preventScroll:true});
+            status.scrollIntoView({block:"start",behavior:"auto"});
+            return;
+          }
           status.textContent=match.kind==="private"
             ?"Usuń dane osobowe i wpisz tylko ogólne pytanie."
             :match.kind==="needs-topic"
@@ -516,10 +587,11 @@
         exampleButtons.append(button);
       }
       box.addEventListener("submit",event=>{event.preventDefault();ask(field.value);});
-      intro.textContent="Bezpłatna pomoc automatyczna, nie rozmowa z doradcą. Zadaj pytanie albo wybierz temat.";
+      intro.textContent="Automatyczny pomocnik. Zadaj pytanie albo wybierz temat.";
       intro.after(box,action);
-      questionState={input:field,status,examples,action,context,contextLabel};
+      questionState={input:field,status,examples,action,context,contextLabel,contextCall};
       syncQuestionTopic();
+      addShortcuts();
     }).catch(()=>{
       intro.textContent="Pole pytania jest niedostępne. Nadal możesz wybrać temat z listy albo skorzystać z kontaktu.";
       sheet.remove();
@@ -532,14 +604,20 @@
   const routeTopic=[
     ["swiadczenie-wspierajace","swiadczenie"],
     ["szkody-gornicze","szkody"],
+    ["ugoda-z-kopalnia","szkody"],
     ["kampanie/skd","skd"],
     ["kredyty-pln","skd"],
     ["renty-powypadkowe","renty"],
     ["kredyty-frankowe","franki"],
     ["sluzebnosc-przesylu","przesyl"]
   ].find(([route])=>url.includes(route));
-  if(chosenTopic)choose(chosenTopic);
-  else if(routeTopic)choose(byKey(routeTopic[1]));
+  const pageTopic=()=>{
+    const current=document.querySelector?.(".contact-form select[data-contact-topic]");
+    if(current)return byKey(current.getAttribute("data-contact-topic"));
+    const plan=document.querySelector?.("[data-plan-root]");
+    if(plan)return byKey(plan.querySelector('[data-plan-service][aria-pressed="true"]')?.dataset.planService);
+    return routeTopic?byKey(routeTopic[1]):chosenTopic;
+  };
   // On narrow screens, the form should remain unobstructed while the assistant is closed.
   const contactArea=document.getElementById("formularz")||document.getElementById("kontakt");
   const videoArea=document.getElementById("filmy");

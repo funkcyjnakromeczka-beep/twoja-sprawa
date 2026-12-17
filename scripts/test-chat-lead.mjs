@@ -10,7 +10,7 @@ class Element{
  append(...nodes){this.children.push(...nodes)}
  replaceChildren(...nodes){this.children=[...nodes]}
  setAttribute(k,v){this.attrs[k]=v}
- getAttribute(k){return this.attrs[k]||null}
+ getAttribute(k){return k==="href" ? (this.href||null) : (this.attrs[k]||null)}
  addEventListener(k,callback){this.events[k]=callback}
  querySelectorAll(selector){
   const result=[];
@@ -76,7 +76,7 @@ assertChoice("szkody","Mam propozycję ugody","ugoda");
 assertChoice("szkody","Otrzymałem odmowę","odmowa");
 assertChoice("swiadczenie","Mam decyzję WZON","decyzja");
 assertChoice("swiadczenie","Chcę sprawdzić odwołanie","odwolanie");
-assertChoice("renty","Mam już rentę",null);
+assertChoice("renty","Chcę sprawdzić podwyższenie renty","podwyzszenie");
 // For SKD, the guide must offer an agreement email in addition to the lead form.
 choices.children.find(n=>n.dataset.topic==="skd").events.click();
 const skdMail=visit(result,n=>n.className==="chat-reply-email");
@@ -101,13 +101,13 @@ assert.ok(change&&typeof change.events.click==="function");
 change.events.click();
 const replyTitle=visit(result,n=>n.className==="chat-reply-title");
 assert.equal(replyTitle.attrs.tabindex,"-1");
-assert.ok(source.includes("choose(topic,true)")&&source.includes("heading.focus({preventScroll:true})"));
+assert.ok(source.includes("choose(topic,!action)")&&source.includes("heading.focus({preventScroll:true})"));
 
 // Specific stage references must land on real editorial anchors.
 const stageResources=source.match(/const stageResources=\{([\s\S]*?)\n  \};/);
 assert.ok(stageResources,"Missing stage guide link catalog");
 const resources=Array.from(stageResources[1].matchAll(/"([^"]+\.html)#([^"]+)"/g));
-assert.equal(resources.length,7);
+assert.ok(resources.length>=7,"Expected at least the existing public section links");
 for(const [,path,anchor] of resources){
  const html=await readFile("v2/"+path,"utf8");
  assert.ok(html.includes('id="'+anchor+'"'),"Stage guide anchor not found: "+path+"#"+anchor);

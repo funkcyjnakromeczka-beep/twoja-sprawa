@@ -47,9 +47,18 @@
  const clearSearchPhrase=()=>{search.value="";refresh();search.focus();};
  clearPhrase?.addEventListener("click",clearSearchPhrase);
  search.addEventListener("keydown",event=>{
-  if(event.key!=="Escape"||event.isComposing||!search.value)return;
-  event.preventDefault();
-  clearSearchPhrase();
+  if(event.defaultPrevented||event.isComposing||event.keyCode===229||
+     event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  if(event.key==="Enter"&&search.value.trim()){
+   const first=cards.find(card=>!card.hidden)?.querySelector("summary");
+   if(!first)return;
+   event.preventDefault();
+   first.focus({preventScroll:true});
+   first.scrollIntoView({block:"center",behavior:"instant"});
+  }else if(event.key==="Escape"&&search.value){
+   event.preventDefault();
+   clearSearchPhrase();
+  }
  });
  printButton?.addEventListener("click",()=>window.print());
  searchEverywhere?.addEventListener("click",()=>{

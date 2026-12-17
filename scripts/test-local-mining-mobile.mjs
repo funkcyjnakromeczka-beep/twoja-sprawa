@@ -160,6 +160,15 @@ for(const anchor of ["checklist-title","rent-guide-update-title"]){
 }
 assert.ok(rentGuide.indexOf(rentNav)<rentGuide.indexOf('id="checklist-title"'));
 
+const skdGuide=await readFile("v2/poradniki/skd-kredyt-pln-lista-kontrolna.html","utf8");
+const skdNav=skdGuide.match(/<nav class="actions" aria-label="Narzędzia w poradniku SKD">([\s\S]*?)<\/nav>/)?.[1];
+assert.ok(skdNav,"SKD guide shortcuts must work without JavaScript");
+for(const anchor of ["checklist-title","credit-stage-title"]){
+ assert.ok(skdNav.includes('href="#'+anchor+'"'));
+ assert.equal(skdGuide.split('id="'+anchor+'"').length,2,"Unique destination required");
+}
+assert.ok(skdGuide.indexOf(skdNav)<skdGuide.indexOf('id="checklist-title"'));
+
 // Share only intentional public section anchors, even when the current address
 // carries search parameters or a visitor-generated fragment.
 const {runInNewContext}=await import("node:vm");

@@ -131,7 +131,7 @@
   if(emptyContact){
    emptyContact.hidden=widerMatches;
    emptyContact.href=publicHref(contactByTopic[suggestedTopic]||"/v2/kontakt.html");
-   emptyContact.textContent=guided?"Przejdź do kontaktu — "+labels[suggestedTopic]:"Zadaj własne pytanie";
+   emptyContact.textContent=guided?"Przejdź do kontaktu — "+labels[suggestedTopic]:"Przejdź do kontaktu";
   }
   if(emptySuggestion){
    emptySuggestion.hidden=empty.hidden||!guided||widerMatches;
@@ -164,7 +164,12 @@
   for(const tab of tabs)tab.setAttribute("aria-pressed",String(tab.dataset.searchCategory===category));
  };
  const syncEmptyChat=()=>{
-  if(emptyChat)emptyChat.hidden=empty.hidden||searchEverywhere?.hidden===false||document.getElementById("zapytaj")?.getAttribute("href")!=="#zapytaj";
+  if(!emptyChat)return;
+  const wider=searchEverywhere?.hidden===false;
+  emptyChat.hidden=empty.hidden||wider||document.getElementById("zapytaj")?.getAttribute("href")!=="#zapytaj";
+  if(emptyDescription&&!empty.hidden&&!wider)emptyDescription.textContent=emptyChat.hidden
+   ?"Wpisz inne słowo albo skorzystaj z bezpośredniego kontaktu."
+   :"Spróbuj innego hasła, zapytaj pomocnika lub skontaktuj się z nami.";
  };
  const restart=()=>{visibleLimit=pageSize;render();};
  // Fixed public examples still have usable URLs for opening in another tab.

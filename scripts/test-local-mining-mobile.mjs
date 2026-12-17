@@ -132,3 +132,35 @@ assert.ok(logPrintCss.includes('[data-mining-log-printing] .guide-article>:not(.
 assert.ok(logPrintCss.includes("white-space:pre-wrap;overflow-wrap:anywhere"));
 assert.ok(guideTools.includes('value.textContent=field.value')&&guideTools.includes('addEventListener("afterprint",clear)'),
  "Render full local field values as text for printing, then discard print copies");
+
+// Share only intentional public section anchors, even when the current address
+// carries search parameters or a visitor-generated fragment.
+const {runInNewContext}=await import("node:vm");
+for (const [file,anchor] of [
+ ["frankowicze-lista-kontrolna","guide-ugoda"],
+ ["skd-kredyt-pln-lista-kontrolna","credit-stage-title"],
+ ["renta-powypadkowa-dokumenty","rent-guide-update-title"],
+ ["sluzebnosc-przesylu-dzialka","przesyl-etap-title"],
+ ["swiadczenie-wspierajace-pierwsze-kroki","support-checklist"],
+ ["checklista-szkody-gorniczej","mining-log-title"]
+]){
+ const source=await readFile("v2/poradniki/"+file+".html","utf8");
+ assert.ok(source.includes('id="'+anchor+'"'));
+ const path="/poradniki/"+file;
+ const canonical="https://twoja-sprawa.pages.dev"+path;
+ const location=new URL(canonical+"?notatka=prywatna#"+anchor);
+ const section={textContent:"Nagłówek sekcji"};
+ const nodes=[];
+ function makeNode(){return {events:{},append(){},setAttribute(){},addEventListener(key,fn){this.events[key]=fn;}};}
+ const article={contains:node=>node===section,querySelector:key=>key==="h1"?{insertAdjacentElement(){}}:null};
+ let shared=[];
+ const document={title:"Poradnik",querySelector:key=>key===".guide-article"?article:{href:canonical},
+  getElementById:key=>key===anchor?section:null,createElement(){const node=makeNode();nodes.push(node);return node;}};
+ runInNewContext(guideTools,{document,window:{location},URL,navigator:{clipboard:{writeText:async url=>shared.push(url)}}});
+ const share=nodes.find(node=>node.textContent==="Kopiuj link do poradnika");
+ assert.ok(share);
+ await share.events.click();
+ location.hash="notatka-prywatna";
+ await share.events.click();
+ assert.deepEqual(shared,[canonical+"#"+anchor,canonical]);
+}

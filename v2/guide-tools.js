@@ -58,7 +58,13 @@
  }
  pageUrl.search="";
  pageUrl.hash="";
- const publicSections=new Set(["checklist-title","mining-video-title","mining-log-title"]);
+ // Only named public instructions may travel in a share link. Never copy
+ // arbitrary fragments, search strings or locally entered form values.
+ const publicSections=new Set([
+  "checklist-title","mining-video-title","mining-log-title",
+  "credit-stage-title","guide-ugoda","rent-guide-update-title",
+  "przesyl-etap-title","support-checklist"
+ ]);
  const shareDetails=()=>{
   const selected=window.location.hash.slice(1);
   const target=publicSections.has(selected)?document.getElementById(selected):null;

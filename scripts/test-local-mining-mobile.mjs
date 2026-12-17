@@ -156,11 +156,18 @@ for (const [file,anchor] of [
  let shared=[];
  const document={title:"Poradnik",querySelector:key=>key===".guide-article"?article:{href:canonical},
   getElementById:key=>key===anchor?section:null,createElement(){const node=makeNode();nodes.push(node);return node;}};
- runInNewContext(guideTools,{document,window:{location},URL,navigator:{clipboard:{writeText:async url=>shared.push(url)}}});
- const share=nodes.find(node=>node.textContent==="Kopiuj link do poradnika");
+ const window=makeNode();
+ window.location=location;
+ runInNewContext(guideTools,{document,window,URL,navigator:{clipboard:{writeText:async url=>shared.push(url)}}});
+ const share=nodes.find(node=>node.textContent==="Kopiuj link do sekcji");
  assert.ok(share);
  await share.events.click();
  location.hash="notatka-prywatna";
+ window.events.hashchange();
+ assert.equal(share.textContent,"Kopiuj link do poradnika");
  await share.events.click();
+ location.hash=anchor;
+ window.events.hashchange();
+ assert.equal(share.textContent,"Kopiuj link do sekcji");
  assert.deepEqual(shared,[canonical+"#"+anchor,canonical]);
 }

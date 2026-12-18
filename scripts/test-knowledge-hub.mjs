@@ -214,7 +214,7 @@ for(const dest of [
 "/v2/wiedza/swiadczenie-wspierajace-2026-wzon-zus.html#sciezka-po-decyzji-wzon",
 "/v2/uslugi/swiadczenie-wspierajace.html",
 "/v2/uslugi/kredyty-pln.html",
-"/v2/plan-dzialania.html?usluga=skd",
+"/v2/wiedza/kredyt-pln-dokumenty-skd.html#tresc-lista-dokumentow-na-poczatek",
 "/v2/wiedza/renta-powypadkowa-dokumenty.html",
 "/v2/uslugi/renty-powypadkowe.html",
 "/v2/poradniki/frankowicze-lista-kontrolna.html",

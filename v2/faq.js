@@ -51,16 +51,19 @@
  search.addEventListener("input",refresh);
  const clearSearchPhrase=()=>{search.value="";refresh();search.focus();};
  clearPhrase?.addEventListener("click",clearSearchPhrase);
+ const firstVisibleQuestion=()=>cards.find(card=>!card.hidden)?.querySelector("summary");
+ const reveal=target=>{
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:"center",behavior:"instant"});
+ };
  search.addEventListener("keydown",event=>{
   if(event.defaultPrevented||event.isComposing||event.keyCode===229||
      event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
   if(event.key==="Enter"&&search.value.trim()){
-   const first=cards.find(card=>!card.hidden)?.querySelector("summary");
-   const next=first||(searchEverywhere&&!searchEverywhere.hidden?searchEverywhere:null);
+   const next=firstVisibleQuestion()||(searchEverywhere&&!searchEverywhere.hidden?searchEverywhere:null);
    if(!next)return;
    event.preventDefault();
-   next.focus({preventScroll:true});
-   next.scrollIntoView({block:"center",behavior:"instant"});
+   reveal(next);
   }else if(event.key==="Escape"&&search.value){
    event.preventDefault();
    clearSearchPhrase();
@@ -85,7 +88,9 @@
  }
  searchEverywhere?.addEventListener("click",()=>{
   choose("all");
-  search.focus();
+  const first=firstVisibleQuestion();
+  if(first)reveal(first);
+  else search.focus();
  });
  reset.addEventListener("click",()=>{
   search.value="";

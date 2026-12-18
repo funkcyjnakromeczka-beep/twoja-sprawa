@@ -200,7 +200,13 @@
  input.addEventListener("keydown",event=>{
   if(event.defaultPrevented||event.key!=="Enter"||event.isComposing||event.keyCode===229||
      event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
-  if(focusResults())event.preventDefault();
+  if(focusResults()){event.preventDefault();return;}
+  if(!input.value.trim()||empty.hidden)return;
+  const next=searchEverywhere&&!searchEverywhere.hidden?searchEverywhere:emptyContact;
+  if(!next||next.hidden)return;
+  event.preventDefault();
+  next.focus({preventScroll:true});
+  next.scrollIntoView({block:"center",behavior:"instant"});
  });
  input.addEventListener("keydown",event=>{
   if(event.defaultPrevented||event.key!=="Escape"||event.isComposing||event.keyCode===229||

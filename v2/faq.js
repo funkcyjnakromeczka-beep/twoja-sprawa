@@ -56,10 +56,11 @@
      event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
   if(event.key==="Enter"&&search.value.trim()){
    const first=cards.find(card=>!card.hidden)?.querySelector("summary");
-   if(!first)return;
+   const next=first||(searchEverywhere&&!searchEverywhere.hidden?searchEverywhere:null);
+   if(!next)return;
    event.preventDefault();
-   first.focus({preventScroll:true});
-   first.scrollIntoView({block:"center",behavior:"instant"});
+   next.focus({preventScroll:true});
+   next.scrollIntoView({block:"center",behavior:"instant"});
   }else if(event.key==="Escape"&&search.value){
    event.preventDefault();
    clearSearchPhrase();

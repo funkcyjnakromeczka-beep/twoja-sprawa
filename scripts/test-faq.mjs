@@ -11,6 +11,7 @@ class MockNode{
  querySelector(selector){return ["summary",".faq-answer"].includes(selector)?{textContent:this.textContent}:null;}
  setAttribute(k,v){this.attrs[k]=v;}
  focus(){this.focused=true;}
+ scrollIntoView(){this.revealed=true;}
 }
 const cards=[
  new MockNode("Szkody: pęknięcia ścian i elewacji",{faqCategory:"szkody"}),
@@ -63,6 +64,14 @@ filters.find(x=>x.dataset.faqFilter==="szkody").events.click();
 search.value="waloryzacja";search.events.input();
 assert.equal(empty.hidden,false);
 assert.equal(everywhere.hidden,false,"There is a relevant answer outside the current category");
+let usedEnter=false;
+search.events.keydown({key:"Enter",preventDefault(){usedEnter=true;}});
+assert.equal(usedEnter,true,"Enter should point to the offered wider search");
+assert.equal(everywhere.focused,true);
+assert.equal(everywhere.revealed,true);
+assert.equal(search.value,"waloryzacja");
+assert.equal(filters[1].attrs["aria-pressed"],"true");
+
 everywhere.events.click();
 assert.equal(search.value,"waloryzacja","Expand the scope without clearing the visitor’s question");
 assert.equal(search.focused,true);
@@ -75,6 +84,7 @@ filters.find(x=>x.dataset.faqFilter==="szkody").events.click();
 search.value="987654-no-match";search.events.input();
 assert.equal(empty.hidden,false);
 assert.equal(everywhere.hidden,true,"No suggested action when broadening cannot help");
+search.events.keydown({key:"Enter",preventDefault(){throw Error("Enter consumed with no results in any topic");}});
 assert.ok(html.includes('data-faq-everywhere aria-controls="faq-list" hidden'));
 assert.equal((html.match(/class="faq-card"/g)||[]).length,29);
 assert.equal((html.match(/data-faq-filter="/g)||[]).length,8);

@@ -33,6 +33,7 @@ const input=new Node(),status=new Node(),empty=new Node(),reset=new Node(),clear
 const searchControls=new Node(),staticHint=new Node();
 searchControls.hidden=true;
 const fullSearch=[new Node(),new Node()];
+empty.querySelector=selector=>selector==="[data-hub-full-search]"?fullSearch[0]:null;
 const expand=new Node(),emptyContact=new Node(),emptyMessage=new Node();
 const filters=["all","szkody","swiadczenie","skd","renty"].map(k=>new Node(k,{hubFilter:k}));
 const quickTopics=["pęknięcia","ugoda","decyzja WZON","renta","dokumenty SKD","słup"].map(q=>new Node(q,{hubQuickQuery:q}));
@@ -262,3 +263,26 @@ assert.equal(miningFilter.attrs["aria-pressed"],"true");
 assert.deepEqual(cards.map(x=>x.hidden),[false,true,true,true]);
 assert.equal(input.focused,false,"Do not move focus from the active input");
 input.events.keydown({key:"Escape",preventDefault(){throw Error("Empty Escape consumed");}});
+
+// Enter moves focus to the next visible search action, without navigation.
+let enters=0;
+const pressEnter=()=>input.events.keydown({key:"Enter",preventDefault(){enters++;}});
+input.value="WZON";
+input.events.input();
+assert.equal(expand.hidden,false);
+expand.focused=false;
+pressEnter();
+assert.equal(expand.focused,true);
+assert.equal(expand.revealed,true);
+assert.equal(input.value,"WZON");
+assert.equal(miningFilter.attrs["aria-pressed"],"true");
+input.value="absolutnie niepasujacy tekst";
+input.events.input();
+assert.equal(expand.hidden,true);
+fullSearch[0].focused=false;
+pressEnter();
+assert.equal(fullSearch[0].focused,true);
+assert.equal(fullSearch[0].revealed,true);
+assert.equal(input.value,"absolutnie niepasujacy tekst");
+assert.equal(enters,2);
+assert.equal(miningFilter.attrs["aria-pressed"],"true");

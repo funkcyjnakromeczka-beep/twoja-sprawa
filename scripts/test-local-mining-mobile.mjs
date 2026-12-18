@@ -208,3 +208,34 @@ for (const [file,anchor] of [
  assert.equal(share.textContent,"Kopiuj link do sekcji");
  assert.deepEqual(shared,[canonical+"#"+anchor,canonical]);
 }
+
+// After an unmatched place search, Enter exposes the existing neighboring list without opening it.
+{
+ const js=await readFile("v2/local-place-filter.js","utf8");
+ const node=()=>({events:{},hidden:false,append(){},before(){},setAttribute(){},addEventListener(key,fn){this.events[key]=fn;},focus(){this.focused=true;},scrollIntoView(){this.revealed=true;}});
+ const input={...node(),value:""},status=node(),other=node(),list=node(),filter=node();
+ const matched={textContent:"Raszówka"};
+ list.querySelectorAll=()=>[matched];
+ filter.querySelector=selector=>({"input":input,"[data-local-place-status]":status,"[data-local-place-other]":other})[selector];
+ const window={...node(),location:new URL("https://twoja-sprawa.pages.dev/lokalnie/szkody-gornicze-lubin")};
+ runInNewContext(js,{document:{createElement:node,querySelector:selector=>selector==="[data-local-place-filter]"?filter:list},window});
+ const press=(key,extra={})=>{
+  let consumed=false;
+  input.events.keydown({key,preventDefault(){consumed=true;},...extra});
+  return consumed;
+ };
+ input.value="Raszowka";input.events.input();
+ assert.equal(matched.hidden,false);
+ assert.equal(press("Enter"),false);
+ input.value="Sucha Górna";input.events.input();
+ assert.equal(press("Enter",{isComposing:true}),false);
+ assert.equal(press("Enter"),true);
+ assert.equal(other.focused,true);
+ assert.equal(other.revealed,true);
+ assert.equal(input.value,"Sucha Górna");
+ assert.equal(window.location.search,"");
+ assert.equal(press("Escape"),true);
+ assert.equal(input.value,"");
+ assert.equal(input.focused,true);
+ assert.equal(other.hidden,true);
+}

@@ -227,6 +227,11 @@ for (const [file,anchor] of [
  input.value="Raszowka";input.events.input();
  assert.equal(matched.hidden,false);
  assert.equal(press("Enter"),false);
+ for(const pasted of ['„Raszówka”,', 'sołectwo: „Raszówka”', 'miejscowość — Raszowka.']){
+  input.value=pasted;input.events.input();
+  assert.equal(matched.hidden,false,"Punctuation in a copied name must not hide a matching village");
+  assert.equal(other.hidden,true);
+ }
  input.value="Sucha Górna";input.events.input();
  assert.equal(press("Enter",{isComposing:true}),false);
  assert.equal(press("Enter"),true);

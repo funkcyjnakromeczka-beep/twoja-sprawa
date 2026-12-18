@@ -217,6 +217,8 @@ for (const [file,anchor] of [
  const matched={textContent:"Raszówka"};
  list.querySelectorAll=()=>[matched];
  filter.querySelector=selector=>({"input":input,"[data-local-place-status]":status,"[data-local-place-other]":other})[selector];
+ const details={open:false};
+ filter.closest=selector=>selector==="details"?details:null;
  const window={...node(),location:new URL("https://twoja-sprawa.pages.dev/lokalnie/szkody-gornicze-lubin")};
  runInNewContext(js,{document:{createElement:node,querySelector:selector=>selector==="[data-local-place-filter]"?filter:list},window});
  const press=(key,extra={})=>{
@@ -243,4 +245,17 @@ for (const [file,anchor] of [
  assert.equal(input.value,"");
  assert.equal(input.focused,true);
  assert.equal(other.hidden,true);
+ assert.equal(details.open,false,"Ordinary page visits keep the list collapsed");
+ input.focused=undefined;
+ for(const anchor of ["#miejscowosci","#wykaz-miejscowosci"]){
+  details.open=false;
+  window.location.hash=anchor;
+  window.events.hashchange();
+  assert.equal(details.open,true,"Visiting the locality section opens the village list");
+ }
+ assert.equal(input.focused,undefined,"Opening the list does not raise the mobile keyboard");
+ details.open=false;
+ window.location.hash="#formularz";
+ window.events.hashchange();
+ assert.equal(details.open,false,"Other section links do not open the locality list");
 }

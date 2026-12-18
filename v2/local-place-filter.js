@@ -55,7 +55,7 @@
  input.addEventListener("input",refresh);
  window.addEventListener("pageshow",refresh);
  const reveal=()=>{
-  if(window.location.hash==="#wykaz-miejscowosci"){
+  if(["#miejscowosci","#wykaz-miejscowosci"].includes(window.location.hash)){
    const details=filter.closest("details");
    if(details)details.open=true;
   }

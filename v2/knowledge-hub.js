@@ -118,6 +118,14 @@
   if(event.key!=="Enter"||!normalize(input.value))return;
   event.preventDefault();
   update();
+  if(!empty.hidden){
+   const next=expand&&!expand.hidden?expand:empty.querySelector("[data-hub-full-search]");
+   if(next){
+    next.focus({preventScroll:true});
+    next.scrollIntoView({block:"center",behavior:"instant"});
+    return;
+   }
+  }
   focusResults();
  });
  if(clearPhrase)clearPhrase.addEventListener("click",()=>{

@@ -61,6 +61,22 @@
   }
  });
  printButton?.addEventListener("click",()=>window.print());
+ // Starsze przeglądarki nie pokazują zamkniętych odpowiedzi przez ::details-content.
+ // Na czas wydruku otwórz tylko widoczne karty i potem przywróć ich stan.
+ const openedForPrint=new Set();
+ if(!window.CSS?.supports?.("selector(details::details-content)")){
+  window.addEventListener?.("beforeprint",()=>{
+   for(const card of cards){
+    if(card.hidden)continue;
+    const details=card.querySelector("details");
+    if(details&&!details.open){openedForPrint.add(details);details.open=true;}
+   }
+  });
+  window.addEventListener?.("afterprint",()=>{
+   for(const details of openedForPrint)details.open=false;
+   openedForPrint.clear();
+  });
+ }
  searchEverywhere?.addEventListener("click",()=>{
   choose("all");
   search.focus();

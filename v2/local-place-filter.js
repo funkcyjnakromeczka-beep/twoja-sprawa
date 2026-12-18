@@ -40,10 +40,16 @@
  };
  reset.addEventListener("click",clearPlace);
  input.addEventListener("keydown",event=>{
-  if(event.defaultPrevented||event.key!=="Escape"||event.isComposing||event.keyCode===229||
-     event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||!input.value)return;
-  event.preventDefault();
-  clearPlace();
+  if(event.defaultPrevented||event.isComposing||event.keyCode===229||
+     event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+  if(event.key==="Escape"&&input.value){
+   event.preventDefault();
+   clearPlace();
+  }else if(event.key==="Enter"&&input.value.trim()&&other&&!other.hidden){
+   event.preventDefault();
+   other.focus({preventScroll:true});
+   other.scrollIntoView({block:"center",behavior:"instant"});
+  }
  });
  input.addEventListener("input",refresh);
  window.addEventListener("pageshow",refresh);

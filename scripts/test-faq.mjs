@@ -8,7 +8,10 @@ const html=await readFile("v2/faq.html","utf8");
 class MockNode{
  constructor(textContent="",data={}){this.textContent=textContent;this.dataset=data;this.events={};this.attrs={};this.value="";this.hidden=false;}
  addEventListener(k,fn){this.events[k]=fn;}
- querySelector(selector){return ["summary",".faq-answer"].includes(selector)?{textContent:this.textContent}:null;}
+ querySelector(selector){
+  if(selector==="summary")return this.summary??=new MockNode(this.textContent);
+  return selector===".faq-answer"?{textContent:this.textContent}:null;
+ }
  setAttribute(k,v){this.attrs[k]=v;}
  focus(){this.focused=true;}
  scrollIntoView(){this.revealed=true;}
@@ -74,7 +77,8 @@ assert.equal(filters[1].attrs["aria-pressed"],"true");
 
 everywhere.events.click();
 assert.equal(search.value,"waloryzacja","Expand the scope without clearing the visitor’s question");
-assert.equal(search.focused,true);
+assert.equal(cards[2].summary.focused,true,"Expanding focuses the first matching question");
+assert.equal(cards[2].summary.revealed,true,"Expanding reveals the focused question");
 assert.equal(filters[0].attrs["aria-pressed"],"true");
 assert.equal(cards.filter(x=>!x.hidden).length,1);
 assert.equal(cards[2].hidden,false);

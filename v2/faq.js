@@ -12,6 +12,7 @@
  const reset=root.querySelector("[data-faq-reset]");
  const printActions=root.querySelector("[data-faq-print-actions]");
  const printButton=root.querySelector("[data-faq-print]");
+ const printScope=root.querySelector("[data-faq-print-scope]");
  const searchEverywhere=root.querySelector("[data-faq-everywhere]");
  const filters=[...root.querySelectorAll("[data-faq-filter]")];
  const cards=[...root.querySelectorAll("[data-faq-category]")];
@@ -33,6 +34,10 @@
   count.textContent="Widoczne: "+visible+" "+(visible===1?"pytanie":visible>=2&&visible<=4?"pytania":"pytań");
   empty.hidden=visible>0;
   if(printActions&&printButton)printActions.hidden=visible===0;
+  if(printScope){
+   const label=filters.find(button=>button.dataset.faqFilter===current)?.textContent?.trim();
+   printScope.textContent="Temat: "+(current==="all"?"wszystkie kategorie":label||"wszystkie kategorie");
+  }
   if(searchEverywhere)searchEverywhere.hidden=visible>0||!query.length||!otherMatches;
   if(clearPhrase)clearPhrase.hidden=search.value==="";
   reset.hidden=current==="all"&&!search.value.trim();

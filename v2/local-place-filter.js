@@ -7,7 +7,8 @@
  const status=filter?.querySelector("[data-local-place-status]");
  const other=filter?.querySelector("[data-local-place-other]");
  if(!input||!status||!list)return;
- const normal=value=>value.toLocaleLowerCase("pl-PL").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ł","l").trim().replace(/\s+/g," ");
+ // Copied place names can include surrounding quotes or separators.
+ const normal=value=>value.toLocaleLowerCase("pl-PL").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("ł","l").replace(/[\p{P}\s]+/gu," ").trim();
  const values=[...list.querySelectorAll("li")].map(li=>[li,normal(li.textContent)]);
  if(!values.length)return;
  const reset=document.createElement("button");
@@ -22,8 +23,8 @@
  controls.append(input,reset);
  const refresh=()=>{
   reset.hidden=input.value==="";
-  const placeQuery=normal(input.value).replace(/^(?:(?:wies|solectwo|miejscowosc)(?:[\s:,.\u2010-\u2014-]+|$))+/u,"");
-  const terms=placeQuery.split(/[\s\u2010-\u2014-]+/u).filter(Boolean);
+  const placeQuery=normal(input.value).replace(/^(?:(?:wies|solectwo|miejscowosc)(?: +|$))+/u,"");
+  const terms=placeQuery.split(" ").filter(Boolean);
   let count=0;
   for(const [li,name] of values){
    const match=terms.every(term=>name.includes(term));

@@ -21,13 +21,14 @@ assert.ok(!/\bfetch\s*\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon/.
 
 class MockNode{
  constructor(){this.dataset={};this.events={};this.attributes={};this.children=[];this.value="";this.hidden=false;this.textContent="";this.href="";}
- addEventListener(name,fn){this.events[name]=fn;}
+ addEventListener(name,fn){const previous=this.events[name];this.events[name]=previous?(event=>{previous(event);fn(event);}):fn;}
  setAttribute(name,value){this.attributes[name]=value;}
  replaceChildren(...items){this.children=[...items];}
  append(...items){this.children.push(...items);}
  getAttribute(name){return this.attributes[name]??null;}
  get firstElementChild(){return this.children[0]||null;}
  focus(){this.focused=true;}
+ scrollIntoView(){this.revealed=true;}
 }
 const tabs=["all","szkody","swiadczenie","renty","skd","franki","przesyl","inne"].map(category=>{
  const node=new MockNode();node.dataset.searchCategory=category;return node;
@@ -169,3 +170,25 @@ rentTab.events.click();assert.equal(more.hidden,true);assert.equal(results.child
 tabs[0].events.click();assert.equal(results.children.length,12,"Changing filter resets the batch");
 reset.events.click();assert.equal(more.hidden,true);
 console.log("SEARCH_CONTACT_GUIDE_OK: specialist routes, ambiguous fallback, all-category search preserving query, privacy and reset.");
+
+reset.events.click();
+const miningTab=tabs.find(x=>x.dataset.searchCategory==="szkody");
+miningTab.events.click();
+let handled=0;
+const enter=()=>input.events.keydown({key:"Enter",preventDefault(){handled++;}});
+input.value="renta specjalna";input.events.input();
+everywhere.focused=false;
+enter();
+assert.equal(everywhere.focused,true);
+assert.equal(everywhere.revealed,true);
+assert.equal(input.value,"renta specjalna");
+assert.equal(miningTab.attributes["aria-pressed"],"true");
+input.value="bez dopasowania xyz012";input.events.input();
+contact.focused=false;
+enter();
+assert.equal(contact.focused,true);
+assert.equal(contact.revealed,true);
+assert.equal(input.value,"bez dopasowania xyz012");
+assert.equal(miningTab.attributes["aria-pressed"],"true");
+assert.equal(window.location.search,"");
+assert.equal(handled,2);
